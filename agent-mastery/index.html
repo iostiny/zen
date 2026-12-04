@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何把 AI Agent 用到炉火纯青 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Greg Isenberg 实战长文双语精读：从任务简报、外置记忆、技能沉淀、评测自进化、品味主体性，到多 Agent 并行与定时反刍，附全套可抄作业 Prompt。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#where"><span class="num">00</span>安家</a>
+  <a href="#brief"><span class="num">01</span>简报记忆</a>
+  <a href="#skills"><span class="num">03</span>技能评测</a>
+  <a href="#taste"><span class="num">05</span>品味主体</a>
+  <a href="#parallel"><span class="num">06</span>并行定时</a>
+  <a href="#shortcut"><span class="num">◆</span>一键捷径</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>如何把 AI Agent 用到炉火纯青</h1>
+    <div class="latin">How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc) &middot; GREG ISENBERG</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 11 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-03</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/gregisenberg/status/2128546860163879229" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Externalizing your mind into plain files an agent can read: AGENTS.md, me.md, voice.md, taste.md, SKILL.md, and evals/.</span><span class="cap-zh">封面图。把原本只存在脑子里的规则、记忆、品味与评测，装进 Agent 能直接读取的纯文本文件抽屉里。</span></figcaption></figure>
+
+<p class="lede">
+  人人用的都是<strong>同一批模型</strong>，真正拉开差距的，是你在模型外围搭起的一小撮<strong>纯文本文件与验证闭环</strong>——把脑子里的判断写下来，让 Agent 读得到、测得准、日夜进化。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这是一份把 AI Agent 用出实效的实战指南。无论你正在创业、准备求职，还是想争取升职加薪，这大概都是眼下最值得掌握的一门硬技能。</p></div><div class="bi-en"><p>The defacto guide for using AI agents and getting more out of &#x27;em. Probably the most important skill to learn right now if you&#x27;re starting a company, wanting to get hired or want to get a raise.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你耐心读完这篇长文并动手照做，你用 AI 的水平大概率会甩开 99.9% 的人。</p></div><div class="bi-en"><p>If you stick around to the end of this article, you&#x27;ll probably be able to use AI better than 99.9% of people.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大多数人每天都在用 AI，却只榨出了它全部实力的零头——打开聊天框，敲一个问题，拿个过得去的回答，然后关掉继续干活。</p></div><div class="bi-en"><p>Most people use AI every day and still get a fraction of what it can do. They open a chat, type a question, get a decent answer and move on.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>真正拉开差距的那些人，手里用的其实是一模一样的模型；<strong>决定胜负的，是他们在模型外围搭起的一整套系统（setup）</strong>：怎么下达任务简报（brief）、一套能让 Agent 读取的记忆系统（memory）、把重复性工作固化下来的操作说明书（skills），以及检验这一切到底有没有起效的测试机制（evals）。</p></div><div class="bi-en"><p>The people getting a real edge are using the same models but what they have is a setup around the model: a way of briefing it, a memory it can read, written instructions for the jobs they repeat, and a way to test whether any of it is working.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>让我一直觉得奇怪的是，居然很少有人把这套东西讲清楚——你天天听别人喊“要建记忆系统”“要写自己的 skill”“要跑 eval”，可真要动手时，压根没人手把手教你怎么干！</p></div><div class="bi-en"><p>What I find strange is how little this gets explained, like you hear that you should build a memory system, write your own skills and run evals, and then nobody shows you how!!</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以我干脆写了一份“如果让我从零起步、我最想看到的指南”。全文共七个部分，每一部分都附带可以直接复制照抄的 Prompt 和文件模板。</p></div><div class="bi-en"><p>So I wrote the guide I&#x27;d want if I were starting from zero. It has seven parts, and each one comes with prompts and files you can copy.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.jpg" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. The edge is the setup around the model: Briefs, Memory, Skills, Evals, and Taste.</span><span class="cap-zh">图 1. 真正的优势在于模型外围的五大支柱：简报（你想要什么）、记忆（你知道什么）、技能（你怎么干活）、评测（你怎么验收）与品味（什么才算好）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>所有人的起点都是正中间一模一样的模型。底下的五个方框对应本指南的前五个部分，最后两个部分讲的则是如何把这套运转体系成倍放大。</p></div><div class="bi-en"><p>Everyone starts with the same model in the middle. The five boxes under it are the first five parts of this guide, and the last two parts are about running more of it.</p></div></div>
+</section>
+<section class="section" id="where">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">先选好 Agent 的安家之处</h2><span class="section-latin">First, pick where your agents live</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>眼下的 Agent 工具大体分两类（本指南对两类全都适用）。</p></div><div class="bi-en"><p>There are 2 kinds of agent tools (this guide works with either).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一类跑在你自己的电脑本地，扎根在一个实实在在的文件夹里。Claude Code 和 Codex 都是这种路数，你自己部署的开源方案如 Hermes Agent、OpenClaw 也一样。每个文件你都看得见摸得着，全部都能放进 git 做版本管理，还能随时换不同的大模型去读同一个文件夹。本指南里的绝大多数示例，都是按这类工具来写的。</p></div><div class="bi-en"><p>The first kind runs on your own computer inside a folder of files. Claude Code and Codex work this way, and so do open source options you host yourself, like Hermes Agent and OpenClaw. You see every file, you can keep it all in git, and you can point different models at the same folder. Most of the examples in this guide are written for this kind.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二类跑在云端，哪怕你合上笔记本电脑，它依然在后台运转。Grok Bot 是眼下大家讨论最多的一款（也是我个人最爱！）。你可以给每个 bot 分配独立角色，它有自己的记忆、跑在云端电脑上，还能把好几个 bot 拉进同一个群聊里，让它们互相接力派活。</p></div><div class="bi-en"><p>The second kind runs in the cloud and stays on when your laptop is closed. Grok Bot is the one most people are talking about right now (and is my personal fav!!). You give each bot a role and it keeps its own memory, the bots work on a cloud computer, and you can put several of them in a group chat where they hand work to each other.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就算你走 Grok Bot 路线，本指南里的每一块也能严丝合缝地映射过去：我写在 <span class="term-code">AGENTS.md</span> 里的规矩，放进 bot 的描述里就行；记忆文件夹对应 bot 的内置记忆——不过要注意，每个 bot 各自存自己的记忆，而技能（skills）是在你所有 bot 之间共享的。这意味着关于你和业务的核心事实，要么分别告诉每一个需要用到它的 bot，要么放进一份它们都能读到的共享文件里。定时任务在里面叫例程（routine）；至于第六部分讲的多 Agent 并行架构，直接变成一个群聊——一个 bot 负责分派调度，另一个 bot 专职质检把关。</p></div><div class="bi-en"><p>If you go the Grok Bot route, the parts of this guide map over cleanly. The rules I put in <span class="term-code">AGENTS.md</span> go in the bot&#x27;s description. The memory folder becomes the bot&#x27;s memory, and it&#x27;s worth knowing that each bot keeps its own memory while skills are shared across all of your bots. That means facts about you and the business have to be given to every bot that needs them, or kept in a shared file they all read. A schedule is called a routine. And the parallel setup in part six becomes a group chat, with one bot that routes the work and one whose only job is to check it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一步别纠结太久。挑那个<strong>你每天真的愿意打开</strong>的工具；如果你不是技术背景，云端 bot 上手门槛会更低。但无论选哪一种，我都强烈建议你把记忆、技能和评测集都留一份纯文本文件在自己手里——以后出了更好的工具，你随时能拎包搬家。</p></div><div class="bi-en"><p>I wouldn&#x27;t spend long on this decision. I&#x27;d pick the one you&#x27;ll open every day, and if you&#x27;re not technical, a cloud bot is the easier place to start. Whichever you choose, I&#x27;d still keep a copy of your memory, skills and evals as plain files, so you can move when something better comes along.</p></div></div>
+</section>
+<section class="section" id="brief">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">像带新同事一样下达任务简报</h2><span class="section-latin">1. Brief it like a new hire</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>写好提示词（prompting），本质上就是<strong>写好一份任务简报（brief）</strong>。很多人随手敲一行字，拿到一份平庸的答复就怪模型不行——可模型手里总共就只有你那一行字啊。</p></div><div class="bi-en"><p>Good prompting is mostly writing a good brief. When someone types one line and gets an average answer, they usually blame the model, but the model only had one line to work with.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想想看，一个聪明的新同事入职第一天，你把一个项目交给他时会怎么交代？你会讲清楚你要什么、这件事为什么重要、做到什么程度才算完工、以及千万别踩哪些坑。Agent 需要的完全一样，而且每次按同一套固定格式写下来，效果会稳得多：</p></div><div class="bi-en"><p>Think about how you&#x27;d hand a project to a smart person on their first day. You&#x27;d tell them what you want and why it matters, what finished looks like, and what to stay away from. An agent needs the same things, and it helps to write them down the same way every time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>目标（Goal）：[我想要什么，以及这件事为什么重要]<br>背景（Context）：[这是给谁看的、已有基础是什么、先读哪些文件]<br>完工标准（Done looks like）：[精确的交付物、格式与篇幅]<br>避坑项（Avoid）：[我之前踩过的雷、明确不想要的东西]<br>自检要求（Check your work）：[交给我之前你自己怎么验证]</p><p>动手前，凡有不清楚的地方，先向我提最多五个问题。</p></blockquote></div><div class="bi-en"><blockquote><p>Goal: [what I want, and why it matters]<br>Context: [who this is for, what already exists, files to read first]<br>Done looks like: [the exact output, the format, the length]<br>Avoid: [mistakes I&#x27;ve seen before, things I don&#x27;t want]<br>Check your work: [how to test it before you show me]</p><p>Before you start, ask me up to five questions about anything unclear.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>整份模板里，<strong>最后那句话发挥的作用比前面加起来还大</strong>。让 Agent 在动工前先反问你，能趁着修改成本几乎为零的时候，把你思路里的漏洞提前揪出来。</p></div><div class="bi-en"><p>The last line of that brief does more work than the rest of it. When the agent asks you questions before it starts, it finds the holes in your thinking while they&#x27;re still cheap to fix.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面看看套进一个真实任务后，这份简报长什么样：</p></div><div class="bi-en"><p>Here&#x27;s what the template looks like filled in for a real task.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>目标：起草 11 月投资人月报。本月有两位投资人正在决定是否参与过桥轮融资，因此内容必须清晰、准确。<br>背景：先阅读 brain/projects/fundraise.md 以及 updates/ 目录下最近三期月报。财务与业务数据在 metrics/november.csv 中。<br>完工标准：一封 300 词以内的邮件。核心数据置顶，随后列两项亮点进展、一个待解问题，以及一个明确诉求（ask）。<br>避坑项：不要堆砌吹嘘增长的形容词；严禁出现 CSV 里没有的数字；不要再用上次被我毙掉的“令人振奋的一个月”那种套话开头。<br>自检要求：逐一核对每个数字与 CSV 完全一致。然后站在一位持怀疑态度的投资人视角通读一遍，告诉我他们会挑哪些刺。</p><p>动手前，凡有不清楚的地方，先向我提最多五个问题。</p></blockquote></div><div class="bi-en"><blockquote><p>Goal: Write the November investor update. Two investors are deciding on the bridge round this month, so it needs to be clear and accurate.<br>Context: Read brain/projects/fundraise.md and the last three updates in updates/. The numbers are in metrics/november.csv.<br>Done looks like: One email under 300 words. Numbers first, then two wins, one problem and one ask.<br>Avoid: Adjectives about growth. Any number that isn&#x27;t in the CSV. The &quot;exciting month&quot; opening I rejected last time.<br>Check your work: Every number matches the CSV. Then read it once as a skeptical investor and tell me what they&#x27;d push back on.</p><p>Before you start, ask me up to five questions about anything unclear.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>碰到大一点的项目，我还会让它先出方案、等我拍板后再动手。如果任务对文风或调性有要求，直接塞给它<strong>一个你拍案叫绝的范例</strong>和<strong>一个你最受不了的反例</strong>——好例子比堆砌十个形容词管用得多。</p></div><div class="bi-en"><p>For anything big, I&#x27;d also ask for a plan and approve it before any work begins. And when you care about style, show it one example you love and one you can&#x27;t stand, because examples teach faster than adjectives do.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你拿不准一份简报写得够不够清楚，就想象把它递给一位聪明但毫无背景了解的实习生：只要他光靠这一页纸就能把活干完，Agent 同样能干完。</p></div><div class="bi-en"><p>If you&#x27;re not sure a brief is clear enough, imagine handing it to a smart intern who has no other context. If they could do the job from that page alone, an agent can too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>等这套模板用顺手之后，还有几招非常值得加上去：</p></div><div class="bi-en"><p>There are a few things I&#x27;d add once the template feels natural.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>尽量用语音口述简报，别用键盘敲。</strong> 绝大多数人打字时只憋得出干巴巴的一句话，开口说话却能自然讲出两分钟——而那两分钟里，恰恰藏着 Agent 最缺的上下文。说得乱七八糟也没关系，直接让 Agent 把你的口述整理进模板，再回显给你确认。</p></div><div class="bi-en"><p>I&#x27;d dictate briefs instead of typing them. Most people write one line when they type and talk for two minutes when they speak, and those two minutes hold the context the agent was missing. The brief can come out messy, because you can ask the agent to sort what you said into the template and show it back to you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>“避坑项（Avoid）”里最值钱的内容，是<strong>你之前试过但行不通的方案</strong>。写进去，就省得 Agent 把你上周刚毙掉的馊主意又端回你面前。</p></div><div class="bi-en"><p>The most useful thing to put under Avoid is whatever you already tried that didn&#x27;t work. It saves the agent from handing you the same idea you rejected last week.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>Agent 天生爱顺着你的话说，所以你得刻意要求它唱反调。</strong> 等它交出计划后，追问一句：“如果这个项目是你自己的，你会怎么做才不一样？我漏掉了什么盲点？”它给出来的反驳，常常比原计划精彩得多。</p></div><div class="bi-en"><p>Agents also agree with you by default, so I&#x27;d ask for disagreement on purpose. After it shows you the plan, ask what it would do differently if the project were its own, and what you&#x27;re missing. The answer is often better than the plan.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>结果没达到预期时，人很容易顺手自己改两笔应付过去。别这么干——<strong>退回去改你的简报，再重跑一遍。</strong> 顶多多花几分钟，但那份升级后的简报从此就留了下来，下次还能直接复用。</p></div><div class="bi-en"><p>When a result misses, it&#x27;s tempting to fix the output by hand and move on. I&#x27;d go back and fix the brief, then run it again. It takes a few more minutes, and the improved brief is still there the next time you need it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把每一份简报都存进专门的文件夹里。那些你反反复复拿出来用的简报，其实就是在明明白白告诉你：该把它们提炼成第三部分要讲的“技能（skills）”了。</p></div><div class="bi-en"><p>I&#x27;d save every brief in a folder as well. The ones you keep reusing are telling you which skills to write, and we&#x27;ll get to those in part three.</p></div></div>
+</section>
+<section class="section" id="sec-03">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">给它一套外置记忆</h2><span class="section-latin">2. Give it a memory</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>没有记忆系统，每一次新对话都得从零开始，你一天里会有惊人比例的时间花在反复向 AI 自我介绍上。所谓“记忆系统”听着挺玄乎，说穿了就是<strong>一个装满纯文本文件的文件夹</strong>，让 Agent 干任何活之前先读一遍。</p></div><div class="bi-en"><p>Without a memory, every session starts from zero and you spend a surprising part of your day explaining yourself again. A memory system sounds complicated, but it&#x27;s a folder of plain text files that your agent reads before it does anything.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>起步只需要寥寥几个文件：</p></div><div class="bi-en"><p>You can start with a handful of files.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>brain/<br>AGENTS.md：总规矩（先读哪些文件、绝不覆盖旧记录、每次新增必写日期）<br>me.md：我是谁、我如何做决策、我在乎什么<br>voice.md：我的表达风格，附我喜欢的范例和讨厌的反例<br>facts.md：关于我和公司、允许 Agent 对外引用的确凿事实<br>decisions.md：我做过哪些决策、何时做的、背后原因是什么<br>people/：每位共事或合作对象单独一页<br>projects/：每个项目单独一页（目标、当前进度、已试过哪些路）</p></blockquote></div><div class="bi-en"><blockquote><p>brain/<br>AGENTS.md: the rules (read these files first, never overwrite, always add the date)<br>me.md: who I am, how I make decisions, what I care about<br>voice.md: how I write, with examples I love and examples I hate<br>facts.md: true things about me and the company that agents may say<br>decisions.md: what I decided, when, and why<br>people/: one page per person I work with<br>projects/: one page per project (the goal, the status, what we&#x27;ve tried)</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这堆文件里最关键的是 <span class="term-code">AGENTS.md</span>，因为它规定了 Agent 该怎么使用其余所有文件。如今大多数 Agent 工具每次开启新会话都会自动寻找这类入口文件——Claude Code 叫它 <span class="term-code">CLAUDE.md</span>，许多其他工具叫 <span class="term-code">AGENTS.md</span>，先确认一下你手头工具认哪个文件名。</p></div><div class="bi-en"><p>The file that matters most is <span class="term-code">AGENTS.md</span>, because it tells the agent how to use everything else. Most agent tools look for a file like this at the start of every session. Claude Code calls it <span class="term-code">CLAUDE.md</span> and many others use <span class="term-code">AGENTS.md</span>, so check which name yours expects.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>执行任何任务前，先读取 me.md、voice.md 和 facts.md。<br>如果任务提到某个人或某个项目，同时读取对应的页面。<br>绝不删除本文件夹中的任何内容；新增事实一律标注今天的日期。<br>如果两个文件里的说法互相矛盾，告诉我并询问以哪份为准。<br>拿不准某件事是否属实时，直接问我，不要瞎猜。</p></blockquote></div><div class="bi-en"><blockquote><p>Before any task, read me.md, voice.md and facts.md.<br>If the task names a person or a project, read their page too.<br>Never delete anything in this folder. Add new facts with today&#x27;s date.<br>If two files disagree, tell me and ask which one is right.<br>If you&#x27;re unsure whether something is true, ask me instead of guessing.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我建议把这个文件夹放进 git，每次修改都有完整历史记录；如果你喜欢像看笔记一样翻阅它，直接用 Obsidian 打开就行。</p></div><div class="bi-en"><p>I&#x27;d keep the folder in git so every change has a history, and you can open it in Obsidian if you like reading it as notes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把这份记忆库填满最快的方法，还是<strong>直接开口说</strong>。花二十分钟对着语音聊聊你自己和你的业务，然后让 Agent 帮你分门别类整理进对应的文件。</p></div><div class="bi-en"><p>The quickest way to fill it is to talk. Spend twenty minutes answering questions out loud about yourself and your business, and have the agent sort what you said into the right files.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果不知道从哪儿开口，干脆让 Agent 来主持这场采访：</p></div><div class="bi-en"><p>If you don&#x27;t know where to begin, let the agent run the conversation.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>请采访我，以便帮我填好 me.md、voice.md 和 facts.md。<br>每次只问一个问题，等我回答后再问下一个。<br>先从“业务做什么、服务谁”问起，接着问我如何做决策，再问有哪些关于我们的说法是我绝对不想对外出现的。<br>最多问满 25 个问题就停止，然后直接帮我把文件写出来。</p></blockquote></div><div class="bi-en"><blockquote><p>Interview me so you can fill in me.md, voice.md and facts.md.<br>Ask one question at a time and wait for my answer.<br>Start with what the business does and who it&#x27;s for, then how I make decisions, then what I never want said about us.<br>Stop after 25 questions and write the files.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>除此之外，你电脑里早就躺着攒了好几年的现成素材，全都在替你代言。我会把 Agent 指向我的已发送邮件箱，让它直接提炼出 <span class="term-code">voice.md</span>，并把真实写过的句子原封不动摘进去当范例。通话逐字稿、旧提案和发过的长文，全都可以照此办理。</p></div><div class="bi-en"><p>You also have years of material sitting around that already describes you. I&#x27;d point the agent at my sent emails and ask it to write <span class="term-code">voice.md</span> from them, quoting real sentences as the examples. Call transcripts, old proposals and past posts work the same way.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>搭好之后，这个文件夹必须持续生长，否则很快就会过期发霉。所以我每次任务收尾，都会附上一句同样的指令：</p></div><div class="bi-en"><p>After that, the folder has to keep growing or it goes stale, so I&#x27;d end every task with the same request.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>结束前，先更新一下大脑记忆库（brain）。这次关于我、这个项目或这个人，你学到了哪些下次还用得上的信息？带上今天的日期补进对应文件。如果里面有哪条旧信息已经不对了，修正它并告诉我改了什么。</p></blockquote></div><div class="bi-en"><blockquote><p>Before you finish, update the brain. What did you learn about me, this project or this person that you&#x27;d want to know next time? Add it to the right file with today&#x27;s date. If something in there is now wrong, fix it and say what changed.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>什么时候算真正跑通了？<strong>当你不再需要车轱辘话来回重复的时候。</strong> 只要你发现同一件事不得不叮嘱 Agent 第二遍，那就是信号：记忆文件夹里缺了这一条。</p></div><div class="bi-en"><p>You&#x27;ll know it&#x27;s working when you stop repeating yourself. If you ever have to tell an agent the same thing twice, that&#x27;s a sign something is missing from the folder.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有两个习惯能让记忆库长期保持清爽健康。第一，<strong>每个文件尽量控制在一页以内</strong>。Agent 每次干活都要读这些文件，文件越拉越长，里面的要点就越容易被漏看。一旦某个文件超出一页，果断一分为二。</p></div><div class="bi-en"><p>Two habits keep the folder healthy over time. The first is keeping each file to about a page. The agent reads these files on every task, and the longer a file gets, the more likely it is that something in it gets missed. When one runs past a page, I&#x27;d split it in two.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二，<strong>每周做一次大扫除</strong>，因为旧事实会过期，文件之间也会慢慢长出互相打架的说法：</p></div><div class="bi-en"><p>The second is a weekly cleanup, because facts go out of date and files start to disagree with each other.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>通读 brain/ 下的所有文件。列出所有看起来已经过时的内容、两份文件互相矛盾的地方，以及重复写了两次的信息。<br>逐条向我确认，得到同意后再修改。</p></blockquote></div><div class="bi-en"><blockquote><p>Read every file in brain/. List anything that looks out of date, anything two files disagree about, and anything that&#x27;s written down twice.<br>Ask me about each one before you change it.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我还会加一个叫 <span class="term-code">inbox.md</span> 的文件，专门承接白天随时冒出来的零碎念头。想到什么就语音丢进去，每天收工时让 Agent 把这些新条目自动归类到对应文件里。</p></div><div class="bi-en"><p>I&#x27;d also add a file called <span class="term-code">inbox.md</span> for thoughts that come up during the day. You talk into it whenever something occurs to you, and at the end of the day the agent sorts the new lines into the right files.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>除了跨会话的长期记忆，<strong>单次会话内部的记忆管理同样致命</strong>。一次对话拖得越久，过时的指令、走不通的死胡同和冗长的工具输出就在上下文里越堆越高，模型答复的质量随之直线下滑——圈内管这叫<strong>上下文腐化（context rot）</strong>。解法很简单：<strong>以远超你直觉的频率频繁开启新会话</strong>；而这招之所以能无缝衔接，靠的是让新会话能从上次停下的地方精准接棒：</p></div><div class="bi-en"><p>Memory matters inside a single session too. The longer a session runs, the more old instructions, dead ends and tool output pile up in it, and the answers get worse. People call this context rot. The fix is to start fresh sessions far more often than feels natural, and that only works if the new session can pick up where the last one stopped.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我们准备换一个新会话继续这件事。请写一份 handoff.md，包含：<br>- 我们定了哪些决策，以及背后的原因<br>- 已经完成了什么、还剩什么<br>- 涉及哪些关键文件<br>- 我们试过哪些走不通的路<br>控制在一页以内。</p></blockquote></div><div class="bi-en"><blockquote><p>We&#x27;re going to continue this in a new session. Write handoff.md with:<br>- what we decided, and why<br>- what&#x27;s finished and what&#x27;s left<br>- the files that matter<br>- what we tried that didn&#x27;t work<br>Keep it under one page.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我的习惯是“一件事开一个独立会话”，只要发现 Agent 开始原地打转、或者忘了你前面交代过的事，立刻重开。任务中途如果需要查一堆资料，让它派一个<strong>子代理（subagent）</strong>去读完带回一份简短报告——所有冗长的阅读过程留在子代理里，主会话只接收干干净净的结论。</p></div><div class="bi-en"><p>I&#x27;d use one session per task, and open a new one whenever the agent starts repeating itself or forgetting something you told it earlier. For research in the middle of a task, I&#x27;d ask the agent to send a subagent to do the reading and come back with a short report. Everything it read stays out of your main session, and only the summary comes back.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="skills">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">写下你自己的技能文件</h2><span class="section-latin">3. Write your own skills</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>所谓<strong>技能（skill）</strong>，说白了就是一页大白话写成的单任务操作手册。只要你能把一项活给同事讲明白，你就能写出一个 skill。</p></div><div class="bi-en"><p>A skill is a one page set of instructions for one job, written in plain English. If you can explain a task to a coworker, you can write one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过我可不建议对着空白文档硬憋。省力得多的做法是：<strong>先带着 Agent 把这件活实打实干一遍</strong>，反复纠偏直到产出完全合你心意，然后让它自己把刚才学到的全总结下来：</p></div><div class="bi-en"><p>I wouldn&#x27;t start from a blank page, though. It&#x27;s much easier to do the job once with your agent, correct it until the result is right, and then ask it to write down what it learned.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>把我们刚才做的整件事沉淀成一个 skill，包含以下内容：<br>- 什么时候该触发它<br>- 按顺序排列的执行步骤<br>- 宣告完工前必须跑完的自检清单<br>- 今天我纠正过你的每一处错误<br>控制在一页以内，保存到 skills/[name]/SKILL.md。</p></blockquote></div><div class="bi-en"><blockquote><p>Turn what we just did into a skill. Include:<br>- when to use it<br>- the steps, in order<br>- the checks to run before calling it finished<br>- every mistake I corrected you on today<br>Keep it to one page and save it as skills/[name]/SKILL.md.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>以“团队每周周报”为例，吐出来的成品大致长这样：</p></div><div class="bi-en"><p>Here&#x27;s roughly what comes back, using a weekly team update as the example.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>---<br>name: weekly-update<br>description: 起草团队周报。当我说“写周报”或“周五进展同步”时启用。<br>---<br>1. 读取 projects/ 目录，整理本周有变动的所有进展。<br>2. 从 metrics/this-week.csv 拉取数据。严禁估算任何数字，因为这封邮件会被到处转发。<br>3. 按以下顺序组织：核心数据、亮点进展、遇到的问题、我需要什么支持。<br>4. 控制在 250 词以内，严格遵循 voice.md 的文风。</p><p>完工前自检：<br>- 每个数字与 CSV 完全核对无误。<br>- 不允许出现任何以“Excited to share（很兴奋地分享）”开头的句子。</p><p>必须避开的旧坑：<br>- 11 月 14 日：把仅停留在口头意向的单子写成了已成交。只统计正式签约的订单。<br>- 11 月 21 日：误用了上周的 CSV。务必先核对文件日期。</p></blockquote></div><div class="bi-en"><blockquote><p>---<br>name: weekly-update<br>description: Write the weekly team update. Use when I ask for &quot;the weekly update&quot; or &quot;Friday&#x27;s update&quot;.<br>---<br>1. Read projects/ for anything that changed this week.<br>2. Pull the numbers from metrics/this-week.csv. Never estimate a number, because people forward this email.<br>3. Write it in this order: numbers, wins, problems, what I need.<br>4. Keep it under 250 words and follow voice.md.</p><p>Before you finish:<br>- Every number matches the CSV.<br>- No sentence starts with &quot;Excited to share&quot;.</p><p>Mistakes to avoid:<br>- Nov 14: listed a deal as closed when it was only verbal. Count signed deals only.<br>- Nov 21: used last week&#x27;s CSV. Check the date on the file first.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>文件最顶部的那行 <span class="term-code">description</span> 最值得花心思打磨。Agent 单凭这一句话决定要不要调用这个 skill，所以一定要把你平时派活时<strong>嘴上真会说出口的原话</strong>写进去。</p></div><div class="bi-en"><p>The description at the top deserves the most care. The agent decides whether to use a skill from that line alone, so I&#x27;d write it with the phrases you say out loud when you ask for the job.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一版肯定会出岔子，这完全正常。每次它做偏了，你就纠正它，再把那条教训变成文件里新添的一行规矩。跑上五六轮之后，它干这件活就几乎和你亲手做的一模一样了。</p></div><div class="bi-en"><p>The first version will get things wrong, and that&#x27;s fine. Each time it does, you correct it and the correction becomes a new line in the file. After five or six runs it does the job the way you would.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最适合拿来练手的第一个 skill，就是<strong>你每周最烦、最不想干的那件例行差事</strong>，因为效果立竿见影。紧接着，把每天都要干的活、以及全团队只有你懂门道的活，一个个沉淀进去。</p></div><div class="bi-en"><p>A good first skill is the weekly task you like least, since you&#x27;ll feel the difference right away. From there I&#x27;d add the task you do every day and the task only you know how to do.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>一个 skill 只干一件事</strong>，这点很关键。一个既要写周报又要发账单的 skill，结果往往是两头都干砸。另外，每个 skill 里都该写明“完工长什么样”，这样 Agent 才知道什么时候该收手。</p></div><div class="bi-en"><p>It helps to keep each skill to a single job, because a skill that writes the weekly update and also sends invoices tends to do both badly. It also helps if every skill says what finished looks like, so the agent knows when to stop.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>skill 也可以是一个文件夹，而且真正把它推向卓越的，往往是里面附带的辅助文件。塞进<strong>三份你最满意的历史范本</strong>，比再补一整段枯燥规则管用十倍；模板文件或者小脚本也都可以一并放在里头。</p></div><div class="bi-en"><p>A skill can also be a folder, and the extra files are often what make it good. Three examples of output you loved will teach the agent more than another paragraph of rules, and a template or a short script can sit in there too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写步骤时，顺手把<strong>背后的原因</strong>也写进去。“严禁估算数字”只是一条死命令；写成“严禁估算数字，因为这封邮件会被转发给很多人”，Agent 在遇到你没提前预料到的新状况时，也能做出靠谱的判断。</p></div><div class="bi-en"><p>I&#x27;d write the reasons into the steps as well. &quot;Never estimate a number&quot; is a rule the agent can follow. &quot;Never estimate a number, because people forward this email&quot; lets it make a good call in a situation you didn&#x27;t think of.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>怎么验证一个 skill 算不算真正写成了？<strong>新开一个干干净净、没有任何历史聊天的空白会话</strong>，直接让它干这件活。如果单靠这个 skill 文件就能一次交出满意答卷，就成了；如果你忍不住又在对话框里补背景、补叮嘱，那就把补进去的那些话直接写回 skill 文件里。</p></div><div class="bi-en"><p>To find out whether a skill is finished, open a fresh session that has none of your earlier conversation and ask for the job. If it comes back right with only the skill to go on, it&#x27;s ready. If you find yourself adding context in the chat, that context belongs in the file.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺便多翻翻别人公开分享的 skills 也挺有启发。别照搬照抄——毕竟各人的业务千差万别——但光是学学高手怎么编排结构、怎么写触发条件，就能少走很多弯路。</p></div><div class="bi-en"><p>It&#x27;s also worth reading skills that other people have published. I wouldn&#x27;t copy what they say, since their job is different from yours, but you can learn a lot from how they lay a skill out.</p></div></div>
+</section>
+<section class="section" id="sec-05">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">用评测集检验并自动迭代</h2><span class="section-latin">4. Test it with evals</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一章是整篇指南里<strong>最要命、却最容易被大家跳过去的部分</strong>，就因为 <span class="term-code">eval</span> 这个词听起来太像程序员的黑话。</p></div><div class="bi-en"><p>This is the part that matters most, and it&#x27;s also the part people skip because the word sounds technical.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所谓 <strong>eval（评测）</strong>，其实就是给你的 Agent 出的一套考卷：挑一批你心里早就知道“满分答案长什么样”的任务让它做，然后给结果打分。接下来，每次你只改配置里的<strong>一个变量</strong>，重考一遍——<strong>只有分数真的涨了，才保留这次改动。</strong></p></div><div class="bi-en"><p>An eval is a test for your agent. You give it a job where you already know what a great answer looks like, and you score what comes back. Then you change one thing about your setup, run the test again, and keep the change only if the score went up.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>绝大多数人跳过这一步，全凭感觉（by feel）评价 Agent。敲一段提示词，看结果好像还行，就过去了。这套“凭感觉”在你不改东西时勉强凑合，一旦你动了哪条规则，你根本说不清到底是改好了还是改烂了。</p></div><div class="bi-en"><p>Most of us skip this and judge our agents by feel. We run a prompt, the answer seems fine, and we move on. That works until you change something and can&#x27;t tell whether you made things better or worse.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>搭出人生第一个 eval，一下午就能搞定——先盯着某一个 skill 建就行。</p></div><div class="bi-en"><p>You can build your first eval in an afternoon, and I&#x27;d build it around a single skill.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在写下第一条测试用例之前，<strong>先坐下来老老实实复盘你的 Agent 到底在干嘛</strong>。翻出它最近跑这项任务的 30 次完整记录，连中间走的每一步都看进去。每一条都标上“通过（pass）”还是“失败（fail）”，外加一句话记下错在哪儿。</p></div><div class="bi-en"><p>Before you write a single test, read what your agent has been doing. Open the last thirty times it ran that job and look at the whole session, including the steps it took along the way. For each one, write pass or fail and a line about what went wrong.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这是最枯燥、最不性感的一步，但所有真正玩转 eval 的行家都会告诉你：<strong>这是最核心的一步。</strong> 看完 30 份记录，你会发现翻来覆去踩的其实就是那四五个雷——而这四五个雷，就决定了你的考卷必须考什么。</p></div><div class="bi-en"><p>This is the least glamorous step, and the people who are best at evals will tell you it&#x27;s the most important one. After thirty sessions you&#x27;ll see the same four or five failures repeating, and those failures tell you what your test has to catch.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从你过去亲手干过的真实业务里攒大约 20 个案例，比如回复过的邮件、修过的 Bug、数据跑得漂亮的帖子。每个案例都把“原始输入”和“最终的优秀成品”存下来。</p></div><div class="bi-en"><p>Start by collecting about twenty real cases from work you&#x27;ve already done, like emails you answered, bugs you fixed or posts that performed well. For each one, save the input and what a great result looked like.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每个案例建一个小文件夹就够了：</p></div><div class="bi-en"><p>Each case can be a small folder.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>evals/weekly-update/cases/2026-10-17/<br>input.md：当时我提的要求，以及它需要读取的文件<br>great.md：我最终实际发出去的那一版<br>notes.md：为什么这一版算好</p></blockquote></div><div class="bi-en"><blockquote><p>evals/weekly-update/cases/2026-10-17/<br>input.md: what I asked for, plus the files it needed<br>great.md: the version I ended up sending<br>notes.md: why this one was good</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>确保里面<strong>至少三分之一是硬骨头案例</strong>，包括几个 Agent 以前翻过车的。如果全是送分题，次次满分，你什么都学不到。</p></div><div class="bi-en"><p>I&#x27;d make sure at least a third of the cases are hard ones, including a few where the agent got it wrong in the past. If every case is easy, everything passes and you learn nothing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下一步，你要有一套<strong>打分机制（grader）</strong>。像字数限制、必填字段、代码能不能跑过单测这类硬条件，写段小脚本就能验；其余偏主观的维度，直接请<strong>第二个模型当裁判（judge）</strong>：</p></div><div class="bi-en"><p>Next you need a way to grade the results. Some checks are simple enough for a script, such as length, required facts or whether the code passes its tests. For everything else you can use a second model as the judge.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>你正在评审【某类工作】的产出。<br>以下是任务输入、待评产出，以及一份优秀范例。</p><p>请对以下每个问题回答 PASS（通过）或 FAIL（未通过），并附一句理由：<br>1. 每一项事实与数字是否完全准确？<br>2. 是否符合 voice.md 的表达风格？<br>3. 是否避开了【我最常踩的那个坑】？<br>4. 这份成品我能不能一字不改直接发出去？</p><p>务必从严把关。只要有一点犹豫，一律判 FAIL。</p></blockquote></div><div class="bi-en"><blockquote><p>You are grading [type of work].<br>Here is the input, the output, and an example of a great answer.</p><p>Answer each question with PASS or FAIL and one sentence of reasoning:<br>1. Is every fact and number correct?<br>2. Does it follow voice.md?<br>3. Does it avoid [the failure I see most often]?<br>4. Would I send this without editing it?</p><p>Be strict. If you&#x27;re unsure, it&#x27;s a FAIL.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>只用“通过 / 未通过（pass or fail）”，别用 1 到 5 分制。</strong> 给你打个 3 分，你根本不知道该改哪儿，而且两个裁判对“3 分到底什么水平”几乎永远达不成共识。挑三到六个清晰的是非题最管用，每一题都要直接对应你复盘历史记录时亲眼见过的翻车点。一次评测的总分，就是通过项所占的百分比。</p></div><div class="bi-en"><p>I&#x27;d use pass or fail and skip the 1 to 5 scale. A three out of five doesn&#x27;t tell you what to fix, and two judges rarely agree on what a three means. Somewhere between three and six yes-or-no questions works well, and each one should come from a failure you saw when you read the sessions. The score for a run is the percentage of checks that passed.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>裁判一定要换另一个模型</strong>，别让干活的模型自己批自己的卷子——模型对自家产出天生手软。</p></div><div class="bi-en"><p>I&#x27;d use a different model for the judge than the one that did the work, because models tend to go easy on their own output.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在真正信任这个 AI 裁判之前，先拿它跟你自己对一遍表。亲手批改 10 份结果，再和 AI 裁判的打分逐一比对。凡是你们俩意见打架的地方，就修改评分细则（rubric），直到它和你的判断基本严丝合缝。</p></div><div class="bi-en"><p>Before you trust the judge, check it against yourself. Grade ten results by hand and compare your scores with the judge&#x27;s. Where the two of you disagree, rewrite the rubric until you mostly match.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还有第二种打分法，特别适合写作和设计类任务：<strong>盲评二选一</strong>。把旧版产出和新版产出一起交给裁判，不告诉它哪份是新的，直接问它哪份更好、为什么。不管是模型还是人，<strong>在两个选项里比出高低，永远比给单一作品打分容易得多、也准得多。</strong></p></div><div class="bi-en"><p>There&#x27;s a second way to grade that works well for writing and design. You hand the judge the old output and the new output without saying which is which, and you ask which one is better and why. Picking between two things is easier than scoring one, for models and for people.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>案例库和裁判都就位后，一条 Prompt 就能把整套评测跑起来：</p></div><div class="bi-en"><p>With the cases and the grader in place, one prompt can run the whole thing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>对 evals/[name]/cases 下的每一个案例运行 [name] 技能。<br>换用另一个模型，按 evals/[name]/grader.md 为每份结果打分。<br>将分数汇总成表格写入 evals/[name]/results/[today].md。<br>列出表现最差的三个案例，解释各自为什么失败。<br>最后提出一项针对该 skill 的改动建议，优先解决出现最频繁的失败原因。</p></blockquote></div><div class="bi-en"><blockquote><p>Run the [name] skill on every case in evals/[name]/cases.<br>Grade each result with evals/[name]/grader.md, using a different model.<br>Write a table of scores to evals/[name]/results/[today].md.<br>List the three worst cases and explain why each one failed.<br>Then suggest one change to the skill that would fix the most failures.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从这里开始，日常迭代节奏就极其简单了：改 skill 里的<strong>一处</strong>，重跑考卷，涨分就留、降分就撤。平时真实干活时只要 Agent 再犯新错，顺手把这个活案例塞进考卷库，下次就能自动拦住。跑顺之后，直接设成每晚定时自动跑。</p></div><div class="bi-en"><p>From there the routine is simple. You change one thing in the skill, run it again, and keep the change if the score goes up. When the agent gets something wrong in real work, you add that example to the cases so it gets caught next time. Once it&#x27;s running smoothly, you can schedule it to run every night.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还有几个细节，能让你的评测数据真正站得住脚。<strong>大模型每次输出都有波动</strong>，所以每个案例最好连跑三遍、看它的稳定区间——一个这次过、下次挂的 skill，光看平均分会被蒙在鼓里。</p></div><div class="bi-en"><p>A few details make the numbers easier to trust. Agents don&#x27;t give the same answer twice, so I&#x27;d run each case three times and look at the spread. A skill that passes on one run and fails on the next has a problem that an average would hide.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在每一个分数旁边，顺手记下<strong>Token 成本和耗时</strong>。一个分数只涨了一丁点、账单却直接翻倍的改动，未必划算。</p></div><div class="bi-en"><p>I&#x27;d write down the cost and the time next to every score. A change that lifts the score a little and doubles the bill may not be worth keeping.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>再<strong>特意锁起 5 个“盲测案例（held-back cases）”</strong>，平时调优时绝对不看它们。每隔几周拿出来跑一次，用来检验你的 skill 是真的能力提升了，还是仅仅把那 20 道老考题背熟了（过拟合）。</p></div><div class="bi-en"><p>And I&#x27;d set aside five cases that you never look at while you&#x27;re tuning. Every few weeks you run them to check that the skill got better at the job, and didn&#x27;t only get better at your twenty examples.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>同一套评测，同样是<strong>做减法的利器</strong>。系统用久了总会越攒越臃肿，比如几个月前顺手加的二轮审核、或者越写越长的规则清单。把某个步骤开着跑一次、关掉再跑一次，立马就能看清它到底值不值得留。</p></div><div class="bi-en"><p>The same test is also good at telling you what to delete. Setups collect extra steps over time, like a second review pass or a long rules file someone added months ago. If you run the eval with a step turned on and then turned off, you find out quickly whether it&#x27;s earning its place.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>以后只要市面上出了新模型，把这套考卷重跑一遍，它到底适不适合你的真实业务，一眼见分晓，不用听网上吹牛。</p></div><div class="bi-en"><p>And when a new model comes out, you can rerun the test and see for yourself whether it&#x27;s better for your work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦你彻底信赖这套考卷，就可以把<strong>整个优化闭环直接交棒给 Agent 自己跑</strong>。这一步会彻底改变你对工作的体感——就算你不在电脑前，你的 skill 也在自己默默变强。这套打法是在 Andrej Karpathy 用它让 Agent 自动优化模型训练代码之后火起来的，拿来打磨 skill 文件同样神效。</p></div><div class="bi-en"><p>Once you trust the test, you can hand the whole loop to the agent. This is the step that changes how the work feels, because the skill keeps getting better without you in the chair. The pattern got popular after Andrej Karpathy used it to let an agent improve a model&#x27;s training code, and it works just as well on a skill file.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这套自动循环的设计<strong>刻意收得很窄</strong>：Agent 只被允许改<strong>一个文件</strong>（也就是 skill 本身），只盯着<strong>一个指标</strong>（通过率），每次只做<strong>一处小改动</strong>，跑评测，涨分就提交保留，没涨就立刻回滚。</p></div><div class="bi-en"><p>The setup is narrow on purpose. The agent may edit one file, which is the skill. It has one number to improve, which is the pass rate. It makes one change at a time, runs the eval, keeps the change if the number went up and undoes it if it didn&#x27;t.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.jpg" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. The agent keeps a change only when the pass rate goes up: Run the eval → Read the failures → Make one change in the skill file only → Run it again (up: keep it, down: undo it), repeating up to 20 times.</span><span class="cap-zh">图 2. Agent 无人值守自动进化闭环：跑评测 → 读错因 → 只改 skill 文件一处 → 重跑（涨分保留、降分回滚），最多连跑 20 轮。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>Agent 自己围着这个圈一轮轮转，不需要你盯着，而且它唯一能动的地方就是那份 skill 文件：</p></div><div class="bi-en"><p>The agent goes around this loop without you, and the only thing it&#x27;s allowed to change is the skill.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>你的任务是优化 skills/weekly-update/SKILL.md。<br>这是你唯一可以编辑的文件，严禁触碰 cases 或 grader。</p><p>重复以下循环，最多执行 20 轮：<br>1. 运行评测集并记录当前通过率。<br>2. 阅读所有失败案例，挑出出现最频繁的一个问题。<br>3. 对 skill 做一处小修改，力求修复这个问题。<br>4. 重新运行评测集。如果通过率上升，commit 保留这次修改；如果没有上升，撤销修改。<br>5. 在 evals/weekly-update/log.md 中追加一行，记录你试了什么、结果如何。</p><p>若通过率达到 95% 则提前终止。最后对那 5 个留出的盲测案例跑一遍并汇报结果。</p></blockquote></div><div class="bi-en"><blockquote><p>Your job is to improve skills/weekly-update/SKILL.md.<br>That is the only file you may edit. Never touch the cases or the grader.</p><p>Repeat this up to 20 times:<br>1. Run the eval and record the pass rate.<br>2. Read the failures and pick the most common one.<br>3. Make one small change to the skill that should fix it.<br>4. Run the eval again. If the pass rate went up, commit the change. If it didn&#x27;t, undo it.<br>5. Add a line to evals/weekly-update/log.md saying what you tried and what happened.</p><p>Stop early if the pass rate reaches 95 percent. Then run the five held-back cases once and report the result.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我通常下班前把它启动，第二天早上喝着咖啡翻 log 就行。这段 Prompt 里有两条铁律保驾护航：第一，如果允许 Agent 改考题或裁判，它为了刷分很可能会把考卷改简单而不是把 skill 改强，所以考题和裁判必须锁死；第二，结尾那 5 道盲测题，专门用来拆穿它到底是真变强了，还是只背会了题库。</p></div><div class="bi-en"><p>I&#x27;d start it before I leave for the day and read the log the next morning. Two rules in that prompt keep it honest. If the agent can edit the cases or the grader, it may make the test easier when it should be making the skill better, so those stay locked. And the held-back cases at the end tell you whether the skill really improved or only learned your examples.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="taste">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">打磨你的品味与主体性</h2><span class="section-latin">5. Work on your taste and your agency</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>当人人都能用上同一批顶级大模型时，市面上大量产出开始长得千篇一律。真正还能把人与人拉开代差的，只剩两样东西：<strong>你能不能一眼分出“神作”和“行活”的品味（taste）</strong>，以及<strong>你主动挑中哪些问题去死磕的主体性（agency）</strong>。</p></div><div class="bi-en"><p>When everyone has access to the same models, a lot of the output starts to look alike. What still separates people is whether they can tell great work from average work, and which problems they decide to go after.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>两样里面，<strong>品味</strong>更好练，因为你可以把它白纸黑字写下来：</p></div><div class="bi-en"><p>Taste is the easier one to work on, because you can write it down.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>taste.md<br>我热爱的作品：5 个范例，每个配一句话说明好在哪儿<br>我讨厌的作品：5 个反例，每个配一句话说明糟在哪儿<br>永远坚持（Always）：[我希望每份产出都具备的特质]<br>坚决杜绝（Never）：[我每次看到必砍的东西]<br>及格线（The bar）：我敢署上自己名字、发给我最敬重的人看</p></blockquote></div><div class="bi-en"><blockquote><p>taste.md<br>Work I love: five examples, with one line each on why<br>Work I hate: five examples, with one line each on why<br>Always: [things I want in everything]<br>Never: [things I cut every time]<br>The bar: I&#x27;d put my name on this and send it to someone I respect</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这份文件是靠<strong>不断说“不”</strong>养出来的。每当你否掉一份稿子或一个方案，花十秒钟写一句话说明“为什么不行”，追加进文件里。一个月下来，里面就沉淀了几十条你最真实犀利的判断——往后你所有的 Agent 开工前都会把它们通读一遍。</p></div><div class="bi-en"><p>The file gets good through rejection. Every time you turn something down, write one sentence about why and add it to the file. After a month it holds a few dozen of your real opinions, and your agents read all of them before they start.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>凭空抽象地描述自己的品味非常难，所以<strong>让“对比”替你干活</strong>。让 Agent 就同一件事一口气出 5 个版本，挑出你唯一愿意发出去的那一版，再用一句话点破另外 4 版为什么输了。把这些句子统统收进 <span class="term-code">taste.md</span>。</p></div><div class="bi-en"><p>Describing your taste from scratch is hard, so I&#x27;d let comparisons do the work. Ask the agent for five versions of the same thing, pick the one you&#x27;d send, and say in a sentence why the others lost. Those sentences go into the file.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我还会单独建一个灵感文件夹，专门存别人做出来的、让我恨不得“这要是我做的该多好”的作品。一张截图配一句话点出精妙之处就够了，Agent 动工前能把整个文件夹全扫一遍。</p></div><div class="bi-en"><p>I&#x27;d also keep a folder of things other people made that you wish you&#x27;d made. A screenshot and one line about what&#x27;s good in it is enough, and the agent can read the whole folder before it starts.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>等 <span class="term-code">taste.md</span> 攒出一定厚度后，可以让 Agent 反过来替你做一次体检：</p></div><div class="bi-en"><p>Once the file has some history, you can ask the agent what it sees.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>阅读 taste.md 以及我最近批准或毙掉的 20 份作品。<br>总结出我背后真正在执行的审美与判断准则——包括那些我自己还没意识到的隐性规矩。<br>每一条都给出对应证据。</p></blockquote></div><div class="bi-en"><blockquote><p>Read taste.md and the last 20 things I approved or rejected.<br>Tell me what my rules seem to be, including any I haven&#x27;t written down.<br>Show me the evidence for each one.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>十有八九，你会从中照见一两条连自己都没察觉的潜在铁律。</p></div><div class="bi-en"><p>You&#x27;ll usually find a rule or two you didn&#x27;t know you had.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺手把这份 <span class="term-code">taste.md</span> 也塞给一个专门的<strong>评审 Agent（reviewer agent）</strong>，这样就不再只有你一个人孤军奋战守着质量底线了：</p></div><div class="bi-en"><p>I&#x27;d also hand that file to a reviewer agent, so you aren&#x27;t the only one holding the standard.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>你是我的主编。先通读 taste.md。<br>对照其中的标准审阅这份作品，并给出明确裁决：直接发布（ship）、修改（fix），还是推倒重来（start over）。<br>每一处没达标的地方，引用原句并点出它违反了哪条准则。<br>不要替我重写任何内容，只告诉我哪里不对。</p></blockquote></div><div class="bi-en"><blockquote><p>You are my editor. Read taste.md first.<br>Review this work against it and give me a verdict: ship, fix, or start over.<br>For each thing that misses the bar, quote the line and name the rule it breaks.<br>Do not rewrite anything. Just tell me what&#x27;s wrong.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>相比之下，<strong>主体性（agency）</strong>没法直接装进一个文本文件，但它完全可以通过日常刻意练习长出来。我最推荐养成的第一个习惯，是<strong>随手记一份“工作烦心事清单”</strong>：只要碰到哪件事又慢、又得手动倒腾、或者老出毛病，就记一行。每周挑出最浪费你时间的那一条，当天下午直接让 Agent 给你造个工具把它彻底治好。</p></div><div class="bi-en"><p>Agency is harder to put in a file, but you can practice it. The habit I&#x27;d start with is keeping a running list of everything that annoys you at work. Whenever something is slow, manual or broken, you add a line. Then once a week you pick the one that cost you the most time and have an agent build a fix that afternoon.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这张清单的威力远超你的想象。太多人手里握着顶级 AI 工具，却突然不知道该拿它们去干嘛；而一个随手攒着 40 条真实痛点的人，永远不会有这种烦恼。</p></div><div class="bi-en"><p>That list matters more than it sounds. Plenty of people have great tools and run out of things to point them at, and someone with forty real annoyances written down doesn&#x27;t have that problem.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二个习惯是：<strong>绝不轻信 Agent 的第一句“做不到”</strong>。当它告诉你某件事行不通时，先别急着接受，逼它再拿出三种绕过去实现目标的替代方案再说。</p></div><div class="bi-en"><p>The other habit is refusing the first no. When an agent tells you something can&#x27;t be done, ask it for three other ways to get there before you accept the answer.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还有一招特别提效：<strong>提前定好 Agent 哪些事可以自己拍板、不用事事请示你</strong>。在 <span class="term-code">AGENTS.md</span> 里列一张简短清单——比如凡是容易撤销的改动全权放手让它做，凡是花钱或直接发给客户的事必须先问你。没有这份授权边界的 Agent，动不动就会停下来请示确认，拖慢你节奏的程度远比模型本身慢得多。</p></div><div class="bi-en"><p>One more thing helps here, which is deciding in advance what an agent may do without asking. I&#x27;d keep a short list in <span class="term-code">AGENTS.md</span> of the decisions it can make alone, like anything that&#x27;s easy to undo, and the ones that always come to you, like anything that spends money or gets sent to a customer. An agent with no list tends to ask about everything, and that slows you down more than the model ever will.</p></div></div>
+</section>
+<section class="section" id="parallel">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">同时运转多个 Agent</h2><span class="section-latin">6. Run more than one agent</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>走到这一步，你的工作台已经熟知你的业务、能按你的路数干活，还能拿数据向你证明它正在变强。顺理成章的下一关，就是<strong>同时让多个 Agent 并行开工</strong>。</p></div><div class="bi-en"><p>By this point your setup knows your business, does the work the way you would, and can show you when it&#x27;s improving. The natural next step is to run more than one agent at a time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一次上手，我建议你写 3 份彼此独立、互不依赖的任务简报。给每个 Agent 划出专属工位——写代码就各自开一个独立的 <span class="term-code">git worktree</span>，非代码任务就各自建一个独立文件夹。等它们干完，派一位跑在<strong>另一家实验室模型</strong>上的评审 Agent，先对照你的 <span class="term-code">taste.md</span> 和评测集把关一遍，再交到你手里。你唯一要做的，就是读一份汇总报告，然后拍板：放行、打回，还是取消。</p></div><div class="bi-en"><p>For a first try, I&#x27;d write three briefs for three tasks that don&#x27;t depend on each other. Each agent gets its own space to work in, which means a separate git worktree if it&#x27;s code and a separate folder for anything else. A reviewer running on a different lab&#x27;s model checks each result against your taste file and your evals before you see it. Your part is reading the summary and deciding what to approve, send back or cancel.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Three agents work, one reviews, and you read one summary: Manager agent hands out briefs → Agents 1–3 each in its own worktree → Reviewer (a different model) → You read one summary.</span><span class="cap-zh">图 3. 三线并行 + 异构模型评审架构：总管 Agent 分派任务简报 → 三个执行 Agent 在各自独立的 worktree 里同步开发 → 另一模型担任评审把关 → 你只需阅读一份汇总报告拍板。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>总管分派任务，异构模型负责验收，最终流到你眼前的，只有一份干干净净的汇总。</p></div><div class="bi-en"><p>The manager hands out the work, a different model checks it, and the only thing that reaches you is one summary.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你以前没用过 <span class="term-code">git worktree</span>，可以把它理解成：给同一个代码库按不同分支各自切出一份独立的工作副本，这样三个 Agent 同时改代码也不会互相踩脚、把彼此的文件改花：</p></div><div class="bi-en"><p>If you haven&#x27;t used worktrees before, each one is a separate copy of the project on its own branch, so three agents can edit at once without touching each other&#x27;s files.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>git worktree add ../myapp-pricing-page -b pricing-page<br>git worktree add ../myapp-onboarding -b onboarding<br>git worktree add ../myapp-bug-412 -b bug-412</p></blockquote></div><div class="bi-en"><blockquote><p>git worktree add ../myapp-pricing-page -b pricing-page<br>git worktree add ../myapp-onboarding -b onboarding<br>git worktree add ../myapp-bug-412 -b bug-412</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最适合扔去并行跑的，是那些<strong>终点线清清楚楚、背后又有评测集兜底</strong>的任务；至于那些边界模糊、极度依赖人类现场判断的硬骨头，还是留在你亲自坐镇的主会话里推进。</p></div><div class="bi-en"><p>The tasks that work best in parallel are the ones with a clear finish line and an eval behind them. I&#x27;d keep the fuzzy, judgment-heavy task for the session you&#x27;re sitting in.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你甚至可以指定一个“总管 Agent”去管其余那几个：</p></div><div class="bi-en"><p>You can give one agent the job of managing the others.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>读取 brain/AGENTS.md 以及 briefs/today/ 下的三份任务简报。<br>为每份简报启动一个独立 Agent，各自在专属的 worktree 中执行。<br>每当有 Agent 完工，立刻运行对应的 eval 评测和 taste 风格评审。<br>最后只给我发一份总汇报：哪些可以上线、哪些失败了、哪些需要我拍板。<br>在三个任务全部完成或卡死之前，不要打断问我任何问题。</p></blockquote></div><div class="bi-en"><blockquote><p>Read brain/AGENTS.md and the three briefs in briefs/today/.<br>Start one agent per brief, each in its own worktree.<br>When an agent finishes, run the matching eval and the taste review.<br>Send me one summary: what shipped, what failed, and what needs my decision.<br>Do not ask me anything until all three are finished or stuck.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>起步先开两三个并发就够了。一旦并行跑起来，最先告急的资源绝对是你自己<strong>验收成果的时间</strong>——只能一个一个往上加，亲身摸出自己的承压极限。</p></div><div class="bi-en"><p>I&#x27;d start with two or three agents. Once they&#x27;re running, the thing that runs short is your own time to review what they made, and you only find your limit by adding one at a time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>按批次集中验收</strong>能救你的命。如果每完一个活你就切过去看一眼，你一整天都别想沉下心思考了。让每个 Agent 把进度写进日志文件，你每天只在固定两个时间点集中批阅一次。</p></div><div class="bi-en"><p>Reviewing in batches helps a lot. If you check on agents every time one finishes, you never get to think, so I&#x27;d have each one write its progress to a log file and look at everything twice a day.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺手再建一个<strong>简报待办池（backlog folder）</strong>，提前把想好的简报写进去存着。Agent 完工的时间点总是飘忽不定，有了待办池，总管就能无缝把下一单派出去，不用干等你。填满待办池的最佳时机是每天收工前——趁着思路还热乎，直接用语音录进去。</p></div><div class="bi-en"><p>It also helps to keep a backlog folder of briefs you&#x27;ve already written. Agents finish at odd times, and with a backlog the manager can hand out the next job without waiting for you. A good moment to fill it is the end of the day, by voice, while the work is still in your head.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也没必要每件小事都请最贵的顶级模型出马：<strong>最强的模型留给做规划和当评审</strong>，中间大头执行工作交给更快、更便宜的模型就行。</p></div><div class="bi-en"><p>You don&#x27;t need your best model on every task either. I&#x27;d use the strongest one for planning and review, and a faster, cheaper one for the bulk of the work in between.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>迟早有一天，你还没吃午饭就把套餐额度刷爆了，心里开始犯嘀咕要不要加钱升级。此时先问自己一个扎心的问题：<strong>你的 Agent 眼下究竟是被额度卡死了，还是在干等你？</strong> 如果是卡在等你回复，多买十个订阅也救不了你，把简报写清楚才管用。</p></div><div class="bi-en"><p>Sooner or later you&#x27;ll hit your usage limit before lunch, and you&#x27;ll wonder whether to pay for more. The question I&#x27;d ask is whether your agents are waiting on the limit or waiting on you. If they&#x27;re waiting on you, another subscription won&#x27;t change anything, and better briefs will.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果确实是真被额度卡脖子，<strong>第一笔预算优先买第二家厂商的套餐</strong>——这样正好让不同厂商的模型互相评审、互相制衡。再往后，哪家干的大头活最多，再按需增购哪家的席位。顶级套餐一份动辄每月几百美元，叠上十来个就是一笔真金白银的硬开支，只有当你手里已经备齐了足够多清晰可派发的任务简报时，这笔钱才花得值。</p></div><div class="bi-en"><p>If they really are waiting on the limit, I&#x27;d add a plan from a second lab first, so your reviewer is a different model from your builder. After that I&#x27;d add more seats of whichever one does most of the work. The top plans run a couple hundred dollars a month each, so stacking a dozen of them is a real bill, and it only pays off when you have that much clearly written work ready to hand out.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不管你最后为哪家买单，<strong>记忆库、技能和评测集一定要坚持以纯文本文件留在自己的文件夹里</strong>。王座上的最强模型每隔几个月就会换人，只要资产是纯文本文件，谁最强，你就把指针指向谁。</p></div><div class="bi-en"><p>Whatever you end up paying for, I&#x27;d keep the memory, the skills and the evals in plain files in your own folder. The best model keeps changing, and plain files let you point whichever one is best at everything you&#x27;ve built.</p></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">接入工具，让它定时自己跑</h2><span class="section-latin">7. Connect your tools and put it on a schedule</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>走到第六步之前，Agent 依然是“你喊一声它动一下”，而且眼光局限在那个文件夹里。最后一步，是让它接进你日常干活的真实工具里，并且<strong>到点自己动起来</strong>。</p></div><div class="bi-en"><p>Up to here, the agent only works when you ask it to, and it only knows what&#x27;s in its folder. The last step is letting it reach the places where your work lives and start on its own.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接工具切忌贪多，<strong>一次只接一个</strong>，先从邮件和日历的<strong>只读权限（read-only）</strong>起步。如今绝大多数 Agent 工具都内置了插件或连接器列表，很多都遵循 <strong>MCP</strong> 标准协议，几乎不用你自己写集成代码。每接通一个工具，先派个小任务试跑一遍、确认无误，再接下一个。</p></div><div class="bi-en"><p>I&#x27;d connect tools one at a time, starting with read-only access to email and calendar. Most agent tools have a list of plugins or connectors for this, and many of them use a standard called MCP, so you rarely have to build anything. After each connection, give the agent a small test task and check the result before you add the next one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接着，挑一件“不用你操心就该自动发生”的事。<strong>晨间简报（morning briefing）</strong>是绝佳的第一个练手项目：</p></div><div class="bi-en"><p>Then pick one job that should happen without you. A morning briefing is a good first one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>每个工作日早上 7:30，读取我的收件箱和日历。<br>给我发一份晨间简报，包含：<br>- 最需要我回复的 3 封邮件，每封附带一版回复草稿<br>- 今天的所有会议安排，每个会议配一行会前准备要点<br>- 昨天遗留下来尚未闭环的事项<br>仅生成草稿，严禁自动发送任何内容。</p></blockquote></div><div class="bi-en"><blockquote><p>Every weekday at 7:30, read my inbox and my calendar.<br>Send me a briefing with:<br>- the three emails that need a reply from me, with a draft for each<br>- today&#x27;s meetings, with one line of prep for each<br>- anything from yesterday that&#x27;s still open<br>Draft only. Do not send anything.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最稳妥的落地套路是：<strong>先手工带它做一遍 → 沉淀成 skill → 再把 skill 挂上定时任务</strong>。Grok Bot 把这种定时任务叫作例程（routines），它甚至能在浏览器里看你操作一遍，直接按看到的步骤替你起草 skill——如果你懒得手写说明书，这是条极香的捷径。</p></div><div class="bi-en"><p>The pattern that works is to do a task by hand once, save it as a skill, and then put the skill on a schedule. Grok Bot calls these routines. It can also watch you do a task in the browser once and draft the skill from what it saw, which is a nice shortcut if writing instructions isn&#x27;t your thing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二个强烈推荐设好的定时任务，是<strong>每晚复盘（nightly review）</strong>——正是这一招，让整套系统像活物一样越用越聪明。每天深夜，派一个 Agent 通读你当天的全部会话记录，专门翻找你纠正过它的地方、不得不问第二遍的事，以及那些被你手工重复做过、本该写成 skill 的活，然后提出对记忆库和技能文件的修改提案：</p></div><div class="bi-en"><p>The second routine I&#x27;d set up is a nightly review, and it&#x27;s the one that makes the whole setup improve over time. At the end of each day, an agent reads that day&#x27;s sessions and looks for things you corrected, things you asked for twice, and jobs you did by hand that could be a skill. Then it proposes changes to your memory and your skills.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>每晚 11 点，通读今天的所有会话记录。<br>列出我做过的每一处纠正、所有不得不交代第二遍的要求，以及我重复做了不止一次的工作。<br>针对每一条，给出对某份记忆文件或 skill 的精确修改方案。<br>将所有提案写入 brain/proposed/[date].md。不要直接改动正式文件，我明早起来逐条审批。</p></blockquote></div><div class="bi-en"><blockquote><p>Every night at 11, read today&#x27;s sessions.<br>List every correction I made, anything I had to ask for twice, and any job I did more than once.<br>For each one, propose an exact change to a memory file or a skill.<br>Put the proposals in brain/proposed/[date].md. Do not change the real files. I&#x27;ll approve them in the morning.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有人形象地把这叫做 Agent 的<strong>“夜间做梦（dreaming）”</strong>。你第二天早上只需要花几分钟过一遍提案，从此再也不用靠脑子死记硬背去维护那些文档了。</p></div><div class="bi-en"><p>Some people call this dreaming. Reading the proposals takes a few minutes in the morning, and it means you no longer have to remember to update everything yourself.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.jpg" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Each night the setup learns from the work of the day: You work with your agents → The nightly review runs → It proposes changes → You approve in the morning, yielding better memory and skills every day.</span><span class="cap-zh">图 4. 每日夜间反刍学习闭环：白天协作自动留档 → 深夜复盘提取纠偏与重复项 → 生成记忆与技能修改提案 → 清晨几分钟审批落盘，让系统日复一日自动变强。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>这个循环每天转一圈，而你需要投入的，仅仅是早晨几分钟的“批准”或“驳回”。</p></div><div class="bi-en"><p>The loop runs once a day, and your part in it is a few minutes of approving or rejecting what it proposes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦 Agent 拥有了自主行动的能力，有两条安全底线变得生死攸关：<strong>第一，密码和银行卡号只能存进工具自带的密钥库或你的密码管理器，绝对不能发在聊天框里；第二，凡是不可逆的操作——发邮件、付款、删数据——必须在指令里死死钉上一条“动手前先问我”。</strong></p></div><div class="bi-en"><p>Two rules matter more once agents can act on their own. Passwords and card numbers go in the tool&#x27;s vault or your password manager, and never in the chat. And anything that can&#x27;t be undone, like sending, paying or deleting, gets an &quot;ask me first&quot; rule in the agent&#x27;s instructions.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每一条新设的定时例程，头两周我都建议锁在<strong>草稿模式（draft mode）</strong>——让 Agent 把活全备好，最后那下“发送”由你亲自按。直到它交出来的草稿你连续十次一字不改全盘认可，再放手让它全自动去跑。</p></div><div class="bi-en"><p>I&#x27;d keep every new routine in draft mode for the first couple of weeks, where the agent prepares the work and you press send. Once you&#x27;ve agreed with its drafts ten times in a row, you can let that one run without you.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="shortcut">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">捷径：让 Agent 带着你一步步搭起来</h2><span class="section-latin">The shortcut: have your agent set this up</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>上面所有东西你当然可以亲手一点点搭——亲手搭确实能理解得更透。但最快的起飞方式，是<strong>直接让 Agent 陪着你一步步搭</strong>。把下面这段话直接粘贴进你选好的任何工具里：</p></div><div class="bi-en"><p>You can build everything above by hand, and you&#x27;ll understand it better if you do. But the fastest way to start is to let the agent do the setup with you. Paste this into whichever tool you picked.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我想为我的 Agent 搭建一套完整的工作系统。请一步一步带着我做，每做完一步等我回复确认后再继续下一步。</p><p>1. 创建一个名为 brain/ 的文件夹，内含 AGENTS.md、me.md、voice.md、facts.md、decisions.md、taste.md 和 inbox.md，同时建好 people/、projects/、skills/、evals/ 和 briefs/ 目录。<br>2. 按以下规则写好 AGENTS.md：执行任何任务前先读 me.md、voice.md 和 facts.md；永不删除已有记录；每条新事实必标日期；凡不可逆操作一律先征求我同意。<br>3. 采访我以填满 me.md、voice.md 和 facts.md，每次只问一个问题，最多 25 个问题。<br>4. 问我每周最讨厌干哪件活，陪我一起做完一遍，然后把它沉淀为一个 skill 存入 skills/。<br>5. 向我收集这项任务过去的 10 个真实案例，在 evals/ 下搭建评测集：每个案例单独建文件夹，并编写由 PASS/FAIL 是非题构成的裁判规则。<br>6. 运行一遍评测集，向我展示当前的通过率。<br>7. 问我 5 件最热爱的作品和 5 件最受不了的作品，据此写出 taste.md。<br>8. 如果当前工具支持定时任务，帮我配置好仅生成草稿的“晨间简报”，以及把提案写入 brain/proposed/ 的“每晚复盘”。</p><p>每完成一步，明确告诉我你建了什么、放在哪儿。如果当前工具不支持某一步，直接说明并告诉我如何手工完成。</p></blockquote></div><div class="bi-en"><blockquote><p>I want to set up a working system for my agents. Do it with me one step at a time, and wait for my answer before you move on.</p><p>1. Create a folder called brain/ with AGENTS.md, me.md, voice.md, facts.md, decisions.md, taste.md and inbox.md, plus the folders people/, projects/, skills/, evals/ and briefs/.<br>2. Write AGENTS.md with these rules: read me.md, voice.md and facts.md before any task. Never delete anything. Date every new fact. Ask me before doing anything that can&#x27;t be undone.<br>3. Interview me to fill in me.md, voice.md and facts.md. Ask one question at a time, 25 at most.<br>4. Ask me which weekly task I like least. Do it with me once, then save it as a skill in skills/.<br>5. Ask me for ten past examples of that task. Build an eval for it in evals/, with a folder per case and a grader made of pass or fail questions.<br>6. Run the eval once and show me the pass rate.<br>7. Ask me for five things I love and five I can&#x27;t stand, and write taste.md from my answers.<br>8. If this tool can schedule work, set up a morning briefing that only drafts, and a nightly review that writes its proposals to brain/proposed/.</p><p>After each step, tell me what you made and where it is. If you can&#x27;t do a step in this tool, say so and tell me how to do it by hand.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个小技巧：<strong>把这篇完整指南连同上面这段 Prompt 一起贴进去</strong>。这样 Agent 不仅知道每一步该干嘛，还吃透了背后的设计原理，你随时追问“为什么这么设”，它都能给你讲得头头是道。</p></div><div class="bi-en"><p>It helps to paste this whole guide in ahead of that prompt, so the agent has the reasoning behind each step and can explain it when you ask why.</p></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">写在最后</h2><span class="section-latin">Before you go</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果一口气把这些全读完，你可能觉得信息量有点炸（我懂这种感觉）。落到实处，其实不过就是<strong>一小撮纯文本文件加上几个好习惯</strong>，完全没必要按死顺序、更不用一天全搭完。</p></div><div class="bi-en"><p>If you read all of that in one sitting, it probably feels like a lot (I feel you). In practice it&#x27;s a handful of text files and a few habits, and you don&#x27;t have to set them up in order or all at once.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>回头细想，真正打动我的是：整篇指南的七个部分，本质上全都是<strong>同一个动作</strong>——把过去只藏在你脑子里的东西（你想要什么、你知道什么、你怎么干活、你觉得什么才叫好），<strong>白纸黑字写下来，放到 Agent 读得到的地方</strong>。</p></div><div class="bi-en"><p>What strikes me is that every part of this guide is the same move. You take something that used to live only in your head, like what you want, what you know, how you do a job or what good looks like, and you write it down where an agent can read it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而且越往后越省力。第一个 skill 可能得折腾一阵，写到第十个时就会行云流水——因为到了那会儿，记忆文件夹和品味文件已经替你省去了大半解释成本。</p></div><div class="bi-en"><p>It also gets easier as you go. The first skill takes a while and the tenth goes quickly, because by then the memory folder and the taste file are doing a lot of the explaining for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>更重要的是，<strong>文件的生命力远比工具长久</strong>。几个月后一定会冒出更强的模型、更好用的壳，而你亲手写下来的这一整套纯文本资产，换到新工具里照样无缝运转。</p></div><div class="bi-en"><p>And the files outlast the tools. There will be a better model in a few months and probably a better app to run it in, and everything you wrote down will work there too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>开篇我说，大多数人天天用 AI，却只发挥出它实力的零头。之所以存在这么大的鸿沟，很大程度上是因为“从一个聊天窗口走向一套完整工作系统”的这条路，过去一直没人画出来，全靠大家自己摸黑撞。真正跑在前面的人，用的不过是跟所有人一样的模型——而现在，你已经看清他们在模型外围到底搭了什么。</p></div><div class="bi-en"><p>I started by saying that most people use AI every day and still get a fraction of what it can do. I think that gap exists mostly because the path from a chat window to a working setup has been left for people to figure out on their own. The people with an edge are using the same models as everyone else, and now you know what they built around them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果读完这篇指南你今天只肯做一件事，<strong>就建那个记忆文件夹（memory folder）吧</strong>——只要它立起来，后面所有事都会顺理成章地变简单。</p></div><div class="bi-en"><p>If you only do one thing from this guide, make the memory folder today, because everything else gets easier once it exists.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>为你加油。</p></div><div class="bi-en"><p>I&#x27;m rooting for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Greg Isenberg</p></div><div class="bi-en"><p>Greg Isenberg</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>播客主理人 @startupideaspod</p></div><div class="bi-en"><p>Host @startupideaspod</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>专栏作者 <a href="https://gregisenberg.com" target="_blank" rel="noopener">gregisenberg.com</a></p></div><div class="bi-en"><p>Writer <a href="https://gregisenberg.com" target="_blank" rel="noopener">gregisenberg.com</a></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>合作与产品：<a href="https://LateCheckout.Agency" target="_blank" rel="noopener">LateCheckout.Agency</a>（打造 AI 原生产品、组织、工作流与软件）、<a href="https://Ideabrowser.com" target="_blank" rel="noopener">Ideabrowser.com</a>（免费发掘创业灵感）、<a href="https://BoringMarketing.com" target="_blank" rel="noopener">BoringMarketing.com</a>（前线嵌入式营销）</p></div><div class="bi-en"><p>Work with us: <a href="https://LateCheckout.Agency" target="_blank" rel="noopener">LateCheckout.Agency</a> (building AI native products and organizations/workflows/software), <a href="https://Ideabrowser.com" target="_blank" rel="noopener">Ideabrowser.com</a> (literally free to get startup ideas here), <a href="https://BoringMarketing.com" target="_blank" rel="noopener">BoringMarketing.com</a> (forward deployed marketing)</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：GREG ISENBERG（<a href="https://x.com/gregisenberg/status/2128546860163879229" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
