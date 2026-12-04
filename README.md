@@ -23,6 +23,11 @@
 - [教父三部曲 · 卡片版](./the-godfather/) — Vito / Michael / Redemption 三部贯穿，15 张卡片
 - [星际穿越 · 卡片版](./interstellar/) — 仰望 / 相对 / 爱即维度，Nolan 的科学之诗，15 张卡片
 
+**译文 · Bilingual**
+
+- [你的野心，才是 Agent 真正的瓶颈 · 双语精读](./agent-ambition/) — Addy Osmani 谈 2x–100x 阶梯、验证体系与四重产品野心，13 节 + 19 张原图，中英对照
+- [如何用一天彻底重启你的人生 · 双语精读](./fix-your-life/) — Dan Koe 谈身份认同、心智发展九阶段、控制论与一日重启协议，7 章，中英对照
+
 ## 工程范式
 
 零依赖 · self-contained HTML · 浏览器双击即看。每本书一个子目录，子目录里的 `index.html` 自包含全部 CSS / JS。详见 [`AGENTS.md`](./AGENTS.md)。
