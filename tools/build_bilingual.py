@@ -1,0 +1,1345 @@
+#!/usr/bin/env python3
+"""Generate self-contained karesansui bilingual HTML pages for zen.iottiny.top.
+
+用法：python3 tools/build_bilingual.py [slug ...]   不带参数则重建全部译文页。
+每篇的配置在文件末尾的 CONFIGS 里；新增一篇就往里追加一项。流程见 docs/playbooks/translate-article.md。
+"""
+
+import html
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def extract_footnotes(text):
+    footnotes = {}
+    kept = []
+    for ln in text.splitlines():
+        m = re.match(r"^\[\^(\d+)\]:\s*(.*)$", ln.strip())
+        if m:
+            footnotes[m.group(1)] = m.group(2)
+        else:
+            kept.append(ln)
+    return "\n".join(kept), footnotes
+
+
+def parse_sections(text, is_zh=False):
+    text, footnotes = extract_footnotes(text)
+    lines = text.splitlines()
+    sections = []
+    cur_sec = {"title": "INTRO", "blocks": []}
+    cur = []
+    mode = None
+
+    def flush():
+        nonlocal cur, mode
+        if cur:
+            cur_sec["blocks"].append((mode, "\n".join(cur)))
+            cur, mode = [], None
+
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("<!--") or s == "---":
+            flush()
+            i += 1
+            continue
+        if not s:
+            flush()
+            i += 1
+            continue
+        if (is_zh and s.startswith("# ")) or (not is_zh and s.startswith("## ")):
+            flush()
+            if cur_sec["blocks"] or cur_sec["title"] != "INTRO":
+                sections.append(cur_sec)
+            cur_sec = {"title": s.lstrip("# ").strip(), "blocks": []}
+            i += 1
+            continue
+        if not is_zh and s.startswith("# "):
+            flush()
+            i += 1
+            continue
+        if is_zh and s.startswith("## "):
+            flush()
+            cur_sec["blocks"].append(("subh", s[3:].strip()))
+            i += 1
+            continue
+        if s.startswith("!["):
+            flush()
+            fig = [s]
+            if is_zh:
+                j = i + 1
+                while j < len(lines):
+                    t = lines[j].strip()
+                    if not t:
+                        j += 1
+                        continue
+                    if (
+                        t.startswith("*Figure ")
+                        or t.startswith("*图 ")
+                        or t.startswith("*Cover.")
+                        or t.startswith("*封面图")
+                    ):
+                        fig.append(t)
+                        j += 1
+                    else:
+                        break
+                i = j
+            else:
+                i += 1
+            cur_sec["blocks"].append(("img", "\n".join(fig)))
+            continue
+        if s.startswith(">"):
+            if mode != "quote":
+                flush()
+                mode = "quote"
+            cur.append(s[1:].lstrip())
+        elif re.match(r"^-\s+", s):
+            if mode != "ul":
+                flush()
+                mode = "ul"
+            cur.append(s)
+        elif re.match(r"^\d+\.\s+", s):
+            if mode != "ol":
+                flush()
+                mode = "ol"
+            cur.append(s)
+        else:
+            if mode != "p":
+                flush()
+                mode = "p"
+            cur.append(s)
+        i += 1
+    flush()
+    sections.append(cur_sec)
+    return sections, footnotes
+
+
+def inline_md(text, is_zh=False):
+    """Convert inline markdown (links, bold, italic, code, footnotes) safely to HTML."""
+    # Placeholders for links & code
+    tokens = []
+
+    def stash(html_str):
+        key = f"\x00TOK{len(tokens)}\x00"
+        tokens.append(html_str)
+        return key
+
+    # Links [label](url)
+    def repl_link(m):
+        label = inline_md(m.group(1), is_zh=is_zh)
+        url = html.escape(m.group(2), quote=True)
+        return stash(f'<a href="{url}" target="_blank" rel="noopener">{label}</a>')
+
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", repl_link, text)
+
+    # Inline code `...` -> serif styled span (no monospace per zen AGENTS.md)
+    def repl_code(m):
+        inner = html.escape(m.group(1))
+        return stash(f'<span class="term-code">{inner}</span>')
+
+    text = re.sub(r"`([^`]+)`", repl_code, text)
+
+    # Footnote refs [^1]
+    def repl_fn(m):
+        num = m.group(1)
+        return stash(f'<sup class="fn-ref"><a href="#fn-{num}" title="查看译注 {num}">[{num}]</a></sup>')
+
+    text = re.sub(r"\[\^(\d+)\]", repl_fn, text)
+
+    # Escape remaining HTML
+    text = html.escape(text)
+
+    # Bold + Italic ***...***
+    text = re.sub(r"\*\*\*([^*]+)\*\*\*", r"<strong><em>\1</em></strong>", text)
+    # Bold **...**
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    # Italic *...*
+    text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", text)
+
+    for idx, val in enumerate(tokens):
+        text = text.replace(f"\x00TOK{idx}\x00", val)
+    return text
+
+
+def render_block_html(btype, content, is_zh=False):
+    if btype == "p":
+        parts = [inline_md(p, is_zh=is_zh) for p in content.split("\n\n")]
+        return "".join(f"<p>{p}</p>" for p in parts)
+    if btype == "subh":
+        return f'<h3 class="sub-heading">{inline_md(content, is_zh=is_zh)}</h3>'
+    if btype == "quote":
+        raw_lines = content.splitlines()
+        # Preserve blank lines as paragraph breaks inside blockquotes (great for multi-paragraph prompts)
+        non_empty = [ln for ln in raw_lines if ln.strip()]
+        attr = None
+        if len(non_empty) >= 2 and (non_empty[-1].startswith("–") or non_empty[-1].startswith("——")):
+            attr = inline_md(non_empty[-1], is_zh=is_zh)
+            # drop last non-empty line from raw_lines
+            for k in range(len(raw_lines) - 1, -1, -1):
+                if raw_lines[k].strip():
+                    raw_lines = raw_lines[:k]
+                    break
+        paras = []
+        buf = []
+        for ln in raw_lines:
+            if not ln.strip():
+                if buf:
+                    paras.append("<br>".join(buf))
+                    buf = []
+            else:
+                lead = "&nbsp;&nbsp;" if ln.startswith("  ") else ""
+                buf.append(lead + inline_md(ln.strip(), is_zh=is_zh))
+        if buf:
+            paras.append("<br>".join(buf))
+        body = "".join(f"<p>{p}</p>" for p in paras)
+        if attr:
+            return f"<blockquote>{body}<cite>{attr}</cite></blockquote>"
+        return f"<blockquote>{body}</blockquote>"
+    if btype == "ul":
+        items = []
+        for ln in content.splitlines():
+            m = re.match(r"^-\s+(.*)$", ln.strip())
+            if m:
+                items.append(f"<li>{inline_md(m.group(1), is_zh=is_zh)}</li>")
+        return "<ul>" + "".join(items) + "</ul>"
+    if btype == "ol":
+        items = []
+        start_num = None
+        for ln in content.splitlines():
+            m = re.match(r"^(\d+)\.\s+(.*)$", ln.strip())
+            if m:
+                if start_num is None:
+                    start_num = int(m.group(1))
+                items.append(f"<li>{inline_md(m.group(2), is_zh=is_zh)}</li>")
+        start_attr = f' start="{start_num}"' if start_num and start_num != 1 else ""
+        return f"<ol{start_attr}>" + "".join(items) + "</ol>"
+    if btype == "mixed":
+        # content is list of (t, c)
+        return "".join(render_block_html(t, c, is_zh=is_zh) for t, c in content)
+    raise ValueError(f"Unknown block type: {btype}")
+
+
+def render_figure_html(zh_img_block, base_dir=None):
+    lines = [ln.strip() for ln in zh_img_block.splitlines() if ln.strip()]
+    m = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", lines[0])
+    alt = html.escape(m.group(1))
+    src = m.group(2)
+    if src.startswith("figures/"):
+        src = "./zh/" + src
+    elif src.startswith("../figures/"):
+        src = "./zh/figures/" + src[len("../figures/"):]
+    cap_en = ""
+    cap_zh = ""
+    for ln in lines[1:]:
+        clean = ln.strip("*").strip()
+        if clean.startswith("Figure ") or clean.startswith("Cover."):
+            cap_en = inline_md(clean, is_zh=False)
+        elif clean.startswith("图 ") or clean.startswith("封面图"):
+            cap_zh = inline_md(clean, is_zh=True)
+    cap_html = ""
+    if cap_en or cap_zh:
+        cap_html = "<figcaption>"
+        if cap_en:
+            cap_html += f'<span class="cap-en">{cap_en}</span>'
+        if cap_zh:
+            cap_html += f'<span class="cap-zh">{cap_zh}</span>'
+        cap_html += "</figcaption>"
+
+    # If a sibling .mp4 exists for a .jpg preview, render an inline looping video
+    mp4_rel = re.sub(r"\.jpg$", ".mp4", src)
+    if base_dir and src.endswith(".jpg") and os.path.isfile(os.path.join(base_dir, mp4_rel)):
+        media_html = (
+            f'<video autoplay loop muted playsinline controls poster="{html.escape(src, quote=True)}" aria-label="{alt}">'
+            f'<source src="{html.escape(mp4_rel, quote=True)}" type="video/mp4">'
+            f'<img src="{html.escape(src, quote=True)}" alt="{alt}">'
+            f"</video>"
+        )
+    else:
+        media_html = f'<img src="{html.escape(src, quote=True)}" alt="{alt}" loading="lazy">'
+
+    return f'<figure class="bi-figure">{media_html}{cap_html}</figure>'
+
+
+def normalize_agent_ambition(en_secs, zh_secs):
+    # Section 11: merge ZH ('p', 'ul') at indices 1,2 into one mixed block to match EN single paragraph
+    z11 = zh_secs[11]["blocks"]
+    assert z11[1][0] == "p" and z11[2][0] == "ul"
+    z11[1:3] = [("mixed", [z11[1], z11[2]])]
+
+
+def normalize_fix_your_life(en_secs, zh_secs):
+    # Section 5 (V):
+    # 1) Merge chain line (`Goal...`) into preceding p
+    z5 = zh_secs[5]["blocks"]
+    for idx, (t, c) in enumerate(z5):
+        if t == "p" and c.startswith("`Goal"):
+            z5[idx - 1 : idx + 1] = [("mixed", [z5[idx - 1], (t, c)])]
+            break
+    # 2) EN has 3 consecutive short paragraphs ("Goals determine...", "Goals determine...", "You can try...")
+    #    where ZH has a 3-item ul -> merge EN those 3 paragraphs into one mixed block
+    e5 = en_secs[5]["blocks"]
+    for idx, (t, c) in enumerate(e5):
+        if t == "p" and c.startswith("Goals determine how you see the world."):
+            e5[idx : idx + 3] = [("mixed", e5[idx : idx + 3])]
+            break
+
+    # Section 6 (VI):
+    # 1) Merge chain line (`Dissonance...`) into preceding p
+    z6 = zh_secs[6]["blocks"]
+    for idx, (t, c) in enumerate(z6):
+        if t == "p" and c.startswith("`Dissonance"):
+            z6[idx - 1 : idx + 1] = [("mixed", [z6[idx - 1], (t, c)])]
+            break
+    # 2) Merge "整套协议按一天里的三个时段编排：" + following ul into one mixed block
+    for idx, (t, c) in enumerate(z6):
+        if t == "p" and c.startswith("整套协议按一天里的三个时段编排"):
+            assert z6[idx + 1][0] == "ul"
+            z6[idx : idx + 2] = [("mixed", [z6[idx], z6[idx + 1]])]
+            break
+    # 3) Convert EN Part 1/2/3 bold paragraphs to subh to align visually with ZH subh
+    e6 = en_secs[6]["blocks"]
+    for idx, (t, c) in enumerate(e6):
+        if t == "p" and c.startswith("**Part ") and c.endswith("**"):
+            e6[idx] = ("subh", c.strip("*"))
+
+    # Section 7 (VII):
+    # EN has 6 separate short paragraphs ("Your vision is how you **win**." ... "Your constraints are the **rules**.")
+    # ZH has a 6-item ul -> merge EN those 6 paragraphs into one mixed block
+    e7 = en_secs[7]["blocks"]
+    for idx, (t, c) in enumerate(e7):
+        if t == "p" and c.startswith("Your vision is how you"):
+            e7[idx : idx + 6] = [("mixed", e7[idx : idx + 6])]
+            break
+
+
+CSS_TEMPLATE = """\
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+"""
+
+JS_TEMPLATE = """\
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+"""
+
+
+def split_zh_heading(zh_title):
+    """Extract (num_label, zh_name, en_name) from headings like '1 蒸汽机与电动机（The engine...）'."""
+    m = re.match(r"^([0-9IVX]+)[　\s]+([^（]+?)(?:（(.+)）)?$", zh_title)
+    if m:
+        num = m.group(1)
+        zh_name = m.group(2).strip()
+        en_name = (m.group(3) or "").strip()
+        return num, zh_name, en_name
+    m2 = re.match(r"^([^（]+?)(?:（(.+)）)?$", zh_title)
+    if m2:
+        return "", m2.group(1).strip(), (m2.group(2) or "").strip()
+    return "", zh_title, ""
+
+
+def build_article(cfg):
+    base = os.path.join(ROOT, cfg["slug"])
+    en_secs, _ = parse_sections(open(os.path.join(base, "original.md"), encoding="utf-8").read(), False)
+    zh_secs_raw, footnotes = parse_sections(
+        open(os.path.join(base, "zh", cfg["zh_file"]), encoding="utf-8").read(), True
+    )
+
+    # Extract cover block from zh_secs_raw[0]
+    cover_block = None
+    for b in zh_secs_raw[0]["blocks"]:
+        if b[0] == "img" and "cover.jpg" in b[1]:
+            cover_block = b[1]
+            break
+
+    # Filter out title page & TOC from zh_secs
+    zh_secs = [
+        s
+        for s in zh_secs_raw
+        if not s["title"].startswith("目录")
+        and s["title"] != cfg["zh_title"]
+    ]
+    # Clean meta lines & cover from EN INTRO
+    en_secs[0]["blocks"] = [
+        b
+        for b in en_secs[0]["blocks"]
+        if not b[1].startswith("**By ") and "cover.jpg" not in b[1]
+    ]
+
+    cfg["normalize"](en_secs, zh_secs)
+
+    assert len(en_secs) == len(zh_secs), f"Section count mismatch: {len(en_secs)} vs {len(zh_secs)}"
+
+    # Render cover
+    cover_html = ""
+    if cover_block:
+        cover_html = render_figure_html(cover_block, base_dir=base).replace('class="bi-figure"', 'class="cover-wrap"')
+
+    # Render sections
+    sections_html = []
+    toc_map = cfg["toc_anchors"]  # sec_idx -> (id, num, short_label)
+    ornament_after = set(cfg.get("ornament_after", []))
+
+    for idx, (es, zs) in enumerate(zip(en_secs, zh_secs)):
+        assert len(es["blocks"]) == len(zs["blocks"]), (
+            f"{cfg['slug']} sec[{idx}] mismatch: EN={len(es['blocks'])} vs ZH={len(zs['blocks'])}\n"
+            f"EN={[b[0] for b in es['blocks']]}\nZH={[b[0] for b in zs['blocks']]}"
+        )
+
+        sec_id = toc_map[idx][0] if idx in toc_map else f"sec-{idx:02d}"
+        num_str, zh_name, en_name = split_zh_heading(zs["title"])
+        if not en_name and es["title"] != "INTRO":
+            en_name = es["title"]
+
+        if idx == 0:
+            header_html = (
+                f'<div class="section-header">'
+                f'<span class="section-num">№ 00</span>'
+                f'<h2 class="section-name">{html.escape(zh_name)}</h2>'
+                f'<span class="section-latin">{html.escape(en_name or "Overview")}</span>'
+                f"</div>"
+            )
+        else:
+            if num_str.isdigit():
+                num_disp = f"№ {int(num_str):02d}"
+            elif num_str:
+                num_disp = f"№ {num_str}"
+            else:
+                num_disp = "◆"
+            header_html = (
+                f'<div class="section-header">'
+                f'<span class="section-num">{html.escape(num_disp)}</span>'
+                f'<h2 class="section-name">{html.escape(zh_name)}</h2>'
+                f'<span class="section-latin">{html.escape(en_name)}</span>'
+                f"</div>"
+            )
+
+        body_parts = []
+        for (et, ec), (zt, zc) in zip(es["blocks"], zs["blocks"]):
+            if et == "img" and zt == "img":
+                body_parts.append(render_figure_html(zc, base_dir=base))
+            else:
+                zh_h = render_block_html(zt, zc, is_zh=True)
+                en_h = render_block_html(et, ec, is_zh=False)
+                body_parts.append(
+                    f'<div class="bi-row">'
+                    f'<div class="bi-zh">{zh_h}</div>'
+                    f'<div class="bi-en">{en_h}</div>'
+                    f"</div>"
+                )
+
+        sections_html.append(
+            f'<section class="section" id="{sec_id}">\n'
+            f"  {header_html}\n"
+            f"  " + "\n  ".join(body_parts) + "\n"
+            f"</section>"
+        )
+        if idx in ornament_after:
+            sections_html.append('<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>')
+
+    # Footnotes
+    fn_html = ""
+    if footnotes:
+        items = "".join(
+            f'<p id="fn-{k}"><strong>[{k}]</strong> {inline_md(v, is_zh=True)}</p>'
+            for k, v in sorted(footnotes.items(), key=lambda x: int(x[0]))
+        )
+        fn_html = (
+            '<aside class="footnotes">'
+            '<div class="footnotes-title">译注 &middot; Translator\'s Notes</div>'
+            f"{items}"
+            "</aside>"
+        )
+
+    # TOC HTML
+    toc_links = []
+    for idx in sorted(toc_map.keys()):
+        anchor, num, label = toc_map[idx]
+        toc_links.append(f'  <a href="#{anchor}"><span class="num">{num}</span>{label}</a>')
+    toc_html = '<nav class="toc" aria-label="章节导航">\n' + "\n".join(toc_links) + "\n</nav>"
+
+    page = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{html.escape(cfg["zh_title"])} · 双语精读 · iostiny / zen</title>
+<meta name="description" content="{html.escape(cfg["meta_desc"])}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+{CSS_TEMPLATE}
+</style>
+</head>
+<body data-mode="side">
+
+{toc_html}
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>{html.escape(cfg["zh_title"])}</h1>
+    <div class="latin">{html.escape(cfg["en_title"])} &middot; {html.escape(cfg["author"])}</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № {cfg["issue_no"]} &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">{cfg["pub_date"]}</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="{cfg["source_url"]}" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+{cover_html}
+
+<p class="lede">
+  {cfg["lede_html"]}
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+{chr(10).join(sections_html)}
+{fn_html}
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：{html.escape(cfg["author"])}（<a href="{cfg["source_url"]}" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+{JS_TEMPLATE}
+</script>
+</body>
+</html>
+"""
+
+    assert "规格" not in page, f"Forbidden word found in {cfg['slug']}!"
+    out_file = os.path.join(base, "index.html")
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"Built {out_file} ({len(page):,} bytes, {len(en_secs)} sections)")
+
+
+CONFIGS = [
+    {
+        "slug": "agent-ambition",
+        "zh_file": "你的野心才是Agent真正的瓶颈-完整中文版.md",
+        "zh_title": "你的野心，才是 Agent 真正的瓶颈",
+        "en_title": "Your Ambition is your Agent's Bottleneck.",
+        "author": "Addy Osmani",
+        "issue_no": "09",
+        "pub_date": "2026-12-02",
+        "source_url": "https://x.com/addyosmani/article/2128026328871952420",
+        "meta_desc": "Addy Osmani 长文双语精读：为什么真正限制 Agent 上限的不是模型能力，而是你的野心、验证体系、决策节奏与止损魄力。",
+        "lede_html": "新电机装进老厂房，跑出来的还是老结果。真正卡住 <strong>10x 与 100x</strong> 产出的，不是 Agent 能不能写代码，而是你能不能<strong>验得清、拍得板、砍得下</strong>。",
+        "normalize": normalize_agent_ambition,
+        "toc_anchors": {
+            1: ("engine", "01", "破局"),
+            4: ("ladder", "02", "阶梯"),
+            6: ("ambitions", "03", "四重野心"),
+            10: ("constraints", "04", "瓶颈验证"),
+            12: ("action", "05", "落地行动"),
+        },
+        "ornament_after": [5, 9, 11],
+    },
+    {
+        "slug": "fix-your-life",
+        "zh_file": "如何用一天彻底重启你的人生-完整中文版.md",
+        "zh_title": "如何用一天彻底重启你的人生",
+        "en_title": "How to fix your entire life in 1 day",
+        "author": "DAN KOE",
+        "issue_no": "10",
+        "pub_date": "2026-01-12",
+        "source_url": "https://x.com/thedankoe/status/2010751592346030461",
+        "meta_desc": "Dan Koe 爆款长文双语精读：从身份认同解剖、心智发展九阶段、控制论纠偏，到一整天彻底重启人生的实战协议与人生游戏化框架。",
+        "lede_html": "真正的蜕变不在<strong>咬牙自律</strong>，而在重写你的<strong>身份认同与目标滤镜</strong>——用一天深挖潜意识，把人生变成一场令人上瘾的电子游戏。",
+        "normalize": normalize_fix_your_life,
+        "toc_anchors": {
+            1: ("identity", "I", "身份解码"),
+            4: ("mind", "IV", "心智控制"),
+            6: ("protocol", "VI", "一日协议"),
+            7: ("game", "VII", "人生游戏"),
+        },
+        "ornament_after": [3, 5, 6],
+    },
+    {
+        "slug": "agent-mastery",
+        "zh_file": "如何把AIAgent用到炉火纯青-完整中文版.md",
+        "zh_title": "如何把 AI Agent 用到炉火纯青",
+        "en_title": "How to get dangerously good with AI agents (Claude, Grok Bot, Gemini etc)",
+        "author": "GREG ISENBERG",
+        "issue_no": "11",
+        "pub_date": "2026-12-03",
+        "source_url": "https://x.com/gregisenberg/status/2128546860163879229",
+        "meta_desc": "Greg Isenberg 实战长文双语精读：从任务简报、外置记忆、技能沉淀、评测自进化、品味主体性，到多 Agent 并行与定时反刍，附全套可抄作业 Prompt。",
+        "lede_html": "人人用的都是<strong>同一批模型</strong>，真正拉开差距的，是你在模型外围搭起的一小撮<strong>纯文本文件与验证闭环</strong>——把脑子里的判断写下来，让 Agent 读得到、测得准、日夜进化。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("where", "00", "安家"),
+            2: ("brief", "01", "简报记忆"),
+            4: ("skills", "03", "技能评测"),
+            6: ("taste", "05", "品味主体"),
+            7: ("parallel", "06", "并行定时"),
+            9: ("shortcut", "◆", "一键捷径"),
+        },
+        "ornament_after": [3, 5, 8],
+    },
+    {
+        "slug": "articulate-yourself",
+        "zh_file": "如何把想法讲得既有深度又有条理-完整中文版.md",
+        "zh_title": "如何把想法讲得既有深度又有条理",
+        "en_title": "How to articulate yourself intelligently",
+        "author": "DAN KOE",
+        "issue_no": "12",
+        "pub_date": "2026-01-15",
+        "source_url": "https://x.com/thedankoe/status/2011827303962329458",
+        "meta_desc": "Dan Koe 表达与思考长文双语精读：先攒出 8–10 个反复打磨的内在“金曲精选集”，再用微型故事、金字塔原理、跨领域综合与 8 块思想乐高把想法讲透。",
+        "lede_html": "如果思考是一盒散落的拼图，<strong>写作</strong>就是把拼图一块块拼起来的动作——先攒出你的<strong>内在金曲精选集</strong>，再用三套框架把思想磨利。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("greatest-hits", "01", "金曲集"),
+            2: ("writing", "02", "写作训练"),
+            3: ("micro-story", "03", "微故事"),
+            4: ("pyramid", "04", "金字塔"),
+            5: ("synthesis", "05", "跨界综合"),
+        },
+        "ornament_after": [1, 2],
+    },
+    {
+        "slug": "assume-entropy",
+        "zh_file": "假定熵增必然发生-完整中文版.md",
+        "zh_title": "假定熵增必然发生",
+        "en_title": "Assume Entropy.",
+        "author": "JA Westenberg",
+        "issue_no": "13",
+        "pub_date": "2026-11-23",
+        "source_url": "https://x.com/jawestenberg/status/2124973478927642760",
+        "meta_desc": "JA Westenberg 长文双语精读：衰败才是宇宙的默认状态，人生的大部分其实是维护——从健康、生意、关系到技能与观念，如何用系统、冗余与维护预算对抗熵增。",
+        "lede_html": "衰败才是宇宙的默认状态。<strong>维护本身才是人生的正经事</strong>，创造新东西反而是少数例外——与其任由万物同时腐烂，不如提前<strong>为维护留出预算</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("decay", "01", "衰败常态"),
+            4: ("systems", "04", "维护系统"),
+            6: ("realms", "06", "生意关系"),
+            10: ("embrace", "10", "不自责"),
+            11: ("rot", "11", "择项维护"),
+            12: ("budget", "12", "维护预算"),
+        },
+        "ornament_after": [5, 9, 11],
+    },
+    {
+        "slug": "uber-skill-evals",
+        "zh_file": "Uber如何评测每月百万次AgentSkill调用-完整中文版.md",
+        "zh_title": "Uber 如何评测每月百万次 Agent Skill 调用",
+        "en_title": "How Uber Evals 1 Million Agent Skill Invocations a Month",
+        "author": "Uber Engineering",
+        "issue_no": "14",
+        "pub_date": "2026-11-23",
+        "source_url": "https://x.com/UberEng/status/2125008806249930999",
+        "meta_desc": "Uber Engineering 深度长文双语精读：5,000+ 企业级 Agent Skill、月均百万次调用背后的分层治理、aifx 分发、Skill Workshop、Linter、消融实验、Code Mode 降本与 Agent 自提 papercut 闭环。",
+        "lede_html": "当 Skill 从 1 个暴涨到 <strong>5,000+</strong>、月调用突破 <strong>100 万次</strong>，真正的工程挑战不再是“怎么写”，而是<strong>分发、评测、Code Mode 降本与让 Agent 自己给自己提 Bug</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("what-is-skill", "01", "定义分发"),
+            3: ("discovery", "03", "发现度量"),
+            5: ("quality", "05", "质量评测"),
+            6: ("efficiency", "06", "降本提效"),
+            7: ("papercuts", "07", "自提缺陷"),
+            9: ("tldr", "09", "速览展望"),
+        },
+        "ornament_after": [4, 6, 7],
+    },
+]
+
+if __name__ == "__main__":
+    import sys
+    only = set(sys.argv[1:])
+    for c in CONFIGS:
+        if not only or c["slug"] in only:
+            build_article(c)

@@ -31,14 +31,19 @@ zen/
 │   └── index.html
 ├── tian-dao/               ← 特辑 № 02 · 遥远的救世主
 │   └── index.html
+├── <译文 slug>/            ← 译文 · Bilingual：index.html + original.md + zh/{parts,figures,完整中文版}
+├── tools/                  ← 译文页的生成脚本（Python 标准库，只在写稿时跑，产物仍是 self-contained HTML）
+├── docs/playbooks/         ← 流程剧本：translate-article.md（一篇英文文章 → 双语精读页）
 ├── README.md / AGENTS.md / CLAUDE.md / CNAME / .gitignore
 ```
+
+**做译文（给一个文章链接让你翻译）**：照 [`docs/playbooks/translate-article.md`](./docs/playbooks/translate-article.md) 做，翻译约定也在里面。
 
 每本书一个子目录（kebab-case slug），目录里至少有一个 `index.html` 作为该书的卡片合集。子目录可以单独下载离线看，跟根 hub 解耦。
 
 ## 工程约束
 
-- **零依赖**：纯静态 HTML + 原生 CSS + 原生 JS。不引入 npm、构建链、SPA 框架、外部 JS 库。Google Fonts 是唯一外链。
+- **零依赖**：纯静态 HTML + 原生 CSS + 原生 JS。不引入 npm、构建链、SPA 框架、外部 JS 库。Google Fonts 是唯一外链。`tools/` 下的 Python 脚本只用标准库，是写稿工具，不是发布前必经的构建步骤：生成的 `index.html` 照样提交、双击即看。
 - **浏览器双击即看**：所有路径必须是相对路径。从 hub 到子页用 `./<slug>/`，从子页回 hub 用 `../`。
 - **每页 self-contained**：单文件可以很长（800+ 行接受），所有 CSS / JS / SVG 都内联。**不**跨页面共享 CSS 文件——hub 和每个子页各自内联同一套 CSS 的拷贝。这是 self-contained 的代价，可接受。
 - **每个子目录必须有 `index.html`**：作为该书的 landing 页。
