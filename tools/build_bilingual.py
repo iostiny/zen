@@ -1161,7 +1161,7 @@ def build_article(cfg):
   <div class="bar-links">
     <a href="../">&larr; 返回 zen</a>
     <span class="sep">&middot;</span>
-    <a href="{cfg["source_url"]}" target="_blank" rel="noopener">X 原文 &nearr;</a>
+    <a href="{cfg["source_url"]}" target="_blank" rel="noopener">{html.escape(cfg.get("source_bar_label", "X 原文"))} &nearr;</a>
   </div>
 </div>
 
@@ -1180,7 +1180,7 @@ def build_article(cfg):
 
 <!-- ============== Colophon ============== -->
 <footer class="colophon">
-  原文作者：{html.escape(cfg["author"])}（<a href="{cfg["source_url"]}" target="_blank" rel="noopener">X Article 原文</a>）
+  原文作者：{html.escape(cfg["author"])}（<a href="{cfg["source_url"]}" target="_blank" rel="noopener">{html.escape(cfg.get("source_colophon_label", "X Article 原文"))}</a>）
   <span class="sep">&middot;</span>
   双语精读整理于 <a href="../">iostiny / zen</a>
   <br>
@@ -1334,6 +1334,29 @@ CONFIGS = [
             9: ("tldr", "09", "速览展望"),
         },
         "ornament_after": [4, 6, 7],
+    },
+    {
+        "slug": "ambition-tutorial",
+        "zh_file": "如何变得更有野心给手握模型之人的实操教程-完整中文版.md",
+        "zh_title": "如何变得更有野心：给手握模型之人的实操教程",
+        "en_title": "How to be more ambitious: A tutorial for humans with models",
+        "author": "Felix Rieseberg",
+        "issue_no": "15",
+        "pub_date": "2026-10-13",
+        "source_url": "https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/",
+        "source_bar_label": "博客原文",
+        "source_colophon_label": "博客原文",
+        "meta_desc": "Felix Rieseberg 实操教程双语精读：不止加速，从高度（Altitude）、深度（Depth）、广度（Range）三个维度放大用 AI 的野心，附提示词模板与自我效能感心理学拆解。",
+        "lede_html": "“我们还是不够有野心”很容易喊，照着做却无从下手。把 AI 的用法拆成<strong>高度、深度与广度</strong>三个维度，用专家的工具、跨界的队伍和外部裁判，突破你对可能的想象边界。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("altitude", "01", "高度"),
+            2: ("depth", "02", "深度"),
+            3: ("range", "03", "广度"),
+            4: ("history", "04", "破限"),
+        },
+        "ornament_after": [1, 2, 3],
     },
 ]
 

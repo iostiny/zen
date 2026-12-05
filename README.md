@@ -31,6 +31,7 @@
 - [如何把想法讲得既有深度又有条理 · 双语精读](./articulate-yourself/) — Dan Koe 谈内在“金曲精选集”、微型故事法、金字塔原理、跨领域综合与 8 块思想乐高，中英对照
 - [假定熵增必然发生 · 双语精读](./assume-entropy/) — JA Westenberg 谈衰败常态、维护系统、主动挑选腐烂清单与六项维护预算，12 节，中英对照
 - [Uber 如何评测每月百万次 Agent Skill 调用 · 双语精读](./uber-skill-evals/) — Uber Engineering 实战复盘 5,000+ Skill 分层治理、aifx、Skill Workshop、消融实验、Code Mode 与 papercut 闭环，中英对照
+- [如何变得更有野心：给手握模型之人的实操教程 · 双语精读](./ambition-tutorial/) — Felix Rieseberg 从高度（Altitude）、深度（Depth）、广度（Range）与自我效能感拆解如何放大用 AI 的野心，4 节，中英对照
 
 ## 工程范式
 
