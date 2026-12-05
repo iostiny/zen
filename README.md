@@ -30,6 +30,7 @@
 - [如何把 AI Agent 用到炉火纯青 · 双语精读](./agent-mastery/) — Greg Isenberg 的 7 步 Agent 实战体系（简报 / 记忆 / 技能 / 评测 / 品味 / 并行 / 定时）与全套 Prompt 模板，中英对照
 - [如何把想法讲得既有深度又有条理 · 双语精读](./articulate-yourself/) — Dan Koe 谈内在“金曲精选集”、微型故事法、金字塔原理、跨领域综合与 8 块思想乐高，中英对照
 - [假定熵增必然发生 · 双语精读](./assume-entropy/) — JA Westenberg 谈衰败常态、维护系统、主动挑选腐烂清单与六项维护预算，12 节，中英对照
+- [Uber 如何评测每月百万次 Agent Skill 调用 · 双语精读](./uber-skill-evals/) — Uber Engineering 实战复盘 5,000+ Skill 分层治理、aifx、Skill Workshop、消融实验、Code Mode 与 papercut 闭环，中英对照
 
 ## 工程范式
 

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uber 如何评测每月百万次 Agent Skill 调用 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Uber Engineering 深度长文双语精读：5,000+ 企业级 Agent Skill、月均百万次调用背后的分层治理、aifx 分发、Skill Workshop、Linter、消融实验、Code Mode 降本与 Agent 自提 papercut 闭环。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#what-is-skill"><span class="num">01</span>定义分发</a>
+  <a href="#discovery"><span class="num">03</span>发现度量</a>
+  <a href="#quality"><span class="num">05</span>质量评测</a>
+  <a href="#efficiency"><span class="num">06</span>降本提效</a>
+  <a href="#papercuts"><span class="num">07</span>自提缺陷</a>
+  <a href="#tldr"><span class="num">09</span>速览展望</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>Uber 如何评测每月百万次 Agent Skill 调用</h1>
+    <div class="latin">How Uber Evals 1 Million Agent Skill Invocations a Month &middot; Uber Engineering</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 14 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-11-23</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/UberEng/status/2125008806249930999" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Uber Engineering&#x27;s map of agent skills (5K+ skills, 1M executions/month): Build → Run → Measure → Evaluate → Improve, closed by real-world feedback and reviewed fixes.</span><span class="cap-zh">封面图。Uber 工程团队的 Agent Skill 全景闭环（5,000+ 技能、月均百万次调用）：构建 → 运行 → 度量 → 评测 → 改进，通过真实生产反馈驱动持续迭代。</span></figcaption></figure>
+
+<p class="lede">
+  当 Skill 从 1 个暴涨到 <strong>5,000+</strong>、月调用突破 <strong>100 万次</strong>，真正的工程挑战不再是“怎么写”，而是<strong>分发、评测、Code Mode 降本与让 Agent 自己给自己提 Bug</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言：企业级规模下的 Skill</h2><span class="section-latin">Skills at Enterprise Scale</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>所谓 <strong>Skill（技能）</strong>，本质上是一份 Markdown 文件，用来教会 AI Agent 把某一件具体工作干漂亮——比如提一个 Pull Request、查一遍指标数仓，或者起草每周销售演示文稿。Skill 是 <a href="https://www.uber.com/us/en/blog/efficient-software-factory/" target="_blank" rel="noopener">Uber 软件工厂（Uber&#x27;s software factory）</a> 的核心积木之一。从 2025 年 10 月的第 1 个起步，Uber 内部的共享 Skill 市场仅用一年就飙升至超过 <strong>5,000 个</strong>——数千名员工亲手写过 Skill，而 Agent 单月调用 Skill 的次数已经突破 <strong>100 万次</strong>。</p></div><div class="bi-en"><p>A skill is a Markdown file that teaches an AI agent to do one job well, such as creating a pull request, querying a metrics store, or outlining a weekly sales presentation. Skills are one of the building blocks of <a href="https://www.uber.com/us/en/blog/efficient-software-factory/" target="_blank" rel="noopener">Uber&#x27;s software factory</a>. Uber&#x27;s shared skills marketplace grew from 1 skill in October 2025 to more than 5,000 in just one year. Thousands of people have written a skill, and agents invoked skills more than 1 million times in just one month.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦迈入企业级规模，Skill 的治理、质量、效率与分发，都会瞬间引爆一系列棘手挑战，也带来巨大机会。这篇文章写给正在全公司铺开 Agent 的团队——我们把 Uber 在 AI 赋能上的实战经验，以及如何反过来用 Agent 治理 Agent 的做法，毫无保留地摊开来聊。</p></div><div class="bi-en"><p>At enterprise scale, skill management, quality, efficiency, and distribution raise many challenges and opportunities. This post is for teams that are rolling out agents across a company. We share how to improve AI enablement and how to use agents to help.</p></div></div>
+</section>
+<section class="section" id="what-is-skill">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">什么是 Skill</h2><span class="section-latin">What Is a Skill</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Skill 就是一条<strong>工作流（workflow）</strong>，而正如 Shyam Sankar 所言：“企业的原子单元，就是工作流。”[1] 一个 Skill 把一条完整工作流打包起来——可以是一份运维手册（runbook）、团队的标准作业流程，或者某位专家平时纯手工干的活；短到修改一条 Linear® 工单，长到做完一整套根因分析（root-cause analysis），全都能装进去。</p></div><div class="bi-en"><p>A skill is a workflow, and &quot;the atomic unit of the enterprise is the workflow.&quot;[1] A skill packages one workflow: a runbook, a team&#x27;s process, or a task an expert does by hand. It can be as short as editing a Linear® issue or as long as a full root-cause analysis.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>落到磁盘上，一个 Skill 就是一个目录。里面的 <span class="term-code">SKILL.md</span> 包含名称、简介和正文操作指令，目录里还可以附带脚本和参考文档。Agent 按<strong>三阶段渐进加载</strong>它，因此哪怕库里装着几千个 Skill，常驻开销也只是每个 Skill 一句极短的简介：</p></div><div class="bi-en"><p>On disk, a skill is a directory. Its <span class="term-code">SKILL.md</span> file has a name, a description, and a body of instructions. The directory can also hold scripts and reference files. An agent loads it in three stages, so thousands of skills cost only a short description each:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>始终加载（Always loaded）：</strong> 名称与简介，约 100 tokens。Agent 靠这段简介判断当前任务用不用得上这个 Skill。</li><li><strong>运行时加载（Loaded when the skill runs）：</strong> 正文指令，严格控制在 500 行以内。</li><li><strong>按需加载（Loaded on demand）：</strong> 配套脚本与参考文档，只有执行到真正需要它们的那一步时才读取。</li></ul></div><div class="bi-en"><ul><li><strong>Always loaded:</strong> the name and description, about 100 tokens. The agent uses the description to decide whether the skill applies.</li><li><strong>Loaded when the skill runs:</strong> the body, kept under 500 lines.</li><li><strong>Loaded on demand:</strong> scripts and references, read only by the step that needs them.</li></ul></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. The parts of a skill: three-stage loading (always loaded ~100 tokens, loaded when running &lt;500 lines, and scripts/references loaded on demand).</span><span class="cap-zh">图 1. Skill 的目录构成与三阶段渐进加载机制：头部元信息常驻（约 100 tokens），主体步骤在触发时加载（500 行以内），脚本与参考资料仅在具体步骤需要时按需读取。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>这套开放格式的详细定义，可以参阅 <a href="https://agentskills.io/" target="_blank" rel="noopener">Agent Skills specification</a>。</p></div><div class="bi-en"><p>The <a href="https://agentskills.io/" target="_blank" rel="noopener">Agent Skills specification</a> describes the open format in detail.</p></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">分发与治理 Skill</h2><span class="section-latin">Distributing Skills</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们建了一个全公司统一存放 Skill 的大本营，无论员工在哪个工具里跑 Agent，都能随手加载。实践下来，最好的载体其实就是一座 <strong>Git® 仓库</strong>——版本控制天然就给每个 Skill 配齐了责任人（owner）、代码评审（review）和完整的变更历史。</p></div><div class="bi-en"><p>We created one place for everyone to put skills, where they load easily wherever people use agents. The best place turned out to be a Git® repository, because version control already gives each skill an owner, a review, and a history.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-02.jpg" aria-label="Figure 2"><source src="./zh/figures/fig-02.mp4" type="video/mp4"><img src="./zh/figures/fig-02.jpg" alt="Figure 2"></video><figcaption><span class="cap-en">Figure 2. Skills in Uber&#x27;s agent marketplace grew from 200+ in March 2026 to 5,300+ by November 2026.</span><span class="cap-zh">图 2. Uber 内部 Agent Skill 市场的爆发增长曲线：从 2026 年 3 月的 200+ 个飙升至 11 月的 5,300+ 个。</span></figcaption></figure>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-03.jpg" aria-label="Figure 3"><source src="./zh/figures/fig-03.mp4" type="video/mp4"><img src="./zh/figures/fig-03.jpg" alt="Figure 3"></video><figcaption><span class="cap-en">Figure 3. Recorded skill invocations per month across all agents surpassed 1 million in October 2026.</span><span class="cap-zh">图 3. 全平台 Agent 的月度 Skill 调用量趋势：到 2026 年 10 月单月已突破 100 万次。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>在狂飙中建立秩序：常驻层（Always-On）、核心层（Core）与领域层（Domain）</strong></p></div><div class="bi-en"><p><strong>Organizing the Madness: Always-On, Core, and Domain</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们的目标既要让各业务团队能毫无阻力地写 Skill，又要保证全员开箱即用一套精挑细选的默认技能。为了兼顾“快”与“稳”，我们把市场拆成三个层级；Skill 越往上“晋级”，对质量和效率的门槛就越严格。晋级必须跑过我们的 eval 评测系统，并通过一整套质量与实用性审查：</p></div><div class="bi-en"><p>The goal is to make it easy for teams to write skills while providing them with a curated set of skills by default. To enable fast but high quality development, we separate the marketplace into three tiers, and the expectations for quality and efficiency rise as a skill graduates. To graduate a skill, we run our eval system and have a set of quality and usefulness checks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>领域层（Domain）：</strong> 任何团队都能开辟自己的专区，自行指定评审人。只要经过一位同事批准并跑通 CI 检查即可发布，完全不用排队等中央平台团队审批。</li><li><strong>核心层（Core）：</strong> 广受欢迎的高频 Skill 会晋升到这里。它们属于官方推荐项，由专门团队负责测试与维护，且每一次改动都要经过平台团队审核。</li><li><strong>常驻层（Always-on）：</strong> 约 100 个最通用的技能对所有人默认开启，确保新员工第一次启动 Agent 就有趁手武器，覆盖提 PR、代码评审、工具调用、数据分析与即时沟通。</li></ul></div><div class="bi-en"><ul><li><strong>Domain.</strong> Any team can start its own area. Each area names its reviewers, so a team publishes after one peer approval and a CI check, without waiting for a central group.</li><li><strong>Core.</strong> Skills that are widely used move here. They are recommended, tested, and maintained by a team, and the platform team reviews every change.</li><li><strong>Always-on.</strong> About 100 broadly useful skills are on for everyone, so a new employee has skills on the first run. They cover pull requests, code review, tool access, data analysis, and chat.</li></ul></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.png" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Marketplace layout and ownership: three tiers (Domain 4,600+ skills, Core ~700 skills, Always-on ~100 skills), plugin folder layout, and the four-step PR-to-merge release flow.</span><span class="cap-zh">图 4. Skill 市场的分层架构与归属治理：三大晋级层级、Plugin 插件目录结构，以及“提 PR → CI 校验 → 专区单人审批 → 合入自动分发”的四步发布流。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>一次安装，通吃全平台 Agent</strong></p></div><div class="bi-en"><p><strong>One Install for Every Agent</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>同时拥抱多种 Agent 是 Uber 的既定策略。这是红利——大家可以根据任务特点挑最顺手的 Agent；但也是工程难题——每款 Agent 定义和安装 Skill 的方式各不相同。</p></div><div class="bi-en"><p>Supporting many different agents is part of our strategy. It is an opportunity, because people pick the agent that suits the task. It is also a challenge, because each agent defines and installs skills differently.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>为此我们自研了一款命令行工具 <span class="term-code">aifx</span>，最初用来启动各类 Agent 并托管配置，后来逐步扩展到涵盖 Skill 管理、MCP 调用、可观测性（observability）以及高阶配置。<span class="term-code">aifx</span> 在底层抹平了各平台在 Skill 定义和安装上的差异：人或者 Agent 只需敲 <span class="term-code">aifx plugin add data-analyst</span> 就能装一整套打包好的技能组（称为 <em>plugin</em>），或者敲 <span class="term-code">aifx skill add analyze</span> 装单个技能。<span class="term-code">aifx</span> 会把配置记进同一份清单，下一次无论你启动哪款 Agent 都会自动同步生效——工程师在 Claude Code™、Codex™ 和 OpenCode™ 之间随意切换，手头的全套技能始终如影随形。</p></div><div class="bi-en"><p>We made a CLI called <span class="term-code">aifx</span> for starting each type of agent and storing configuration. We expanded it to include skill management, MCP calls, observability, and more advanced configurations. <span class="term-code">aifx</span> handles the differences in skill definition and install on each platform. A person or an agent runs <span class="term-code">aifx plugin add data-analyst</span> to install a group of skills, called a <em>plugin</em>, or <span class="term-code">aifx skill add analyze</span> to install one skill. <span class="term-code">aifx</span> records the choice in one configuration file and applies it to whichever agent starts next. An engineer who switches among Claude Code™, Codex™, and OpenCode™ keeps the same skills.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.png" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. What aifx does: one CLI unifying identity, skills, MCP tool gateway, and telemetry across laptop and hosted agents.</span><span class="cap-zh">图 5. <span class="term-code">aifx</span> 统一命令行工具全景：一套命令打通身份认证、跨 Agent 技能同步、统一 MCP 工具网关与使用遥测。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><span class="term-code">aifx</span> 采用<strong>分层叠加</strong>的方式合并配置，从底到顶依次为：公司默认层 → 团队/项目组层 → 代码仓库层 → 当前工作目录层 → 个人用户层 → 本地临时覆盖层。上层只会追加 plugin、绝不会静默删掉下层，这样某个代码仓就能直接声明“凡是进这个仓干活的人都必备哪些技能”。</p></div><div class="bi-en"><p><span class="term-code">aifx</span> merges configuration in layers: the company defaults, a team or program, the repository, the working directory, the user, and a local override. Later layers add plugins and never remove them, so a repository can declare the plugins that everyone working in it needs.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.png" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. One manifest, translated for each agent: six additive configuration layers merged by <span class="term-code">aifx agent run</span> into Claude Code, Codex, OpenCode, and cloud dev machines.</span><span class="cap-zh">图 6. 一份清单适配所有 Agent：六层只增不减的配置在启动时自动合并，翻译成各款本地与云端 Agent 的原生配置。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>此外，<span class="term-code">aifx</span> 还为工程师、数据科学家等不同岗位维护了<strong>角色画像（personas）</strong>，一键配齐各自默认的 Skill 与运行环境。</p></div><div class="bi-en"><p><span class="term-code">aifx</span> manages personas for engineers, data scientists, and other roles. It sets the default skills and configurations.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.png" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. One skill repository powering every agent surface (laptop agents, Minion/Fawkes/uReview hosted agents, Cortana, and session search), with telemetry, evals, and papercuts flowing back to owners.</span><span class="cap-zh">图 7. 单一 Skill 仓库驱动全端 Agent 矩阵（本地客户端、托管后台 Agent、Cortana 与会话内检索），同时把遥测、评测与缺陷报告回流给维护者。</span></figcaption></figure>
+</section>
+<section class="section" id="discovery">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">发现对的 Skill</h2><span class="section-latin">Skill Discovery</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>当仓库里躺着数千个 Skill 时，怎么帮用户精准捞出当下最趁手的那一个，就成了关键命门。我们专门做了一个叫 <span class="term-code">find-skills</span> 的元技能：它能按当前工作流自动检索、下载高质量 Skill 并当场跑起来。为了托住检索质量，我们结合评测分数和真实调用量对全库 Skill 做了分类与排序，算出综合的<strong>技能质量分（skill quality score）</strong>。</p></div><div class="bi-en"><p>With thousands of skills, helping users find the right skill for a workflow is essential. We have a <span class="term-code">find-skills</span> skill that can find and download a quality skill and run it within a specific workflow. To support discovery, we have classified and ranked skills with evals and run counts, and we create a skill quality score.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>借助公司内部的上下文图谱（context graph），任何员工都可以直接问一句：“把我同行同事都在用、但我还没用上的 Skill 推给我。”</p></div><div class="bi-en"><p>Using our internal context graph, any employee can ask, &quot;Give me the skills my peers are using that I&#x27;m not.&quot;</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-08.png" alt="Figure 8" loading="lazy"><figcaption><span class="cap-en">Figure 8. How <span class="term-code">find-skills</span> finds a skill: Prompt → <span class="term-code">find-skills</span> → Skills MCP server → Rank by quality &amp; context → Download and run in the same workflow.</span><span class="cap-zh">图 8. <span class="term-code">find-skills</span> 会话内发现流：根据用户请求经 Skills MCP 检索，按质量分与会话上下文排序后，直接下载并在当前工作流里无缝运行。</span></figcaption></figure>
+</section>
+<section class="section" id="sec-04">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">度量 Skill 使用情况</h2><span class="section-latin">Measuring Skill Usage</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们通过在 Agent 的生命周期钩子（hooks）里接入 <strong>OpenTelemetry</strong> 来采集使用数据。每当会话启动或触发工具调用时，钩子就会上报事件，记录 Skill 的使用及其上下文。只要调用的工具是一个 Skill，事件就会记下技能名、版本号，以及这次触发是 Agent 自主选中的还是用户手敲命令唤起的——整个事件<strong>不夹带任何 Prompt 文本，也不夹带任何文件内容</strong>。</p></div><div class="bi-en"><p>We collect usage statistics from agents with OpenTelemetry in hooks. The hooks send events such as a session start or a tool call, so we can record skill use and its context. When the tool is a skill, the event records the skill, its version, and whether the agent chose it or the user typed its command. Events carry no prompt text and no file contents.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-09.png" alt="Figure 9" loading="lazy"><figcaption><span class="cap-en">Figure 9. From an agent hook to usage dashboards, catalog ranking, and Skill Workshop pages — non-blocking background telemetry with zero prompt text or file contents.</span><span class="cap-zh">图 9. 从无阻塞后台钩子到数据看板的遥测链路：每三小时聚合计算各项指标，驱动使用排行榜、检索排序与 Skill Workshop 详情页。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>基于这些事件流，我们为每个 Skill 计算出 <strong>12 项核心度量指标</strong>，涵盖活跃用户数、留存率、单次调用成本、耗时延迟与错误率。作者在我们的自研创作平台 <strong>Skill Workshop</strong> 的专属页面上就能一眼看全。</p></div><div class="bi-en"><p>From these events we compute 12 measures for each skill, among them its users, retention, cost, latency, and errors. Authors see them on the skill&#x27;s page in Skill Workshop, our authoring tool.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-10.png" alt="Figure 10" loading="lazy"><figcaption><span class="cap-en">Figure 10. Twelve measures computed for each skill: Usage, Retention, Reach, Co-use, Cost, Context, Latency, Errors, Tools and models, Versions, Agent, and Installs.</span><span class="cap-zh">图 10. 每个 Skill 的 12 维体检指标：覆盖使用量、28 天 3 日留存、触达广度、协同共现、单次成本、上下文注入量、P50/P90 延迟、工具报错、依赖模型与版本分发速度。</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="quality">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">永无止境的 Skill 质量保卫战</h2><span class="section-latin">The Never-Ending Battle for Skill Quality</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Skill 编排出来的 Agent 工作流，面临的挑战和通用 Agent 本身截然不同：它们必须扛住千变万化的上下文、必须处理那些需要人类主观判断才分得出对错的业务领域，还得横跨五花八门的 Agent 运行环境。为此我们打造了 <strong>Skill Workshop</strong>（同时提供插件和 Web 应用），帮助作者与使用者用科学实验、系统化评测和真实反馈，把 Skill 持续打磨到位。</p></div><div class="bi-en"><p>Skills create agent workflows that present different challenges than agents do. They are expected to work in many different contexts, in domains where a right answer requires human judgment, and in many different agent environments. We created Skill Workshop, a plugin and web app, to help skill authors and users improve skills through science, systematic evaluation, and user feedback.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>Skill Workshop：管理技能的完整生命周期</strong></p></div><div class="bi-en"><p><strong>Skill Workshop</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每个 Skill 都有自己的生命周期：作者写出来、测过关、发上市场；接着根据真实生产跑出来的记录不断打磨升级，直到某天新一代基础模型强到不再需要它，便光荣退役。Skill Workshop 为每一个阶段都配好了专属工作流，也为每个 Skill 建了一张实时呈现使用量、成本和质量分的看板页。</p></div><div class="bi-en"><p>A skill has a lifecycle. An author writes it, tests it, and ships it through the marketplace. Then the author improves it from what its real runs show, until a better model makes it unnecessary and it retires. Skill Workshop has workflows for each stage, and a page for each skill that shows its usage, cost, and quality.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>一个好 Skill，必须从一份清晰严谨的 <span class="term-code">spec</span> 起步。</strong> 底层模型和运行底座（harnesses）换代飞快，我们希望在反复迭代实现细节的同时，Skill 依然稳稳好用。这份 <span class="term-code">spec</span> 死死锁住了 Skill 的核心意图：目标是什么、产出是什么、哪些工具动作必须做或严禁做、以及适配哪些 Agent 与模型。Skill Workshop 会直接从 <span class="term-code">spec</span> 编译出 <span class="term-code">SKILL.md</span> 和配套测试 Prompt；一旦底层模型或 Agent 更新，一键重新编译即可。</p></div><div class="bi-en"><p>A skill starts with a well-defined spec. Models and harnesses change fast, and we want skills to keep working while we iterate on the implementation. The spec keeps the intent of the skill: its goal, its outputs, the tool actions that are required or forbidden, and the agents and models it targets. Skill Workshop compiles the <span class="term-code">SKILL.md</span> and its test prompts from the spec, and recompiles them when a model or an agent changes.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-11.png" alt="Figure 11" loading="lazy"><figcaption><span class="cap-en">Figure 11. Skill Workshop: one telemetry page per skill plus three workflow groups — Discover (prompt mining &amp; gap audit), Review (42-check linter, unit tests, local &amp; clean-room evals), and Improve (trace failures &amp; determinism refactor).</span><span class="cap-zh">图 11. Skill Workshop 架构：顶栏呈现单技能生产指标，下方串联“发现（挖掘真实 Prompt 与缺口）→ 评审（42 项 Linter、单测、本地与洁净室评测）→ 改进（基于 Trace 排错与确定性脚本重构）”三组工作流。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>把 Skill 的“代码坏味道”提炼成 Linter</strong></p></div><div class="bi-en"><p><strong>Skill Code Smell Distilled Into a Linter</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们把写好 Skill 的实战心得、踩过的坑、学术论文和各家模型提示词指南，统统提炼成了一套非过即挂（pass-or-fail）的静态检查器（linter）。其中最立竿见影的几条规则包括：</p></div><div class="bi-en"><p>We distilled what made good skills, what caused problems, research papers, and model prompting guides into a linter with pass-or-fail checks. Here are some of the most useful:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>步骤必须明确编号，每一步只聚焦一个单一目标，且至少带有某种“软校验”手段；</li><li>每一步给出具体可执行的命令，并在迈入下一步前先检查执行结果；</li><li>必须包含专门的<strong>错误恢复（error recovery）</strong>章节，用表格列出常见故障与对应解法——光写一句“重试一下”绝不算数。</li></ul></div><div class="bi-en"><ul><li>Steps are numbered, and each has one objective, with some way to at least soft verify it.</li><li>Each step gives a concrete command and checks its result before the next step.</li><li>The skill has an error recovery section: a table of failures and their fixes. &quot;Try again&quot; doesn&#x27;t count.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>系统化评测（Evals）</strong></p></div><div class="bi-en"><p><strong>Evals</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只靠人工口头反馈远远不够，我们必须在多种 Agent 终端上建立自动化评测体系，并亲手标注了一批测试 Prompt 和运行时环境。我们对一套健康评测集的配比建议是：<strong>5% 黄金标准用例（golden cases）</strong>（固定输入、明确预期输出、工具层打桩 mock）、<strong>80% 真实 Prompt 轨迹评测（trajectory）</strong>，外加 <strong>15% 作者人工评审</strong>。所谓<strong>轨迹（trajectory）</strong>，衡量的就是 Agent 有没有按正确的顺序、调用了正确的 Skill 和工具。</p></div><div class="bi-en"><p>We needed to move past manual user feedback on skill quality. We created several systems for evaluating skills on our many agent surfaces. We created hand-annotated prompts and runtime environments to test them in. Our guidance for an eval suite is about 5% golden cases with a fixed input and an expected output with tool mocks, 80% real prompts graded on <em>trajectory</em>, and 15% judged by the author. Trajectory means whether the agent used the right skills and tools in the right order.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-12.png" alt="Figure 12" loading="lazy"><figcaption><span class="cap-en">Figure 12. Eval prompt composition (5% golden cases, 80% real prompts graded on trajectory, 15% author-judged) and execution environments (clean-room eval, local eval, and unit tests/linter).</span><span class="cap-zh">图 12. 评测集黄金配比（5% 黄金用例 + 80% 真实轨迹评测 + 15% 作者抽检）与三层验证环境（洁净室评测、本地实跑、单测与 Linter）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我们在三个环境里跑评测：后台 Agent 平台 <strong>Minion</strong>、托管 Agent 沙箱 <strong>AES</strong>，以及远程开发机 <strong>devpods</strong>。引入“洁净室（clean room）”机制能第一时间抓出隐藏在作者自己笔记本里的环境依赖——就像总有程序员嘟囔“在我电脑上明明能跑啊”，强行拉到远程隔离环境一跑，立马暴露出一堆暗坑：有的 Skill 偷偷依赖本地特定文件路径、缓存文档，或者特定操作系统的命令行工具。</p></div><div class="bi-en"><p>We run the evals in three places: Minion, our background agent platform; AES, our managed agent sandbox; and devpods, our remote development machines. The clean room catches dependencies on the author&#x27;s laptop. Just like every developer who says &quot;it works on my machine,&quot; forcing a remote setup found many issues. Some skills expected certain file paths, cached documents, or certain OS tooling to work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>面对非确定性的大模型，做 Eval 依然是“一半艺术、一半科学”。按我们的实战经验，<strong>通过率落在 70%–90% 之间的评测集，往往比 100% 全绿的更有价值。</strong> 模型的回答会有波动，AI 裁判也一样；如果一套评测次次 100% 通过，很可能说明你的考题太松，根本捕捉不到回答里真正要命的退化。</p></div><div class="bi-en"><p>Evals are still part art and part science when working with non-deterministic LLMs. In our experience, evals that pass 70%-90% of runs can be more useful than those that pass 100%. Answers vary, and judges can too. A 100% pass rate may mean an eval is missing meaningful changes in the answer.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>判定一次 Eval 过不过关，本质上是想清楚<strong>什么才真正重要</strong>：措辞必须一字不差吗？哪些改动不影响核心语义？单靠 Agent 自己很难稳定拿捏这条界线——它们经常死抠无关紧要的格式细节，却放过了一段格式工整但一本正经胡说八道的严重幻觉。</p></div><div class="bi-en"><p>Deciding whether an eval run passes means deciding what matters. Does the wording need to match exactly? What can change without changing the meaning? Agents may not make these distinctions consistently on their own. They can focus on irrelevant details or miss a significant hallucination when the answer otherwise follows the expected format.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>大模型当裁判（LLM-as-judge）</strong>要想靠谱，离不开一份人类亲手标注的基准集。Skill 作者必须自己建基准集、从真实用户手里收集样本，并反复人工校准打分——这也是我们把评测集刻意拆成黄金集、真实 Prompt 和作者自建用例的原因。</p></div><div class="bi-en"><p>LLM-as-judge works best if it has a human-annotated set. Skill authors must create these, collect them from users, and grade them repeatedly. That&#x27;s why we separate eval suites into golden sets, real prompts, and author-created cases.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>轨迹评测（Trajectory eval）</strong>盯住的是“Agent 试图干什么、为什么这么干”，而不只盯着最终答案：它有没有按预期调用 MCP 和标准流程？有没有查对那张表、读对那份 Google Doc、查过上下文图谱？出错时有没有去翻错误恢复指南？我们把“结果分”和“轨迹分”绑在一起，综合裁定每一次 Skill 改动是进是退。</p></div><div class="bi-en"><p>Trajectory eval looks at what the agent tried to do and why. It doesn&#x27;t look at the outcome. Did the agent use the MCPs or flows as expected? Did it query the table, read the Google Doc, check the context graph? Did it check its error recovery instructions? We use the outcome and trajectory scores to evaluate changes to our skills and workflows.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>有时少即是多：消融实验（Ablation）</strong></p></div><div class="bi-en"><p><strong>Less Is Sometimes More: Ablation</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们在隔离的评测环境里，用完全相同的输入做减法实验——既测删掉部分指令文字，也测直接拿掉整个 Skill。测整个 Skill 时，同一批真实 Prompt 跑两遍（一遍带 Skill、一遍不带），交给盲评裁判二选一。我们把高频 Skill 挨个测了“全开 / 全关 / 只留部分章节”。<strong>随着基础模型越来越聪明，多余的啰嗦指令反而可能拖慢甚至拉低表现</strong>，所以我们也会定期测试删减 Skill 里的文字。</p></div><div class="bi-en"><p>We test removing words and entire skills from workflows, with the same input prompts in an isolated evaluation environment. For a whole skill, we replay real prompts once with the skill and once without, and a blind judge picks the better answer. We tested heavily used skills with real prompts, trying with and without the skills and with only parts of the skill. As models get better, more words can reduce performance, so we also test removing words from skills.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-13.jpg" aria-label="Figure 13"><source src="./zh/figures/fig-13.mp4" type="video/mp4"><img src="./zh/figures/fig-13.jpg" alt="Figure 13"></video><figcaption><span class="cap-en">Figure 13. Skill ablation results across 11 popular skills: domain-specific access skills (document download 91%, internal site reader 89%, context graph 87%, warehouse queries 87%) clearly help, while generic tasks like code search (49%) and tool discovery (48%) fall inside the noise band (&quot;absorbed&quot; by the base model).</span><span class="cap-zh">图 13. 11 个热门 Skill 的消融实验胜率对比：凡是提供“内部专有知识与通道”的技能（文档下载 91%、内网读取 89%、数仓查询 87%）显著提效；而代码搜索（49%）、工具发现（48%）等通用能力已被新一代基座模型原生吸收（Absorbed）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>在绝大多数案例里，加载 Skill 不仅让任务成功率更高，还更省钱。收益最大的，恰恰是那些<strong>交给 Agent 一些它靠自己很难找到或理解的专属能力</strong>的 Skill——比如访问内部加密文档，或按公司规范跑数仓查询。</p></div><div class="bi-en"><p>In a majority of the cases, skills made the session more successful and cost less. The biggest wins came from skills that give the agent something it couldn&#x27;t easily find or understand, such as access to internal documents or a way to run warehouse queries.</p></div></div>
+</section>
+<section class="section" id="efficiency">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">让 Skill 跑得更省、更高效</h2><span class="section-latin">Skill Efficiency</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>有了 Skill，一项任务的成本就变得可精确度量，于是我们把越来越多会话引导到标准 Skill 上。不挂 Skill 的会话就像无头苍蝇——东试西试、查错数据表、把工具参数调得一团糟；挂上 Skill，一次拿到正确答案且高效完工的概率直线上升。在我们对“数仓查询 Skill”的消融实验中，<strong>不带 Skill 的会话多发了 13% 的工具调用、工具报错次数飙升到 6 倍、耗时多出 31%；而在盲评对比中，带 Skill 的答案拿下了 87% 的胜率。</strong></p></div><div class="bi-en"><p>A skill allows us to measure the cost of a task, so we move more sessions to using skills. A session that doesn&#x27;t use the skill might try many things, find wrong answers and wrong tables, and mess up how it uses tools. With the skill, the probability of getting a right answer, and getting it efficiently, goes up. In our ablation test of a skill that runs warehouse queries, sessions without the skill made 13% more tool calls, had six times as many tool errors, and took 31% longer, and the answer with the skill won 87% of the comparisons.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当然，提质的 Skill 也有代价：它的指令正文、工具调用和返回结果全会塞进 Agent 的上下文窗口（context），而<strong>会话里接下来的每一轮对话，都要反复为这段膨胀的上下文买单</strong>。因此我们精确核算每个 Skill 的账单，并用几根硬杠杆把成本压下来。</p></div><div class="bi-en"><p>A skill that improves the answer also has a cost. Its instructions, its tool calls, and their results enter the agent&#x27;s context, and every later turn in the session pays for that context again. We measure what each skill costs and reduce the cost with a few levers.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>如何精确核算单个 Skill 的调用成本</strong></p></div><div class="bi-en"><p><strong>How We Measure the Cost of a Skill</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Agent 会持续累计当前会话至今的总花费，遥测系统会定期打快照上报。每当 Agent 调用一个 Skill 时，我们取调用前的最后一次快照和调用后的第一次快照相减，差值就是这次 Skill 调用的直接花费。把每天某个 Skill 的所有调用花费加总，再除以调用次数，就得到它的<strong>单次调用平均成本（cost per invocation）</strong>。</p></div><div class="bi-en"><p>Agents keep a running total of what a session has cost so far, and our telemetry reports that total in periodic snapshots. When an agent invokes a skill, we take the last total reported before the call and the first total reported after it, and subtract. The difference is the cost of that call. We add up the calls for each skill per day and divide by the number of calls to get the skill&#x27;s cost per invocation.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这个数字囊括了模型读取 Skill、后续推理轮次以及时间窗口内全部关联工具调用的账单。我们靠它定位烧钱大户，并在每次优化前后做硬核对比。</p></div><div class="bi-en"><p>The number includes the model reading the skill, the turns that follow, and any other tool calls in that window. We use the number to see where the cost goes and to compare a skill before and after a change.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我们压降 Skill 成本的四根杠杆</strong></p></div><div class="bi-en"><p><strong>The Levers We&#x27;ve Used to Reduce the Cost of a Skill</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们专门设了一支中心效率团队盯死所有高频 Skill，而平台负责人则像管理核心 UI 或软件模块一样对 Skill 负全责，直接背质量和效率 KPI：</p></div><div class="bi-en"><p>A central team goes after efficiency in all the most used skills, and platform owners treat skill ownership like they do UI or software ownership. They set up KPIs for quality and efficiency.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>能用代码解决的，绝不交给 LLM。</strong> 凡是固定不变的确定性步骤一律写进脚本去跑，省得模型每次把所有工具定义和海量返回体全读进脑子。这就是下面详述的 <strong>Code Mode</strong>。</li><li><strong>把 Skill 放进更便宜模型的 Worker 子代理里跑。</strong> Skill 派发一个子代理（subagent），调用方按难度选模型——简单查数用小模型，复杂关联分析再用顶级模型。庞大的工具返回体全部锁死在 Worker 自己的上下文里，只把一份篇幅受限的精简摘要交回主会话，后续轮次再也不用替它反复付 Token 费。一轮优化前后实测，某链路追踪 Skill 的单次成本直降 <strong>46%</strong>；而另一个部署 Skill 首周没见下降——所以我们坚持每改一个 Skill 都拿数据验明正身。</li><li><strong>在 Skill 加载时就预跑脚本。</strong> 如果某项查询结果体积很小且每次必用，直接在 Skill 加载瞬间顺手把脚本跑完、把输出嵌进 Prompt，生生省掉一整轮模型交互。某检索 Skill 就此从 4 轮压到 3 轮，平均成本直降 <strong>32%</strong>。</li><li><strong>把轮询（polling）踢出主会话。</strong> 在我们花费最高的 20 个会话里，光是等通知、刷状态就烧掉了大约三分之一的账单。去年九月，我们把 PR 监控 Skill 的轮询逻辑剥离到了跑在廉价模型上的后台 Agent 里。</li></ul></div><div class="bi-en"><ul><li><strong>Use code over LLMs.</strong> Steps that never vary run in scripts, so the model doesn&#x27;t read every tool definition and every result. This is Code Mode, described below.</li><li><strong>Run the skill in a worker on a cheaper model.</strong> The skill dispatches one subagent, and the caller picks its model: a small model for lookups, the most capable one for correlating results. The large tool result stays in the worker&#x27;s context and only a bounded summary returns, so later turns don&#x27;t pay for it again. In a before-and-after comparison, the cost per invocation of a tracing skill fell 46%. A deployment skill showed no drop in its first week, so we measure each skill after its change.</li><li><strong>Run the script when the skill loads.</strong> When the result is small and always needed, the skill runs its script at load time and puts the output into the prompt, which removes a model turn. One search skill went from four turns to three, and its mean cost fell 32%.</li><li><strong>Move polling out of the main session.</strong> In our 20 highest-spend sessions, notification turns were about a third of the spend. In September we moved the polling of our pull request monitoring skill to a background agent on a cheaper model.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>Code Mode：凡确定性工作，能写代码就别调 LLM</strong></p></div><div class="bi-en"><p><strong>Code Mode: Use Code Over LLMs When You Can</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>对于确定性任务，代码比大模型更便宜、更好测、结果也更稳。我们发现海量 Token 都白白烧在了高度重复的工具调用上：跑查询读结果、收发 Slack® 消息、搜远程代码、收发邮件。Agent 明明只要最终那一丁点结果，却被迫把整套工具定义和整块原始返回体全塞进 LLM 上下文里硬转，既慢又贵。</p></div><div class="bi-en"><p>Code is cheaper, easier to test, and has better outcomes for deterministic work than LLMs. We saw that many tokens went to the same tool calls: run a query and read the response, read and send a Slack® message, search remote code, read and send email. The agent wanted only the result, but it had to load and run everything through the LLM and its context window, which was slow and expensive.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>LLM 客户端默认的 MCP 安装方式更是雪上加霜——它会在每一次请求里把所有工具的完整描述全量塞进去。一旦接入超过 100 个工具，<strong>用户连一个字都还没敲，光工具定义就已经白白吃掉了 50,000 到 70,000 tokens！</strong></p></div><div class="bi-en"><p>The default MCP install in an LLM client made this worse, because it loads every tool&#x27;s full description into every call. With more than 100 tools, those definitions took 50,000 to 70,000 tokens before the user typed anything.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>受 <a href="https://blog.cloudflare.com/code-mode/" target="_blank" rel="noopener">Cloudflare 的 Code Mode</a> 启发，我们把这些高频流程统统搬进了实用脚本里，通过统一网关调工具。在我们的架构下，彻底省去了预加载海量工具定义的开销，而且 Agent 可以按需只读取返回文件里真正关心的那几行。这套脚本一举拉高了核心流程的成功率，同时大幅压低了延迟和成本。</p></div><div class="bi-en"><p>Inspired by <a href="https://blog.cloudflare.com/code-mode/" target="_blank" rel="noopener">Cloudflare&#x27;s Code Mode</a>, we moved these flows into utility scripts that call tools through our gateway. In our configuration, this avoided preloading those tool definitions, and the agent read only the parts of each result that it needed. The scripts improved the success rate, the latency, and the cost of our most-used flows.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这些 Code Mode Skill 随后沉淀成了基础工具包，公司里其他 Skill 直接按名字引用它们，天然复用高质量的底层实现。同时，我们在 Skill 和 Plugin 里明令<strong>禁止塞入 <span class="term-code">.mcp.json</span> 文件</strong>（防止私自挂载工具服务拖垮全局上下文）。</p></div><div class="bi-en"><p>The code mode skills became packages that the rest of the company&#x27;s skills reference by name, which lets them depend on high-quality implementations for their flows. We also block <span class="term-code">.mcp.json</span> files, which install tool servers, in skills and plugins.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-14.png" alt="Figure 14" loading="lazy"><figcaption><span class="cap-en">Figure 14. Standard tool server vs. Code Mode on a 50-row wide-table query: preloading 100+ tool definitions plus inline results burns ~1.4M tokens, while invoking via <span class="term-code">aifx mcp call</span> and reading only needed lines from a result file takes ~900 tokens.</span><span class="cap-zh">图 14. 传统 MCP 工具挂载 vs. Code Mode 实测对比：同样查询宽表 50 行数据，传统方式因全量预加载工具定义 + 内联返回体狂烧约 140 万 tokens；改用 <span class="term-code">aifx mcp call</span> 落盘结果文件、Agent 按需摘读后，仅消耗约 900 tokens！</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="papercuts">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">持续进化：让 Agent 自己给自己提 Bug</h2><span class="section-latin">Continuous Improvement and Agents Filing Their Own Bugs</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个 Skill 随时可能因为一千种理由突然失灵：底层模型升级改了读指令的习惯、某个命令行工具换了参数名、或者运行底座改了执行逻辑。</p></div><div class="bi-en"><p>A skill can stop working for a thousand reasons. A model upgrade changes how the agent reads instructions, a tool changes its flags, or an agent harness changes how it runs the skill.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>关键在于：<strong>Agent 自己其实清清楚楚什么时候某个 Skill、工具或流程不好使了。</strong> 当它为了按你的要求干活，硬生生跟一个莫名其妙的报错搏斗了 100 轮，它心里门儿清——它亲眼看见帮助文档里写着的参数被工具拒收、命令明明报错却返回退出码 <span class="term-code">0</span>，或者本该命中结果的查询莫名其妙返回空值。</p></div><div class="bi-en"><p>Agents know when a skill, a tool, or a flow isn&#x27;t working. An agent is aware when it&#x27;s struggling to do what it was told and has spent 100 turns fighting some weird error. It sees a flag that the help text lists and the tool rejects, a command that exits 0 on an error, or a query that returns nothing when it should match.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Agent 有时确实能靠绕路把活糊弄过去，但代价是白白烧掉一大把 Token 和宝贵的上下文。我们发现，只要全员挂载一个常驻 Skill，让 Agent 把自己亲身碰到的摩擦和 Bug 直接上报出来，就能瞬间启动一只极其强劲的<strong>自进化飞轮</strong>。</p></div><div class="bi-en"><p>Agents can sometimes find a workaround, but they waste a bunch of tokens and precious context doing it. We found that adding an always-available skill that files what the agent sees as friction or bugs lets us create a powerful flywheel of improvement.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>问题发现（Problem Discovery）</strong></p></div><div class="bi-en"><p><strong>Problem Discovery</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们把每一份这类报告叫做一条 <strong>papercut（体验毛刺）</strong>。Agent 通过常驻技能 <span class="term-code">log-papercut</span> 提交报告——因为默认全局可见，任何 Agent 撞墙时不用人催就会主动立项上报。这不仅造福未来的会话，甚至能当场帮到正在踩坑的本次会话：Agent 知道环境有时确实会出幺蛾子，学会察觉自己正在原地打转，甚至能顺手查一查以前其他 Agent 是怎么绕过同一个坑的。</p></div><div class="bi-en"><p>We call each report a <em>papercut</em>. The agent files it with <span class="term-code">log-papercut</span>, an always-on skill, so every agent can see the skill and file a report without being asked. This improves future sessions and also the session where the bug happened, because the agent knows that sometimes things are messed up and that it should recognize when it is struggling. It can even look up what others did to get around that problem.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每份报告都会结构化写清：Agent 试图做什么、原本预期什么、实际发生了什么，以及它认为该怎么修。所有报告汇聚到同一张大盘里，按 Skill 自动归类。</p></div><div class="bi-en"><p>The report states what the agent tried, what it expected, what happened, and what would fix it. All reports go to one dashboard, grouped by skill.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-15.png" alt="Figure 15" loading="lazy"><figcaption><span class="cap-en">Figure 15. The parts of a papercut: structured fields (text, kind, ref, signature, blocked, agent) plus an actionable report detailing what the agent tried, expected, observed, worked around, and recommends fixing.</span><span class="cap-zh">图 15. 一份 <span class="term-code">papercut</span> 故障报告的完整结构：上方记录精炼故障特征字段，下方还原“试图做什么 → 跑了什么命令 → 预期是什么 → 实际发生了什么 → 临时绕法 → 修复建议”，直接喂给维护者。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>问题闭环（Problem Resolution）</strong></p></div><div class="bi-en"><p><strong>Problem Resolution</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一条 <span class="term-code">papercut</span> 进入流水线后，会经历<strong>归类聚类 → 分诊立项 → 根因分析 → 生成修复 → 跑评测验证 → 人工审批</strong>。修复发上线后，系统还会持续监控线上指标、确认没有引发回归，才会最终关单。</p></div><div class="bi-en"><p>A papercut is grouped, triaged, analyzed for its root cause, fixed, evaluated, and approved. Once the fix is in the wild, it&#x27;s measured and checked for regressions before the ticket closes.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-16.jpg" aria-label="Figure 16"><source src="./zh/figures/fig-16.mp4" type="video/mp4"><img src="./zh/figures/fig-16.jpg" alt="Figure 16"></video><figcaption><span class="cap-en">Figure 16. From papercut to released fix: 01 Capture → 02 Promote (human) → 03 Case and baseline → 04 Fix and review (human) → 05 Rerun on merged version → 06 Close (reopens automatically if a matching papercut regresses).</span><span class="cap-zh">图 16. 从毛刺上报到发布修复的六步闭环：Agent 会话内捕获 → 人工一键升级立项 → Agent 写用例测基线 → Agent 提修复 PR、负责人评审合入 → 合并后重跑验证 → 关单（若后续再次捕获同类毛刺则自动重开）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>短短三个月，Agent 们就自己提交了<strong>数千条</strong> <span class="term-code">papercut</span>，其中数百条已经完成修复，大幅提升了工作流稳定性与 Token 效率。下面挑几条挺有意思的真实修复案例：</p></div><div class="bi-en"><p>Agents filed thousands of papercuts in just three months. Hundreds have been fixed, and the fixes have improved workflows and made them much more token efficient. Here are some interesting fixes:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>提 PR 的 Skill 把 commit message 写进了同一个共享临时文件，导致两个并发会话把彼此的 PR 说明给改乱了；</li><li>某个部署 Skill 教 Agent 传“秒级时间戳”，可后端 API 实际要的是“毫秒级”；</li><li>某个配置查询 Skill 在请求的 key 不存在时，竟然不报错，而是静默返回了另一条毫不相干的属性；</li><li>某个 PR Skill 在一个压根没配 CI 的仓库里傻等 CI 检查，反复撞 404 直到超时。</li></ul></div><div class="bi-en"><ul><li>The pull request skill wrote the commit message to a shared temporary file, so two concurrent sessions changed each other&#x27;s pull requests.</li><li>A deployment skill told the agent to pass epoch seconds where the API expects milliseconds.</li><li>A configuration lookup skill returned a different property, with no error, when the requested key did not exist.</li><li>A pull request skill waited for CI checks on a repository that has none, and repeated the same 404 until it timed out.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>人类反馈信号（Human Signals）</strong></p></div><div class="bi-en"><p><strong>Human Signals</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>除了 Agent 自己的体感，我们在会话之外同样引入了人类评审信号。在 Uber 的自动化软件维护工厂 <strong>Fawkes</strong> 里，代码维护 Skill 会自动提 PR；只要某个 PR 收到了人工修改评论、经历了反复打磨，或者直接被拒，我们就会立刻把这些信号反哺回去优化生成它的 Skill，并把被拦截的 PR 直接沉淀进 Eval 评测集。这套打法已经被我们复制到了公司各个业务线和 Agent 平台上。</p></div><div class="bi-en"><p>Independent of what an agent thinks, we have human graders on agent sessions. In Fawkes, Uber&#x27;s automatic software maintenance factory, we have code maintenance skills that open pull requests. If a pull request gets comments and iterations, or is not accepted, we use those signals to improve the skills that created it. The blocked pull requests become part of the eval set. We use this same pattern across many domains and agent platforms.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">结语</h2><span class="section-latin">Conclusion</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Skill 真正把“白纸黑字的文字”转化成了“可执行、可验收的行动与结果”。随着调用量暴涨、基础模型持续跃迁，我们的重心正从“怎么把 Skill 写出来”，全面转向<strong>“如何守住 Skill 的质量与做好评测”</strong>。眼下依然悬而未决的硬骨头，是如何评测那些<strong>运行频率极低、但一旦出错后果极重、又极难客观裁定</strong>的高风险工作流。顺着这个方向，我们正持续重注轨迹与调用链（trace）分析、结构化人工标注，以及智能技能路由。</p></div><div class="bi-en"><p>Skills have turned words into actions and results. As usage grows and models improve, our focus moves from writing skills to skill quality and evaluation. The open problem is evaluating workflows that run rarely, matter a lot, and are hard to judge. As we invest, we&#x27;re experimenting with trajectory and trace analysis, structured human annotation, and skill routing.</p></div></div>
+</section>
+<section class="section" id="tldr">
+  <div class="section-header"><span class="section-num">№ 09</span><h2 class="section-name">要点速览</h2><span class="section-latin">TL;DR</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>一套格式、一座仓库，通吃所有 Agent。</strong> 同一份 Skill 既能在工程师笔记本上的 Claude Code™、OpenAI Codex™、OpenCode™ 和 Cursor® 里跑，也能在公司所有云端托管 Agent 里跑；统一命令行工具 <span class="term-code">aifx</span> 接管全端身份、技能分发与 MCP 连接。</li><li><strong>Skill 面向全员，不只是工程师的玩具。</strong> 工程师拿它做根因分析和实验解读，非研发团队同样拿它拉业务指标、起草评审文档、帮客户经理回复商户工单。</li><li><strong>先写 <span class="term-code">spec</span>。</strong> 用 <span class="term-code">spec.md</span> 钉死 Skill 的目标产出及支持的 Agent 与模型；创作工具 Skill Workshop 据此编译出 <span class="term-code">SKILL.md</span> 与测试 Prompt，确保模型和工具换代时技能不失效。</li><li><strong>有时少即是多。</strong> 同一批真实 Prompt 跑“开 Skill / 关 Skill”消融盲评——模型变强后，一部分老 Skill 必须瘦身甚至光荣退役。</li><li><strong>从真实 Trace 里迭代 Skill。</strong> 作者翻看自己会话里 Skill 真实翻车的地方，把每一次失败直接转化成一条永久测试用例。</li><li><strong>让 Agent 自己给自己提 Bug。</strong> 只要撞上失效参数、过时文档或静默报错，Agent 就会自动提交一份结构化的 <em>papercut</em> 报告，直达对应责任人。</li></ul></div><div class="bi-en"><ul><li><strong>One format and one repository for every agent.</strong> The same skill runs in Claude Code™, OpenAI Codex™, OpenCode™, and Cursor® on a laptop, and in all of our hosted agents. Our command-line tool, <span class="term-code">aifx</span>, serves every agent surface for identity, skill distribution, and MCP connections.</li><li><strong>Skills are for everyone, not just engineers.</strong> Engineers use them for everything, like root-cause analysis and experiment readouts. Other teams use them to retrieve metrics, prepare draft documentation for review, and help account managers answer merchant support questions.</li><li><strong>Write the spec first.</strong> A <span class="term-code">spec.md</span> records what a skill must produce and which agents and models it supports. Skill Workshop, our authoring tool, compiles the <span class="term-code">SKILL.md</span> and its test prompts from it, so the skill keeps working as models and agents change.</li><li><strong>Less is sometimes more.</strong> We replay real prompts with and without a skill, and a blind judge picks the better answer. As models get better, some skills need to change or retire.</li><li><strong>Improve skills from traces.</strong> An author reads where a skill&#x27;s real runs went wrong in their own sessions and turns each failure into a test case.</li><li><strong>Agents file their own bugs.</strong> When an agent hits a broken flag, a wrong doc, or a silent error, it files a structured report called a <em>papercut</em>, and an owner gets it.</li></ul></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">№ 10</span><h2 class="section-name">下一步方向</h2><span class="section-latin">What&#x27;s Next?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面这些方向，是我们接下来正全力攻坚的重点：</p></div><div class="bi-en"><p>Here is what we&#x27;re working on next:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>给 Skill 跑 A/B 测试。</strong> 我们打算大规模对 Skill 内容做 A/B 实验，从而像发布核心线上服务一样，给关键 Skill 做金丝雀灰度（canary）。</li><li><strong>按模型家族分别编译 Skill。</strong> 随着各家大模型的提示词偏好逐渐分化，我们发现不同措辞与篇幅的 <span class="term-code">SKILL.md</span> 在不同模型家族上的表现差异明显。</li><li><strong>采集并深度挖掘 Skill 运行 Trace。</strong> 按 Eval 维度为海量会话建立索引，记录用户原始意图、执行过程、踩过哪些坑、最终成没成，从中提炼“哪里该修”以及“哪些神级最佳实践值得推广给更多人”。</li><li><strong>主动推荐 Skill。</strong> 不再等用户自己搜，直接精准提示“你当下就该用这几个 Skill”。</li><li><strong>统一任务路由器（Task Router）。</strong> 无论用户想干什么，只需向同一个入口开口，由路由器自动匹配最合适的 Agent、Skill 与上下文。</li></ul></div><div class="bi-en"><ul><li><strong>A/B testing skills.</strong> We want to A/B test what&#x27;s in skills to evaluate them at large. It will let us canary changes to important skills.</li><li><strong>Skill compiling per model.</strong> As models drift in prompting guides and recommendations, we find that different phrasing and lengths of <span class="term-code">SKILL.md</span> files work better in different model families.</li><li><strong>Collecting and processing traces of skill runs.</strong> We will index sessions by eval, recording what the user wanted to do, what happened, whether it hit any trouble, and whether it was successful. We will ask what we could do to improve, and what is working really well that we should share with more sessions.</li><li><strong>Skill recommendations.</strong> We will tell users which skills they should be using.</li><li><strong>A task router.</strong> For everything a user wants to do, they can ask one place, which will route it to the right agent, skills, and context.</li></ul></div></div>
+</section>
+<section class="section" id="sec-11">
+  <div class="section-header"><span class="section-num">№ 11</span><h2 class="section-name">致谢与商标声明</h2><span class="section-latin">Acknowledgments</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这项成果凝聚了 AIFX、Developer Platform、Michelangelo、uReview、Fawkes、Minion、Cortana、Agentic XP 与 Conan AI 团队，以及 Uber 内部数百位编写并维护市场 Skill 的工程师的共同心血。</p></div><div class="bi-en"><p>This work spans the AIFX, Developer Platform, Michelangelo, uReview, Fawkes, Minion, Cortana, Agentic XP, and Conan AI teams, and the hundreds of engineers across Uber who wrote and maintain skills in the marketplace.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>封面图致谢：由 ChatGPT 生成。</em></p></div><div class="bi-en"><p><em>Cover Photo Attribution: Image created by ChatGPT</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Anthropic® 为 Anthropic PBC 注册商标；Claude Code™ 与 Claude® 为 Anthropic, PBC 商标。</em></p></div><div class="bi-en"><p><em>Anthropic® is a registered trademark of Anthropic PBC. Claude Code™ and Claude® are trademarks of Anthropic, PBC.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Cloudflare® 为 Cloudflare, Inc. 注册商标。</em></p></div><div class="bi-en"><p><em>Cloudflare® is a registered trademark of Cloudflare, Inc.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Cursor® 为 Anysphere, Inc. 注册商标。</em></p></div><div class="bi-en"><p><em>Cursor® is a registered trademark of Anysphere, Inc.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Git 及 Git 徽标为 Software Freedom Conservancy, Inc.（Git 项目在美国及其他国家/地区的依托机构）的注册商标或商标。</em></p></div><div class="bi-en"><p><em>Git and the Git logo are either registered trademarks or trademarks of Software Freedom Conservancy, Inc., corporate home of the Git Project, in the United States and/or other countries.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Linear 为 Linear Orbit, Inc. 注册商标。</em></p></div><div class="bi-en"><p><em>Linear is a registered trademark of Linear Orbit, Inc.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>OpenCode™ 为 Anomaly Innovations, Inc. 商标。</em></p></div><div class="bi-en"><p><em>OpenCode™ is a trademark of Anomaly Innovations, Inc.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>OpenAI®、OpenAI Codex™ 及其徽标为 OpenAI® 注册商标。</em></p></div><div class="bi-en"><p><em>OpenAI®, OpenAI Codex™, and its logos are registered trademarks of OpenAI®.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>Slack® 为 Slack Technologies, Inc. 注册商标及服务标志。</em></p></div><div class="bi-en"><p><em>Slack® is a registered trademark and service mark of Slack Technologies, Inc.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>其余所有产品名称、徽标及品牌均归其各自所有者所有。</em></p></div><div class="bi-en"><p><em>All other product names, logos, and brands are the property of their respective owners.</em></p></div></div>
+</section>
+<section class="section" id="sec-12">
+  <div class="section-header"><span class="section-num">№ 12</span><h2 class="section-name">参考文献</h2><span class="section-latin">References</span></div>
+  <div class="bi-row"><div class="bi-zh"><ol><li>Shyam Sankar 接受 Ben Thompson 访谈，<em>Stratechery</em>，2026 年 10 月 29 日。</li></ol></div><div class="bi-en"><ol><li>Shyam Sankar, interview with Ben Thompson, <em>Stratechery</em>, October 29, 2026.</li></ol></div></div>
+</section>
+<section class="section" id="sec-13">
+  <div class="section-header"><span class="section-num">№ 13</span><h2 class="section-name">作者简介</h2><span class="section-latin">Written By</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><a href="https://x.com/Mager" target="_blank" rel="noopener"><strong>Andrew Mager</strong></a>：Uber Frontier Tech Labs 主任工程师（Staff Engineer），负责打造 Software Factory Playbook 与 Uber Skill 平台，助力产品团队借助 spec 驱动、Agent 执行的开发模式加速交付。</li><li><a href="https://x.com/JasonVarbedian" target="_blank" rel="noopener"><strong>Jason Varbedian</strong></a>：Uber Mobility Applied AI 工程师，专注于 Agent 工作流、评测体系（evals）以及以 Agent 为核心的产品交付。</li><li><a href="https://x.com/udaykiran" target="_blank" rel="noopener"><strong>Uday Kiran Medisetty</strong></a>：Uber 副总裁、杰出工程师（VP, Distinguished Engineer），主导全公司工程效能演进（涵盖 Agent 编程、AI 调试、代码评审与大规模重构），并联合牵头塑造 Uber 架构、工程文化与标准的公司级技术社区。</li></ul></div><div class="bi-en"><ul><li><a href="https://x.com/Mager" target="_blank" rel="noopener"><strong>Andrew Mager</strong></a>: Mager is a Staff Engineer on Frontier Tech Labs at Uber. He builds the Software Factory Playbook and Uber&#x27;s skills platform, which help product teams ship faster with spec-driven, agent-run development.</li><li><a href="https://x.com/JasonVarbedian" target="_blank" rel="noopener"><strong>Jason Varbedian</strong></a>: Jason Varbedian is an engineer in Mobility Applied AI at Uber, working on agentic workflows, evals and shipping products agentically.</li><li><a href="https://x.com/udaykiran" target="_blank" rel="noopener"><strong>Uday Kiran Medisetty</strong></a>: Uday Kiran Medisetty is a VP, Distinguished Engineer at Uber, where he leads initiatives for engineering productivity (agentic coding, AI debugging, code reviews, and large-scale refactoring). He also co-leads the company-wide engineering community shaping Uber&#x27;s architecture, culture, and standards.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>官方博客原文：<a href="https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/" target="_blank" rel="noopener">uber.com/us/en/blog/optimizing-ubers-agent-skills</a></p></div><div class="bi-en"><p>Original blog post: <a href="https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/" target="_blank" rel="noopener">uber.com/us/en/blog/optimizing-ubers-agent-skills</a></p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Uber Engineering（<a href="https://x.com/UberEng/status/2125008806249930999" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
