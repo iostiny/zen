@@ -6,6 +6,7 @@
 ## 翻译约定（iostiny 明确要求）
 
 - **中文要符合中国人的思考方式**：按中文的语序和说法重组句子，不逐字硬译；读起来像中文作者写的。
+- **风格要口语、有中文的劲儿**，和已有几篇保持一致：可以用中文的俗语和说法来意译（如「像保姆一样喂活」），但不添原文没有的事实和观点。2026-12 试译对比过，iostiny 选的是这种风格，不要贴着原文的克制直译。
 - **中英对照**：页面左中右英逐段对齐，所以译稿的段落必须和原文一一对应，不合并、不拆分、不删段。
 - **图一律用原图**，不改画成列表或表格；图下先放英文图注，再放中文图注。
 - **英中夹注**：中文译名会丢掉英文多义性或语感的地方，把关键英文词括注在旁，如「运行手册（runbook）」；英文惯用语保留原样并附短释义。同一节首次出现带英文，之后只在语义变化或易混处再带，不要括得太密。
@@ -24,7 +25,7 @@
 ### 1. 抓原文和配图
 
 - X / Twitter 长文：`python3 tools/fetch_x_article.py <链接> <slug>`。正文按块写成纯文本（路径打印在最后，中间产物，不进仓库），封面和全部配图按出现顺序下载到 `<slug>/zh/figures/`（`cover.*`、`fig-01.*` …；动图另存同号 `.mp4`）。
-- 其他网站：自己读网页正文，图片按同样的命名下载到同一个目录。
+- 其他网站：`curl` 取 HTML，自己把正文转成 `original.md`（保留加粗、斜体、链接；去掉链接上的 `?ref=` 等跟踪参数；页眉、导航、订阅框不要）。图片按同样的命名下载到同一个目录；站点提供多种尺寸时取约 1200–1400px 宽的那档，不取 2000px 以上的原图。
 - 抓不到全文（付费墙、登录墙、只是一条短推文）就停下报告，不凭摘要翻译。
 
 ### 2. 看图
@@ -73,11 +74,11 @@ Source: <原文链接>
 - 每节内的段落、列表、引用块、图要一一对应。中文的 `## ` 小标题本身算一段，英文那边要有对应的一段。
 - Prompt 模板之类用 `>` 引用块，不用 ``` 代码块（脚本不认）。
 
-**合并**：`python3 tools/merge_parts.py <slug> <中文标题去空格>-完整中文版.md`（去掉 part 注释，`../figures/` 改成 `figures/`，各份之间加 `---`；出现「规格」会拒绝合并）。完整中文版是生成物，不手改。
+**合并**：`python3 tools/merge_parts.py <slug> <中文标题去掉空格和标点>-完整中文版.md`（去掉 part 注释，`../figures/` 改成 `figures/`，各份之间加 `---`；出现「规格」会拒绝合并）。完整中文版是生成物，不手改。
 
 ### 4. 生成页面，更新首页和 README
 
-1. 在 `tools/build_bilingual.py` 末尾的 `CONFIGS` 里追加一项，照最近一篇抄结构：`slug`、`zh_file`、`zh_title`、`en_title`、`author`、`issue_no`、`pub_date`、`source_url`、`meta_desc`（一句话概括）、`lede_html`（导语，1–2 处 `<strong>`）、`normalize: lambda en, zh: None`、`toc_anchors`（{节序号: (锚点 id, 编号, 四字以内短名)}，挑 5–6 个节）、`ornament_after`（在哪几节后放 ◆ 装饰线，2–3 处）。
+1. 在 `tools/build_bilingual.py` 末尾的 `CONFIGS` 里追加一项，照最近一篇抄结构：`slug`、`zh_file`、`zh_title`、`en_title`、`author`、`issue_no`、`pub_date`、`source_url`、`meta_desc`（一句话概括）、`lede_html`（导语，1–2 处 `<strong>`）、`normalize: lambda en, zh: None`、`toc_anchors`（{节序号: (锚点 id, 编号, 四字以内短名)}，挑 5–6 个节）、`ornament_after`（在哪几节后放 ◆ 装饰线，2–3 处）。非 X 来源再加 `source_bar_label` 和 `source_colophon_label`（如 `"博客原文"`），不加就显示「X 原文」。
 2. `python3 tools/build_bilingual.py <slug>`，必须打印 `Built …` 且不报错。
 3. 首页 `index.html`：在「译文 · Bilingual」分区末尾照 № 14 的样子加一张 `.issue` 卡（编号、作者 · 双语、中文标题、英文标题 · 年份、一句 pull-quote、`N 节 · <主题> · 中英对照`）。
 4. `README.md`「译文 · Bilingual」列表末尾加一行。
