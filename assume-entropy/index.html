@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>假定熵增必然发生 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="JA Westenberg 长文双语精读：衰败才是宇宙的默认状态，人生的大部分其实是维护——从健康、生意、关系到技能与观念，如何用系统、冗余与维护预算对抗熵增。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  cursor: zoom-in;
+}
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#decay"><span class="num">01</span>衰败常态</a>
+  <a href="#systems"><span class="num">04</span>维护系统</a>
+  <a href="#realms"><span class="num">06</span>生意关系</a>
+  <a href="#embrace"><span class="num">10</span>不自责</a>
+  <a href="#rot"><span class="num">11</span>择项维护</a>
+  <a href="#budget"><span class="num">12</span>维护预算</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>假定熵增必然发生</h1>
+    <div class="latin">Assume Entropy. &middot; JA Westenberg</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 13 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-11-23</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/jawestenberg/status/2124973478927642760" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. A lone figure holding steady against a crumbling stone pillar — fighting decay by continuously pouring energy into what matters.</span><span class="cap-zh">封面图。暗夜微光下，守望者伸手抵住正在风化剥落的石柱——万物向无序滑落是物理常态，唯有持续投入能量，才能守住真正重要的东西。</span></figcaption></figure>
+
+<p class="lede">
+  衰败才是宇宙的默认状态。<strong>维护本身才是人生的正经事</strong>，创造新东西反而是少数例外——与其任由万物同时腐烂，不如提前<strong>为维护留出预算</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>过了三十岁，只要你不定期举铁做力量训练，你的肌肉量每年都会自然流失。</p></div><div class="bi-en"><p>After 30, unless you lift heavy things regularly, you lose muscle mass every year.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一早醒来，邮箱里躺着 40 封未读邮件。打春天起你就再没给老朋友打过电话——哪怕他们还记得你，记住的也是从前那个你，而不是现在的你。客户不声不响地流失了。那些本可以帮到成千上万人的好点子，全在几个月没翻开过的笔记本里蒙尘。</p></div><div class="bi-en"><p>You wake up to 40 unread emails. You haven’t called your friends since spring. If they remember you, they remember someone else - someone you used to be. Customers leave without explanation. Ideas that could have helped thousands languish in notebooks you haven’t opened in months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>上面这些，没有一件是你的错。</p></div><div class="bi-en"><p>Nothing above is your fault.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在某种程度上——这就是自然规律。</p></div><div class="bi-en"><p>To a degree - it&#x27;s nature.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但要不要做点什么去扭转它，全在你自己。</p></div><div class="bi-en"><p>But doing something about it is up to you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>物理学家管这种走向混乱无序的趋势叫<strong>熵增（entropy）</strong>。熵增并非不可抗拒，但唯一的前提是<strong>你必须源源不断地往系统里注入能量</strong>。手一停，就会立刻滑坡。房间刚收拾得一尘不染，一周后地上又堆满袜子；刚泡好一壶热咖啡，接了个电话，二十分钟后回来只能喝凉的；种了一片番茄，偷懒一个月没拔草，再回去时地里早已长满荆棘。</p></div><div class="bi-en"><p>The physicist’s term for disorder is entropy. Entropy can be fought off, but only if you continually pour energy into a system. Cease, and you’ll fall behind. Clean your room, and a week later socks litter the floor. Make a pot of coffee, answer the phone, and twenty minutes later you’re still drinking it, cold. Plant tomatoes, neglect weeding for a month, and when you return, thistles await.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>谁都逃不过熵增。亿万富翁逃不过；全球最大的跨国公司也逃不过——每个季度都在流失客户，再砸下数百万美元把人拉回来；政府也一样——任由桥梁年久失修，最后不得不花十倍的钱拆了重建。</p></div><div class="bi-en"><p>We all succumb to entropy. Even billionaires. Even the world’s largest companies—every quarter they shed customers and spend millions clawing them back. Even governments—they let bridges deteriorate, only to shell out ten times more later to build replacements.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>正因如此，我习惯在<strong>“默认熵增必然发生”</strong>的前提下去过日子。</p></div><div class="bi-en"><p>Which is why I like to operate under the assumption of entropy.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>先默认你亲手造出来的一切，都会随着时间一点点退化。</strong> 提前为真正重要的事做好时间、精力与资源的维护预算。一旦松懈，就做好阵地失守的心理准备；真失守了，也别大惊小怪。</p></div><div class="bi-en"><p>Assume that everything you create will degrade over time. Budget time, energy, and resources to maintain what matters. If you fall behind, expect to lose ground. And when you do lose ground, don’t act surprised.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>奇妙的是，当我开始默认熵增是常态，生活里的糟心意外反而变少了。</p></div><div class="bi-en"><p>Paradoxically, assuming entropy has made my life less surprising.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>人类天生迷恋“开始”——婚礼、乔迁、创业启动、入职新工作、合同落笔的那一刻——却对后续的守成毫无兴趣。没人会专门办派对庆祝坚持了十年的每周约会、第四十次给车换机油，或者纪念一位连续十年每天清早回复客服邮件的创始人。我们总把奖杯颁给造桥的人，却连桥梁检修员的名字都叫不出来。</p></div><div class="bi-en"><p>We love beginnings—weddings, new homes, business launches, job changes, ink on contracts—but not endings. No one throws a party celebrating a decade of date nights, their fortieth oil change, or a company founder who has spent ten years answering customer support emails each morning. We hand out awards to bridge builders, but can’t name the bridge inspectors.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们对渐进式滑坡天生迟钝——电瓶在半年里一点点亏电，你毫无察觉，直到某天车彻底打不着火才如梦初醒；一段友情在一年里慢慢冷淡，你浑然不觉，直到某天对方再也不回电话才猛然惊觉。</p></div><div class="bi-en"><p>We’re bad at noticing gradual changes—the battery that degrades over six months (but the day the car won’t start registers), friendships that wither over a year (but the day a friend stopped returning calls registers).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而且我们天生盲目乐观。每次起头做一件事，脑子里浮现的总是功成名就、金光闪闪的终局画面……</p></div><div class="bi-en"><p>And we’re optimists. When we start things, we envision the end product, and we envision it in all its glory…</p></div></div>
+</section>
+<section class="section" id="decay">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">衰败才是默认状态</h2><span class="section-latin">Decay is the default</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>花六个月练出好身材，只要在沙发上躺六个月，几乎就能打回原形。辛苦减掉二十磅，不知不觉又长回来十二磅。一个季度没顾上，千辛万苦调顺的作息就彻底崩盘。医生并不是不懂你恢复健康有多不容易，他们只是很清楚：<strong>维持健康，同样是一场持久战。</strong></p></div><div class="bi-en"><p>You spend six months getting in shape, and six months sitting on the couch takes you most of the way back. Twenty pounds off, twelve pounds creep back on without you noticing. A bad quarter, and that sleep schedule you worked so hard to perfect slips away. It’s not that doctors don’t understand the hard work that went into getting you healthy. They just know that staying healthy takes work too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>周日花一整天把厨房擦得锃亮，到了周三晚上水槽里又堆满了锅碗瓢盆。家里刚修好一样，另一样准保跟着坏——刚刷过的栅栏晒褪了色，卫生间的门开始吱呀作响，以为修好的水龙头又滴起水来。以为买下房子就一劳永逸的人，每个周末都在崩溃抓狂；而早知道房子永远有修不完的活的人，周末只会心平气和地抄起工具。</p></div><div class="bi-en"><p>You spend a Sunday cleaning the kitchen, and by Wednesday night you’re elbow-deep in pots and pans again. Fix one thing around the house, and something else will inevitably break. Bleached fence you just painted. Bathroom door that’s developed a squeak. Leaky faucet you thought you fixed. People who think owning a house means they’re done working on it are the ones who get frustrated on their weekends. People who know there will always be something to do around the house are people who fix things on their weekends.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>忘了取消的免费试用，不知不觉扣了两年钱；在通胀吞噬下实际购买力一点点缩水的存款账户；一月雄心勃勃定下的预算，四月就被抛到九霄云外。以为不去管钱就是“原地踏步”的人，其实正在一点点往后退。</p></div><div class="bi-en"><p>Free trials you forget about and end up paying for two years later. Savings accounts that inch closer and closer to zero in real terms thanks to inflation. January budgets that are abandoned by April. People who think not paying attention to their finances means standing still are inching their way backward.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不再联系的老友，一年后再听见消息时人家早已搬去了别的城市；不再互相追问近况的伴侣，越来越多真正重要的话咽回了肚子里；因为从来没摊开聊透而越积越深的隔阂。友情很少是在一声巨响里决裂的，它们大多是在无人照料中悄无声息地熄灭的。</p></div><div class="bi-en"><p>Friends you don’t talk to anymore and discover a year later have moved away. Partners who stop asking each other questions and start leaving important things unsaid. Grudges that build from disagreements you never addressed. Friendships aren’t usually ended with a bang. They fizzle away from a lack of attention.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>学生时代背得滚瓜烂熟的外语，到了三十岁几乎忘光；写作这件事，停笔越久，再想写顺手就越艰难。</p></div><div class="bi-en"><p>Languages you studied in school and have mostly forgotten by the time you’re thirty. Writing that gets harder the longer you go without doing it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>试想有人买了一艘游艇，却压根没想到往后好几年每个月都要还贷；或者一位播客主开了一档节目，却没做好往后每周都要录新一期、不知录到何年何月的准备。这两件事大家凭直觉都懂，可一换成别的事，人们脑子里就只剩一个静止的完美画面：一尘不染的厨房、排满的客户名单、五万人订阅的专栏、令人骄傲的好身材。他们唯独没有把后面那半截放进画面里——余生每周都要回到那间厨房收拾、一期接一期继续写专栏、哪怕今天毫无兴致也要坐下来录下一期节目、只要活着一天就要继续维护那副身体。</p></div><div class="bi-en"><p>Imagine a boat owner who buys a boat and doesn’t realize there will be a monthly payment for years to come. Or a podcast host who launches a show without expecting to have to record a new episode every week for who knows how long. Most people understand this intuitively, of course. But for everything else, they envision a spotless kitchen, a full client list, a newsletter read by fifty thousand people, and a body they’re proud of. What they don’t envision is coming back to that kitchen every week for the rest of their lives. Coming back to write another issue of the newsletter. Recording another episode of the show when they don’t feel like it. Maintaining that body for as long as they live.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当这份账单终于寄上门时，有人把它当成突发危机，有人觉得自己遭了背叛，还有人干脆认定自己是个彻底的失败者。可事实上，这些代价打一开始就写在合同里，只是没人提前提醒你罢了。那现在我来告诉你：<strong>衰败，才是宇宙的默认状态。</strong></p></div><div class="bi-en"><p>When the bill finally comes due, some people treat it like an emergency. Others feel betrayed. Still others take it as evidence that they’re failures. But of course it was part of the deal all along. It’s just that nobody told you. So I will: Decay is the default.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你停下与人交流，下次再想寒暄破冰就会困难得多；音乐家每天都要练音阶，因为手指会忘记；只要你停下销售，下次想重新启动就会无比吃力。</p></div><div class="bi-en"><p>If you stop talking to people, you find it’s harder to strike up a conversation next time. Musicians practice scales every day, because their fingers will forget. If you stop selling, you’ll find it hard to get going again.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在职场上，你辛辛苦苦写了一套流程文档，一个月后同事们照样忘得一干二净。网站会腐烂——链接失效、插件需要升级、连页脚的版权年份都得有人记着改。团队也会腐烂——哪怕你招来的是最顶尖的人才，只要你撒手不管，他们迟早会走人。（程序员对这种腐烂再熟悉不过：就算你一行代码都没改，只要周围的环境在变，软件放着放着自己也会坏掉。）</p></div><div class="bi-en"><p>In your job, if you write documentation on a process, your colleagues will have forgotten it a month later. Websites rot – links die, plugins need updating, someone has to remember to change the copyright date in the footer. People rot – even if you’ve hired great people, if you don’t keep an eye on things, they’ll eventually leave. (Programmers know this rot too: if you don’t regularly work on a piece of software, it can still break because everything else changes around it.)</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你停止出现在公众视野里，大家很快就会把你忘掉。写出一篇惊艳全网的文章，大家也就热议一个星期；停更半年再回来，读你新文章的人里一大半压根没听说过你。拿个大奖，三年后几乎没人记得。<strong>世人不会因为你过去做过什么而记住你，他们只因为你一直在持续做什么而记住你。</strong></p></div><div class="bi-en"><p>If you stop putting yourself out there, people forget about you. Write a brilliant article and people will talk about it for a week or so. Take six months off blogging and many of the people who read your next piece will have never heard of you before. Win an award and in three years’ time hardly anyone will remember. People don’t remember you for the things you’ve done – they remember you for the things you continually do.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你停止思考，你四十岁时抱着的还是二十五岁那年定型的旧观念，从不检验新证据还支不支持它。只要你停止照料自己，一晚又一晚的熬夜会把你的晨间习惯一点点蚕食殆尽。一月立下的新年誓言，到了六月连自己写过什么都想不起来。</p></div><div class="bi-en"><p>If you stop thinking, you’ll hold opinions at 40 that you formulated at 25, without questioning whether the evidence still supports them. If you stop looking after yourself, gradually – one late night at a time – your morning routine will disintegrate. Make resolutions in January, and by June you won’t even remember them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>例子我可以举到天黑，因为这条铁律毫无例外：<strong>凡是你珍视的一切，只要你（或者你花钱雇的人）不再持续投入精力，它就一定会走向衰败。</strong></p></div><div class="bi-en"><p>I could go on. The examples are endless, because the principle has no exceptions: everything you care about will decay unless you (or someone you pay) continually put effort into it.</p></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">人生的大部分，其实是维护</h2><span class="section-latin">Most of life is maintenance</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>起床</li><li>刷牙</li><li>洗澡</li><li>做早饭</li><li>洗碗</li><li>回邮件</li><li>付账单</li><li>去健身房（或者因为没去健身房而心里愧疚）</li><li>回客户邮件</li><li>修掉网站上的一个错别字</li><li>关心一下伴侣</li><li>洗衣服</li><li>上床睡觉（最好别太晚，因为明天上面这些事还得重来一遍）</li></ul></div><div class="bi-en"><ul><li>Get up</li><li>Brush teeth</li><li>Have a shower</li><li>Make breakfast</li><li>Wash up</li><li>Answer emails</li><li>Pay an invoice</li><li>Go to the gym (or feel bad about not going to the gym)</li><li>Answer a client’s email</li><li>Fix a typo on your website</li><li>Check in with your partner</li><li>Do the laundry</li><li>Go to bed (preferably not too late, because you’ll have to do most of these things again tomorrow)</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一整串清单里，几乎没有任何一项是在“创造新东西”。<strong>它们几乎全是维护（maintenance）。</strong></p></div><div class="bi-en"><p>Barely any of this involves creating anything new. Nearly all of it is maintenance.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在很多人眼里，维护是挡在“正经事”前面的绊脚石——他们觉得创业、写书、发新产品才叫“正经事”，其余一切都是在耽误工夫。</p></div><div class="bi-en"><p>Maintenance is what gets in the way of ‘real’ work, for many people. ‘Real’ work is starting a business, writing a book, launching a product, etc. Everything else is seen as getting in the way of that.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我觉得这完全搞反了。<strong>维护本身才是人生的正经事，创造新东西反而是少数例外。</strong> 绝大多数成年人把大半辈子时间都花在了维护上；一旦你坦然接受了这个事实，你对日常生活的烦躁感就会骤降。（整天对自己的生活满肚子怨气太耗人了——你会从早到晚对着账单、跟进邮件和洗碗槽生闷气。）</p></div><div class="bi-en"><p>I think this is backward. Maintenance is ‘real’ work, and creating new things is the exception. Most adults spend most of their time doing maintenance, and once you accept that, you’re less likely to be irritated by your life. (Being irritated about your life is tiring – you end up spending the day annoyed at invoices, follow-up emails and washing up.)</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你能答出那个问题，而且答案把你吓了一跳，那恭喜你，你刚刚躲过了一条注定漏水的破船。<sup class="fn-ref"><a href="#fn-1" title="查看译注 1">[1]</a></sup></p></div><div class="bi-en"><p>If you can answer that question and the answer scares you, then you’ve just avoided a leaky boat.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你压根答不上来，说明你还没准备好对这件事说“好”。</p></div><div class="bi-en"><p>If you can’t answer it, you’re not ready to say yes yet.</p></div></div>
+</section>
+<section class="section" id="sec-03">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">往生活里每添一样东西，都带着续费的价码</h2><span class="section-latin">Everything you add to your life demands a price for keeping it</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>迷上一个新爱好或开一个副业项目，你接手的不只是兴致，还有服务器托管、软件续费、跟进打理的长期成本。领养一只狗，你接手的是未来十五年的早晚遛狗、宠物医院账单，以及每次出远门都得找人照看。家里添第二辆车，随之而来的就是多一份保险、保养、年检和换胎开销。</p></div><div class="bi-en"><p>Take on a new hobby or side project, and you’ll also take on the cost of hosting, software, renewals, follow-through. Adopt a dog, and you’ll also take on fifteen years of walks, vet bills, and finding a sitter when you go away. Buy a second car, and you’ll also take on another round of insurance, service, registration, and tire change costs.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把一样东西“引进来”的初始成本往往很低、一眼算得清；<strong>真正模糊隐蔽的，是“养着它”的持有成本</strong>，因为它被切碎成一笔笔不起眼的小支出，摊平在往后的岁月里。这个订阅每月二十美元，那个服务每月二十美元，不知不觉攒了十五个，账单突然高得吓人。那个你兴冲冲开起来的副业，如今仍在角落里吃灰（或者时不时弹出一两封邮件），用“它本来很有潜力”来隐隐刺痛你。同时背上六个这样的摊子，你突然精疲力竭，却想不起疲惫到底是从哪天开始的。</p></div><div class="bi-en"><p>The cost of adding things up front is often modest and easy to understand. The cost of keeping them is less clear because it’s broken into small payments spread out over months and years. Twenty dollars a month for this subscription service, twenty for that one. Fifteen of those subscriptions and suddenly it’s expensive. The side project you started is still collecting dust (or emails), nudging you with its potential. Do six of those and suddenly you’re exhausted, but you can’t remember when it started.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>真正活得明白的成功者都懂：<strong>对一件事说“是”，就意味着对其他事说“不”。</strong> 他们之所以看起来精力充沛，不是练了什么秘籍，只是身上挂着抽干精力的累赘比别人少得多。</p></div><div class="bi-en"><p>Successful people understand that saying yes to one thing means saying no to others. That’s how they end up with more energy in the end — not some secret trick, just less stuff to drain them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>只要你不拥有它，就不用去维护它。这是世上最省钱的维护秘诀。</strong></p></div><div class="bi-en"><p>If you don’t own it, you don’t have to maintain it. That’s the cheapest maintenance trick there is.</p></div></div>
+</section>
+<section class="section" id="systems">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">维护很枯燥</h2><span class="section-latin">Maintenance is boring</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>破局的诀窍只有一句：<strong>提前预料到它的必然到来，并把它直接写进你的系统里。</strong></p></div><div class="bi-en"><p>The trick is to expect it and build it into your system.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>意志力（willpower）撑不了多远（我的意志力通常下午两点就耗光了）。所以我认识的最顶尖的执行者，都会搭建一套<strong>系统（systems）</strong>来托住自己想要的行为，再反过来维护这套系统。他们早就习以为常：周一早上清邮箱、周五下午复盘进度、每年翻新一次产品方案、每隔几年改版一次官网、每个季度重新校准目标与习惯。正因为早就把这些算在计划里，它们永远不会把人压垮。</p></div><div class="bi-en"><p>Willpower only gets you so far (and mine’s usually shot by 2 pm), so the best operators I know build systems to support the behaviors they want, and then maintain those systems. They expect to tidy their inboxes on Monday morning, review their progress on Friday afternoon. They expect to refresh their offer once a year, their website once every few years, and reassess their goals and habits every season. And because they expect it, they plan for it, and it doesn’t overwhelm them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>不抱怨、不内耗、平平静静把维护活干完，是一项回报极高的硬本事。</strong> 只要你不再和“为什么我非得干这个”反复较劲，干完它的速度快得惊人。</p></div><div class="bi-en"><p>Tackling maintenance tasks without making a fuss about it is a skill that pays dividends. You get through them faster when you’re not fighting yourself about having to do them in the first place.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>靠“动力（motivation）”撑着是一套烂透了的系统，因为只要你累了、压力大了、饿了、无聊了，动力瞬间清零。如果靠一时鸡血来维系生活秩序，你得第一场流感的那一周，整套生活就会全线崩盘。</p></div><div class="bi-en"><p>Motivation is a lousy system because it runs out when you’re tired, stressed, hungry, or bored. If you’re counting on motivation to keep your life together, then you’ll flake the first week you’re sick with the flu.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>相反，真正能把事做成的人，靠的都是系统：</p></div><div class="bi-en"><p>People who get things done, on the other hand, lean on systems.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们用<strong>检查清单（checklists）</strong>，省得靠脑子硬记；他们把事项<strong>排进日程</strong>，省得每次临时纠结做决定；他们设好<strong>默认选项（defaults）</strong>，让好习惯不用刻意发力就会自动发生（比如固定的上床时间、自动转账的储蓄账户）；他们把能<strong>自动化</strong>的环节全部自动化，让系统在自己睡觉时也能自己照顾自己。</p></div><div class="bi-en"><p>They have checklists so they don’t have to remember things. They have things scheduled so they don’t have to make decisions. They have defaults so good things happen unless they decide otherwise (a regular bedtime, for example, or a savings account transfer). They automate things so the system takes care of itself while they sleep.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>哪怕已经飞了二十年，飞行员每次起飞前依然逐条核对检查清单；外科医生每次上手术台前依然要走清单。他们可不是健忘的蠢人，恰恰相反，他们深知再聪明的人在疲惫或匆忙时也会漏掉关键一步——他们宁可信清单，也不盲信自己的脑子。</p></div><div class="bi-en"><p>Pilots use checklists every time they fly a plane even after they’ve been flying for twenty years. Surgeons use checklists before performing surgery. These aren’t dumb people who forget things. They know that even smart people forget things, especially when they’re tired or rushed. They’d rather trust a checklist than trust themselves.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你完全也可以照搬这套做法，给自己建三张清单：</p></div><div class="bi-en"><p>You can do this, too. You can have:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>一份<strong>业务清单（business checklist）</strong>：每周必须记着干的事——发账单、跟进潜在客户、发一篇博客、看一遍核心数据等等；</li><li>一份<strong>生活清单（life checklist）</strong>：每月必须记着干的事——给父母打电话、备份电脑、取消不用的订阅、清理冰箱等等；</li><li>一份<strong>长期清单（long game checklist）</strong>：每年必须记着干的事——预约体检、核对保险方案是否还合适、更新遗嘱、适时调高报价等等。</li></ul></div><div class="bi-en"><ul><li>a <strong>business checklist</strong> (things you want to remember to do every week—send invoices, follow up with leads, post one blog post, look at your numbers, etc.)</li><li>a <strong>life checklist</strong> (things you want to remember to do every month—call your parents, back up your computer, cancel subscriptions you’re not using, clean out your refrigerator, etc.)</li><li>a <strong>long game checklist</strong> (things you want to remember to do every year—schedule a physical, make sure your insurance is still right for you, update your will, increase your prices, etc.)</li></ul></div></div>
+</section>
+<section class="section" id="sec-05">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">系统本身，也需要系统来维护</h2><span class="section-latin">Systems need systems, too</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>市面上绝大多数效率指南的通病，就是忘了<strong>系统本身也需要靠系统来维护</strong>。</p></div><div class="bi-en"><p>The problem with most productivity advice is that it forgets that systems need systems, too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你兴冲冲搭了一套待办清单工具，六周后连 App 都不点开了；你写了一份检查清单，半年后还在硬着头皮用，哪怕里面一半条目早已不适用；你配了一个自动化脚本，一年后早就忘了它的存在，直到某天它出 Bug 给三百个客户群发了错误邮件，你才一头雾水；你养成了一套精致的晨间仪式，可二胎出生后孩子早上六点就把你吵醒、你累得半死，却还在硬逼自己照旧执行。</p></div><div class="bi-en"><p>You implement a to-do system, but in six weeks you’re not even opening the app anymore. You write a checklist, but in six months you’re still using it even though half the items no longer apply. You automate something, but a year later you&#x27;ve forgotten you even automated it, so when it malfunctions and sends three hundred customers the wrong email, you have no idea what’s going on. You develop a morning routine, but when you have your second kid, you still try to do it even though you’re exhausted and your kids wake you up at 6 a.m.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>解法是什么？<strong>定期维护你的系统。</strong></p></div><div class="bi-en"><p>The solution? Maintain your systems.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每周过一遍待办清单，把那些心里明知自己压根不会去做的事直接删掉；每三个月过一遍检查清单，划掉已经过时的条目；每年往后退一步，审视一下这套系统到底还贴不贴合你当下的真实人生。</p></div><div class="bi-en"><p>Every week, go through your to-do list and delete anything you know you won&#x27;t do. Every three months, go through your checklists and cross out anything that no longer applies. Every year, take a step back and make sure your system actually works for the type of life you’re living.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果不这么做，你手里只会越攒越多荒废的工具、只执行了一半的清单，外加挥之不去的挫败感，觉得“我这个人就是不够自律、不够有条理”。可真相并不是你条理不够——你只是忘了，<strong>系统本身也需要维护。</strong></p></div><div class="bi-en"><p>If you don’t do this, you’ll wind up with an ever-growing list of systems you’re not using, checklists you’re only half following, and an ever-increasing feeling that you’re just not organized enough. But the truth is, you’re not disorganized enough. You just forgot that systems need systems, too.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="realms">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">你的受众很快就会忘掉你</h2><span class="section-latin">Your audience forgets you</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你是在面向公众创作任何东西——无论是音乐、电影、文章、产品还是服务——你本质上就是在聚光灯下与熵增搏斗。</p></div><div class="bi-en"><p>If you create anything for other people—whether it’s music, movies, writing, products or services—you’re battling entropy in public.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你的呕心沥血之作，<strong>两天</strong>就会被人忘在脑后；你的忠实粉丝，<strong>一个月</strong>就会忘掉你的存在；你所在的整个行业，<strong>六个月</strong>就能忘掉你的名字。</p></div><div class="bi-en"><p>It takes two days for your masterpiece to be forgotten. It takes a month for your fans to forget you exist. It takes six months for your industry to forget your name.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你已经厌倦了每次发布新东西都像从零起步，下面这段话就是写给你的：你倾尽心血打磨了上一篇长文、推文或帖文，整整一周里评论、转发、涨粉络绎不绝。随后你停更一个月专心忙主业，等再回来时，发现一切又得推倒重来。</p></div><div class="bi-en"><p>If you’re tired of starting from zero each time you publish something, this is for you. You put your heart and soul into that last blog post, tweet, or Instagram caption. For a week, people comment, share, and follow you. Then you take a month off to focus on your day job or business, and when you come back, you have to do it all over again.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>因为现代推荐算法的底层逻辑，奖励的就是<strong>持续稳定（consistency）</strong>。你出现得越规律，越容易留在别人的信息流里。哪怕你坐拥十万粉丝，只要断断续续不保持稳定输出，能真正看到你的人也只剩一小撮。</p></div><div class="bi-en"><p>This is because algorithms are designed to promote consistency. The more often you post, the more likely you are to show up in other people’s feeds. Even if you have 100,000 followers, without consistency you’ll only be seen by a fraction of them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这听起来让人精疲力竭，直到你想通一件事：<strong>你根本没必要每一次都憋出传世神作。</strong> 你只需要像每天刷牙一样准时出现——不是每一次刷牙都惊天动地、刻骨铭心，但这绝不意味着你可以跳过一天不刷。<strong>持续稳定地交出及格线以上的作品，远胜过偶尔闪现一次惊艳随后彻底失踪。</strong></p></div><div class="bi-en"><p>It’s exhausting, until you realize that you don’t actually have to create masterpieces every time. You just have to show up, brush your teeth style. Not every time you brush your teeth will be memorable, but that doesn’t mean you should skip a day. Consistently mediocre is better than intermittently great.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>个人声誉（reputation）也是同理。它是靠你一次、又一次、再一次兑现承诺，一砖一瓦垒起来的；一旦食言，或者消失久到大家连你当初承诺过什么都忘了，它就会轰然倒塌。</p></div><div class="bi-en"><p>The same goes for your reputation. It’s built brick by brick as you deliver on your promises, again and again and again. And it crumbles if you break them, or if you walk away long enough for people to forget what you promised in the first place.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想想那些曾经被奉为行业标杆、如今却跌落神坛的老牌公司。大家没兴趣为一块吃老本的招牌买单——<strong>人们只关心你现在正在造什么。</strong></p></div><div class="bi-en"><p>Think of all the companies that used to be the gold standard, but have fallen off since their heyday. People aren’t interested in supporting a legacy brand. They want to know what you’re building now.</p></div></div>
+</section>
+<section class="section" id="sec-07">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">你的生意一直在悄悄漏水</h2><span class="section-latin">Your business is leaking</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>客户一定会流失（churn）。有人找到了更便宜的替代品，有人遭了裁员或预算被砍，还有人只是合作几个月后隐隐觉得你不再上心了。他们多半不会告诉你离开的真实原因；如果你天真地指望老客户永远不走，迟早会被打个措手不及。相反，只要你提前假定一个必然的<strong>客户流失率（churn rate）</strong>，哪怕手里活多到忙不过来，你也会坚持拓展新单——真有人离开时，你也不会慌了阵脚。</p></div><div class="bi-en"><p>Clients will churn. Some will find a cheaper vendor. Some will get laid off or have their budget slashed. Some will simply feel like you’ve stopped caring about them a few months into working together. They may not tell you why they&#x27;re leaving, but if you expect them all to stick around, you’ll be caught off guard when they don’t. But if you assume a certain churn rate, you’ll keep making sales even when you’re slammed with work, and you won’t freak out when someone leaves.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>销售线索同样会枯竭。我在自由职业者和咨询顾问身上见过太多次这种轮回：拼命跑下几个大客户，接着一头扎进交付里忙得脚不沾地，彻底停掉了获客。</p></div><div class="bi-en"><p>Sales will dry up. I see this happen a lot with freelancers and consultants: they hustle to get a couple of big-fish clients, then stop hustling because they’re too busy doing the work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每过三个月，手头项目一结项，潜客管道（pipeline）空空如也，一切又得从零开始。</p></div><div class="bi-en"><p>Every three months, your projects end, your pipeline is empty, and you have to start from scratch.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>只要你撒手不管，生意里的每一个零件都会衰败。</strong></p></div><div class="bi-en"><p>Everything decays if you let it</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当年你围绕理想客户的需求打磨出了一套王牌方案，可如今竞争对手早就把好用的部分抄了个遍；两年过去，客户自己的需求也变了，他们眼下想要的，早就不是你手里卖的那套东西。</p></div><div class="bi-en"><p>You built your offer around what your ideal customer needed and wanted at the time. Your competitors have since copied everything that worked. Two years on, your customers’ needs have changed, and what they want now is no longer what you offer.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>创业以来你从来没涨过价，哪怕成本涨了、你的手艺更精进了、交付的价值翻了倍——通货膨胀正一年一年悄悄偷走你的收入。</p></div><div class="bi-en"><p>You haven’t increased your prices since you started your business, despite higher costs, more skill, and greater value delivered. Inflation steals a piece of your income each year.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>起步时你清清楚楚知道自己服务谁、解决什么问题。后来为了赚钱（嘿，给得实在太多了！），你接了些边界之外的杂活，结果到现在，你连一句话讲清自己到底是干嘛的都做不到了。</p></div><div class="bi-en"><p>You knew exactly who you helped and how you helped them when you started out. Since then, you’ve done some work outside those parameters (hey, the money was good!), and now you can’t sum up your offering in one sentence.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>年初你和团队郑重定下了目标。这才刚到三月，你惊讶地发现自己居然还在反复重申一月定下的目标。</p></div><div class="bi-en"><p>You’ve set goals with your team. It’s March now, and you’re surprised you’re still talking about the goals you set in January.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所有这一切，只要不主动干预，必然加速退化。<strong>无视熵增的人，生意注定在“撑死”和“饿死”之间来回横跳。</strong></p></div><div class="bi-en"><p>All of these things decay without intervention. If you ignore entropy, you will feast, then starve.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而正视熵增的人会怎么做？定期向客户追问他们眼下的新需求、定期迭代产品方案、至少每年审视并上调一次价格、定期校准品牌定位（positioning）并果断砍掉不搭调的业务，并且不厌其烦地向团队重复核心目标——哪怕你自己都快说吐了，因为你心里清楚，他们早就忘了。</p></div><div class="bi-en"><p>If you acknowledge entropy, you will ask your customers what they need regularly, you will revisit your offer, you will increase your prices at least annually, you will revisit your positioning regularly and remove anything that doesn’t sit nicely within it, and you will remind your team of your goals until you’re sick of reminding them because you know they’ve forgotten.</p></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">疏于打理的关系，终会枯萎</h2><span class="section-latin">Relationships wither without tending</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>友情很少死于一场惊天动地的争吵，它们大多死于<strong>音讯渐无</strong>。生活境遇变了——搬了家、换了工作，不再方便像从前那样随时约饭——转眼间，你们已经好几个月没说过话。你们嘴上约着“改天一定聚”，却永远没落到实处。不知不觉几年过去，你在朋友圈里刷到对方的婚礼照片，发现自己连请柬都没收到，这才恍然大悟：原来打疫情之前起，你们就没再联系过了。</p></div><div class="bi-en"><p>Friendships rarely end in dramatic fights. They end because of an absence of communication. Circumstances change – you move house or change jobs, and it’s no longer convenient to meet up as regularly – and before you know it, it’s been months since you last spoke to someone. You make plans to catch up, but it never eventuates. Before you know it, it’s been years since you last spoke to someone, and you see pictures of them at weddings you weren’t invited to, and you realize you haven’t even spoken since before the pandemic.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>谁也没做错什么，不过是两个人都停止了往这段关系里注入能量。只要撒手不管，关系必然衰败。</p></div><div class="bi-en"><p>No one’s behavior was poor. Both of you just stopped putting energy in. Relationships decay if you let them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>婚姻和长期伴侣关系同样如此。刚相识时能彻夜长谈好几个小时的两个人，如今对话只剩下“下班谁记得顺路买盒牛奶”；从前雷打不动留出约会夜的伴侣，现在已经想不起上一次认真策划共同活动是什么时候。他们就这样一晚又一晚、悄无声息地，任由当初把彼此拉近的那些微小举动慢慢褪色消失。</p></div><div class="bi-en"><p>Marriages and long-term partnerships work the same way. The couples who talked for hours when they first met are now discussing who will remember to buy milk on the way home from work. The people who always made time for date night now can’t remember the last time they planned anything together. They slowly, one night at a time, let the small actions that brought them together fade away.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦假定熵增必然发生，友情和亲密关系就会变成你主动呵护的对象：给老友打电话被写进日历；每个月一号设好发信息问候的提醒；和伴侣的约会夜像最重要的商务会议一样提前排期并誓死捍卫；把彼此的生日郑重记下；那条一直想着发却总拖着的问候短信，现在就发出去。</p></div><div class="bi-en"><p>Assume entropy, and friendships and partnerships become something you actively maintain. Calls with friends get added to the calendar. Reminders to text a friend get set for the first of the month. Date nights with your significant other get scheduled and defended like important work meetings. Birthdays get written down. That text you’ve been meaning to send gets sent.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有人会撇嘴说：“这也太不浪漫了吧！如果一段友情或爱情要费这么大劲维系，那它本来就不够好——真爱不该这么累。”我理解这种想法。不过我也注意到一个规律：<strong>抱有这种想法的人，到了五十岁时身边留下的朋友往往少得多。</strong></p></div><div class="bi-en"><p>Some would say that sounds anything but romantic, that if a friendship or partnership required that much work to maintain it wasn’t really all that great to begin with. Love shouldn’t be that much work. I get it. But I’ve noticed those same people tend to also have fewer friends at fifty.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一段关系绝不会因为你用心维护而掉价——恰恰相反，<strong>正是这些持续付出的微小动作，赋予了关系真正的意义。</strong> 我们一生中最珍视的那些人，正是哪怕隔着忙碌的日程、沉重的责任和千山万水，我们依然一次又一次坚定选择的人。</p></div><div class="bi-en"><p>Relationships don’t get less meaningful because you actively maintained them. Those actions are what made the relationship meaningful. The people we value most in our lives are the ones we kept choosing, again and again, despite schedules, obligations, and miles.</p></div></div>
+</section>
+<section class="section" id="sec-09">
+  <div class="section-header"><span class="section-num">№ 09</span><h2 class="section-name">技能会生锈，观念却会硬化</h2><span class="section-latin">Your skills fade, and your beliefs harden</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>技能的流失往往悄无声息。你曾是个写代码的高手，后来转做管理不怎么碰代码了；五年后想自己写个小工具，竟然连基本语法都记不清。你曾经经常上台演讲，停了几年再走上舞台，手抖得像人生第一次发言。</p></div><div class="bi-en"><p>It’s easy to lose skills without even realizing it’s happening. You learned to code but started doing management so you don’t write code as often. Five years later, you try to start a small coding project and can barely remember syntax. You used to do public speaking but haven’t given a talk in a few years. You climb on stage, and your hands shake like it’s your first speech ever.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>技能靠练习才能保鲜，好在通常并不需要多大的训练量。每天练二十分钟琴的乐手，手感保持得远胜过一个月突击三小时的人；每天清晨写几百字的作者，稳稳守住了那些“等来了灵感才动笔”的人早已丢掉的笔力。<strong>找出能让一项技能保持鲜活的最小练习量，然后死守它。</strong></p></div><div class="bi-en"><p>Skills require practice to be maintained. Fortunately, it’s usually not much practice. Musicians who practice twenty minutes each day retain much more skill than those who practice three hours once a month. Writers who write a couple hundred words every morning maintain skills that writers who only write when inspired lose. Identify the minimal amount of practice that will keep the skill alive and do that.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过，<strong>观念（beliefs）不会褪色——它们只会硬化。</strong> 你在人生的某个阶段，形成了关于行业、政治、健康以及“我自己能做成什么”的一套看法。起初你还会拿现实去检验它们，但久而久之，你不再检验，转而开始誓死捍卫它们。岁月流逝，世界变了，反驳你旧观点的铁证摆在眼前，可那些观念早已和你的身份认同长死在了一起，于是你依然闭着眼硬扛。</p></div><div class="bi-en"><p>Beliefs don’t fade away, though. They harden. You had beliefs about your industry, politics, health, and what you’re capable of that you formed at some point in your life. At first you put them to the test, but eventually you stopped testing them and started defending them. Years passed. The world changed. Data came in that contradicted what you believed. But those beliefs were so intertwined with your identity that you kept on defending them anyway.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>观念同样逃不过熵增。<strong>一旦你停止往思考里注入能量，它们就会彻底骨化（ossify），永远凝固在你停止动脑的那一刻。</strong></p></div><div class="bi-en"><p>Beliefs are subject to entropy too. They’ll ossify into whatever they were when you stopped putting energy into them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>专门留出时间，去读那些你打心底不同意的人写的文章；请靠谱的朋友毫不客气地指出你在哪些地方纯属瞎扯；挑一个你深信了十年的观点，试着把前提全部清零、从头推演一遍，看看今天你还会不会得出同样的结论。大多数时候你依然会坚持原判，但偶尔你会推翻自己——而自己提前发现，总比在某场聚会上被陌生人当众戳穿体面得多。</p></div><div class="bi-en"><p>Schedule time to read stuff written by people you disagree with. Ask friends to point out places where you’re full of shit. Pick an opinion you’ve had for 10 years and see if you’d still come to the same conclusion today if you had to reason your way back to it from scratch. More often than not, you will. Occasionally you won’t, and it’s good to know that before some stranger points it out at a party.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="embrace">
+  <div class="section-header"><span class="section-num">№ 10</span><h2 class="section-name">别把熵增当成对你人品的审判</h2><span class="section-latin">Stop personalizing entropy</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果世间万物在不主动干预时本就会自然衰败，那很多事就不再是对你个人品格的道德审判。家里乱了，纯粹是因为有人在里面正常生活；身材走样了，纯粹是因为最近没去健身房；客户流失了，纯粹是因为太久没回访（或者客户本身就会自然流动）；和老友生分了，不过是两个人都想着联系却各自拖着。</p></div><div class="bi-en"><p>If everything decays without active intervention, then a lot of stuff stops being a personal indictment. Your house is messy because you’ve been living in it. You’re out of shape because you haven’t been to the gym. You’ve lost a customer because you haven’t spoken to them in a while (or because that’s what customers do). You’ve fallen out with a mate because you’ve both been meaning to get in touch.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这绝不是给邋遢、懒惰、不会做生意或冷落朋友找万能借口。碗还是得有人洗，还是得把自己拖回健身房，电话还是得打给客户，微信还是得发给老友。但至少，你可以心平气和地去做这些事，<strong>不用一边干活一边在心里把自个儿骂成“懒鬼、废物、烂老板、差劲的朋友”。</strong></p></div><div class="bi-en"><p>This isn’t an all-encompassing defense against slovenliness, laziness, being a shit businessman or a neglectful friend. Someone’s got to do the washing up, someone’s got to drag their arse back to the gym, pick up the phone and ring that customer, fire off a text to that mate. But at least it means you can do those things without simultaneously convincing yourself that you’re a slob, a lazy fuck, shit at business, a shitty friend.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>同理，“我是个井井有条的人”并不是一个一旦达成就能高枕无忧的永久勋章；“身材练好了”也不是一个拨上去就永远亮着的开关；“公司现在很顺”更不意味着你可以撒手不管。<strong>人生里根本没有一个“大功告成、从此收工”的终点站。</strong></p></div><div class="bi-en"><p>By the same token, ‘I’m organized’ isn’t a state you can achieve and then sit back and enjoy. There’s no ‘I’m in shape’ switch you can flick on and leave on. ‘My business is going well’ doesn’t mean you can stop paying attention to your business. There’s no end point at which you can congratulate yourself and decide you’re done.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从某种角度看，这反倒是一种巨大的解脱——既然没有一劳永逸的终点线，也就无所谓“没能抵达终点”的失败。你唯一需要问自己的问题变得无比清爽：<strong>这一周，我有没有把 X 这件事做下去？</strong></p></div><div class="bi-en"><p>This is liberating in a way – there’s no end point means there’s no end point you can fail to reach. You can only ask yourself whether you’ve been doing X this week.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦你真正接纳了“没有终点”这个事实，你甚至会惊喜地发现，自己开始单纯为了做事本身而享受做 X 的过程。</p></div><div class="bi-en"><p>And if you embrace the idea that there’s no end point, you might even find you enjoy doing X for its own sake.</p></div></div>
+</section>
+<section class="section" id="rot">
+  <div class="section-header"><span class="section-num">№ 11</span><h2 class="section-name">主动挑选让什么腐烂，比全盘失控强得多</h2><span class="section-latin">It’s better to choose what will rot</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面这个洞见来自 <em>The Checklist Manifesto</em>（《清单革命》）：</p></div><div class="bi-en"><p>This idea comes from <em>The Checklist Manifesto</em>:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>如果你妄想把一切都维护得滴水不漏，结果往往是一样也维护不好。腐烂终会发生——与其让所有东西同时全面崩坏，不如有意识地允许某几样先放手。</p></blockquote></div><div class="bi-en"><blockquote><p>If you try to maintain everything, you won’t do a good job of maintaining anything. Things will start rotting, and instead of one thing rotting at a time, everything will start rotting at once.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>盘点一下你生活里所有需要维护的摊子：健康、房子、财务、人际关系、事业、技能、工具、手头项目……</p></div><div class="bi-en"><p>Think about everything in your life that needs maintenance: your health, your house, your finances, your relationships, your business, your skills, your tools, your projects…</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果连续 90 天完全不管不问，哪些会立刻散架？</p></div><div class="bi-en"><p>If you don’t pay attention to any of them for 90 days, what would start to fall apart?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我敢打包票，我的书架放 90 天不管照样好端端的。</p></div><div class="bi-en"><p>I can bet my bookshelf would be fine after 90 days of not paying attention to it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但另一些东西绝对会彻底崩盘：我生意的销售管道、最亲密的人际关系、我的睡眠，等等。</p></div><div class="bi-en"><p>But other things would absolutely fall apart: my business’ sales pipeline, my closest relationships, my sleep, etc.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>1. 划定固定的“维护预算”（Set a maintenance budget）</strong></p></div><div class="bi-en"><p><strong>Set a maintenance budget</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我习惯把每周五下午专门锁出来做集中维护。那会儿一周的深度工作已经收尾，脑力不太够啃硬骨头了，拿来逐项检查、把周遭一切收拾妥帖，再合适不过。</p></div><div class="bi-en"><p>I like to block off Friday afternoons to do maintenance. It’s when I’m done with my deep work and have less energy for hard work, so I can use that time to make sure everything else is in good shape.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>2. 决定你究竟要维护什么（What will you maintain?）</strong></p></div><div class="bi-en"><p><strong>What will you maintain?</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦看清哪些事真正要紧，你就能把有限的能量精准浇灌过去。</p></div><div class="bi-en"><p>Once you know what’s important to maintain, you can focus your energy there.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>列一张清单，写下眼下所有在争夺你注意力的事情。</p></div><div class="bi-en"><p>Make a list of everything that needs your attention.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>逐条审视，问自己两个问题：</p></div><div class="bi-en"><p>Go through it and ask yourself:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>这件事对我来说真的重要吗？</li><li>如果它彻底散架了，我会难过吗？</li></ul></div><div class="bi-en"><ul><li>Does this actually matter to me?</li><li>Would I be upset if this fell apart?</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要其中任意一题的答案是“不”，就认真考虑把它彻底放弃。</p></div><div class="bi-en"><p>If the answer to either question is no, consider abandoning it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许是个隔三岔五就得伺候一下的副业项目——干脆关掉，体面地通知那五位还在用的老用户。</p></div><div class="bi-en"><p>Maybe it’s a side project that needs occasional attention. Shut it down and let the five people using it know.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许是几个月前随手开通的会员订阅——立刻取消。</p></div><div class="bi-en"><p>Maybe it’s a subscription you signed up for months ago. Cancel it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许是一场过去一整年你压根不想参加的例会——直接取消。</p></div><div class="bi-en"><p>Maybe it’s a regular meeting with someone that you haven’t cared about attending for the last year. Cancel it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许是角落里那把你当年发誓一定要学会弹的吉他——卖给一个真正会弹它的人。</p></div><div class="bi-en"><p>Maybe it’s the guitar you swore you’d learn how to play. Sell it to someone who will actually play it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你人生里注定有些东西正在慢慢腐烂。<strong>坦然接受这个现实，然后亲手挑选让哪些东西腐烂</strong>——否则，你就只是把决定权交给了运气。</p></div><div class="bi-en"><p>You’re letting some things rot in your life. Accept that fact and be intentional about what those things are. Otherwise, you’re leaving it up to chance.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我认识的最出色的创始人，手里都攥着两张清单：一张很短的清单，写着他们死守维护的核心要务；另一张长得多，写着他们<strong>刻意决定任其腐烂</strong>的次要事项。每隔几个月，他们就把这两张清单翻出来重审一遍。</p></div><div class="bi-en"><p>The best founders I know have two lists: a short list of things they’re maintaining and a longer list of things they’ve intentionally decided to let rot. They revisit these lists every few months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>3. 找出“最小有效剂量”（Find the smallest effective dose）</strong></p></div><div class="bi-en"><p><strong>3. Find the smallest effective dose</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>选定要维护的核心事项后，为每一项找出<strong>最小有效剂量（smallest effective dose）</strong>。比如：</p></div><div class="bi-en"><p>Once you’ve decided what to maintain, decide on the smallest effective dose of maintenance. For example:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>每周两次力量训练，就足以保住绝大多数肌肉量；</li><li>每个月给老友发一次问候，就足以维系绝大多数友情；</li><li>每天练 20 分钟，就足以让大多数技能不生锈；</li><li>每周写一篇文章，就足以留住大多数读者的注意力；</li><li>每个月花一小时核对财务，就足以在酿成灾难前尽早发现绝大多数隐患。</li></ul></div><div class="bi-en"><ul><li>Two strength training sessions a week maintain most muscle mass.</li><li>Writing to a friend once a month maintains most friendships.</li><li>Practicing a skill for 20 minutes a day maintains most skills.</li><li>Writing once a week maintains most readers’ interest.</li><li>Looking at your finances for an hour a month finds most problems early enough to avoid catastrophic costs.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最小有效剂量因事而异，但它几乎总是<strong>比你以为的要小得多</strong>——而且比起宏大却脆弱的完美计划，它真正能长期坚持下来的概率高出几个数量级。</p></div><div class="bi-en"><p>The smallest effective dose will vary depending on the situation and what you’re maintaining, but it’ll almost always be less than you think. And it’s almost always more likely to stick than an overly ambitious maintenance plan.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>4. 凡开新坑，先做“事前验尸”（Run a pre-mortem on anything new）</strong></p></div><div class="bi-en"><p><strong>4. Run a pre-mortem on anything new</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每当你想启动一件新事——一家公司、一个博客、一款 App、一本书——先做一次<strong>事前验尸（pre-mortem）</strong>。假装现在已经是一年之后，这件事彻底黄了，把导致失败的所有原因全写下来。</p></div><div class="bi-en"><p>If you’re thinking about starting something new — a business, blog, app, book, etc. — do a pre-mortem. Pretend it’s a year from now and you’ve failed to make it a success. Write down all the reasons why.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我敢打赌，你写下来的理由里八成绕不开“维护”：三分钟热度过了觉得无聊、疏于推广获客、没时间持续更新、当初根本没想到客服支持这么耗精力，等等。</p></div><div class="bi-en"><p>I bet a few of the reasons you come up with will involve maintenance: you got bored, you neglected to market it, you ran out of time to keep it up to date, you didn’t realize how much customer support it would entail, etc.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦看清背后的维护代价，动工前先问清楚自己愿不愿意买单——愿意，就把应对方案提前排进计划；不愿意，干脆别开这个头。</p></div><div class="bi-en"><p>If you realize there are maintenance requirements, decide whether you’re willing to accept those costs before you begin—and make a plan to handle them. Otherwise, don’t bother starting.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>5. 给一切系统留出冗余缓冲（Build slack into everything）</strong></p></div><div class="bi-en"><p><strong>5. Build slack into everything</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>日程塞得越满，留给维护的时间就越少；预算花得越紧绷，车抛锚时手里就越拿不出修车钱。<strong>一个追求极致效率、毫无余量的系统，往往死得最快，因为它没有任何冗余（slack）来吸收意外冲击。</strong></p></div><div class="bi-en"><p>The busier your schedule, the less time you’ll have for maintenance. The closer you budget to spending everything, the less money you’ll have when your car breaks down. The more efficient a system is, the sooner it’ll fail because there’s no slack to absorb problems.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在你的日程、预算和计划里，刻意留出空白缓冲。顺风顺水时这看起来像“浪费”，可等意外不可避免地砸下来那一刻，你会庆幸这是最明智的远见。</p></div><div class="bi-en"><p>Build slack into your schedule, budget, and plans. It may seem wasteful when things are going well, but it’ll seem prudent the first time something inevitably falls apart.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>6. 让维护动作肉眼可见（Make the upkeep visible）</strong></p></div><div class="bi-en"><p><strong>6. Make the upkeep visible</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>看不见的东西，就永远不会被维护。凡是需要周期性重复的事项，全部写进清单或日历里让它显形——尤其是那些频率很低、极易遗忘的大事，比如续保、修订遗嘱、调高报价、预约年度体检等等。</p></div><div class="bi-en"><p>What isn’t visible doesn’t get maintained. If you have tasks that need to be repeated, add them to a checklist or calendar so they’re visible. Especially the ones that happen infrequently, like renewing your insurance, revising your will, raising your prices, scheduling a medical exam, etc.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="budget">
+  <div class="section-header"><span class="section-num">№ 12</span><h2 class="section-name">把“维护预算”写进一切计划里</h2><span class="section-latin">Budget for the maintenance</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>维护，是在最初那股新鲜劲彻底褪去之后才真正开始的事。它是那封跟进邮件，是改到第二遍的文稿，是主动联系久未谋面的老友，是雷打不动的日常锻炼，是又一次送孩子去踢足球训练。</p></div><div class="bi-en"><p>Maintenance is what happens after the excitement wears off. It’s the follow-up email. The second draft. Reaching out to that friend you haven’t talked to in a while. Regular exercise. Taking your kid to another soccer practice.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>维护就是那些吃力不讨好、毫无光环、却真正撬动人生结果的苦功。正是靠着一次次把邮箱清零的笨功夫，你才守住了清爽的秩序。</p></div><div class="bi-en"><p>Maintenance is the thankless, unglamorous grunt work that actually moves the needle. Maintenance is the inbox zero that lets you keep it that way.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>麻烦在于，维护平时几乎是隐形的——<strong>直到它彻底缺席，灾难才轰然显形。</strong></p></div><div class="bi-en"><p>The trouble is that maintenance is often invisible – until it isn’t. You don’t notice maintenance until it’s sorely lacking.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以我的终极建议只有一句：<strong>在你做的每一件事里，提前把“维护预算”算进去。</strong> 具体指什么？</p></div><div class="bi-en"><p>So here’s my advice: Budget for the maintenance in everything you do. What do I mean by that?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为全面盘点做预算（Budget for the audit）。</strong> 在我的事业里，每个季度我都会对财务、目标、梦想与生活做一次彻底审计。这一两小时的灵魂拷问与数据核算，能防止我在五年后猛然惊醒、满脸茫然地追问“这些年到底都去哪儿了”。每个季度留出一小时问自己：那些我真正在乎的事，眼下到底进展如何？</p></div><div class="bi-en"><p><strong>Budget for the audit.</strong> In my business, I do a full audit of my finances, goals, dreams, and life each quarter. It’s an hour or two of soul-searching and number-crunching that keeps me from waking up in five years wondering where the hell it all went. Budget an hour every quarter to ask yourself: how am I doing on the things that matter to me?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为待办清单做预算（Budget for the to-do list）。</strong> 把所有该做的事落到实处的唯一办法，就是把它们全写下来——列清楚该干什么，然后老老实实去干完。</p></div><div class="bi-en"><p><strong>Budget for the to-do list.</strong> The answer to doing everything you’re supposed to do is to write it all down. Make a list of what you need to do, then actually do it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为持续跟进做预算（Budget for follow-through）。</strong> 比如我心里清楚，想和在意的人保持亲近，我就必须真的拿起电话或发出那封邮件。所以我专门为此预留时间、排进日程——因为我深知，只要不刻意安排，我们迟早会渐行渐远。</p></div><div class="bi-en"><p><strong>Budget for follow-through.</strong> For example, I know if I want to keep in touch with people I care about, I need to actually pick up the phone or send that damn email. So I budget time for that. I schedule it. I make time to reach out to the people I care about because I know if I don’t, I’ll drift apart.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为重新开始做预算（Budget for starting over）。</strong> 这一条最残酷。有时候你每一步都做对了，结果依然一败涂地。提前留出时间与心力，好让自己从地板上爬起来重头再来。</p></div><div class="bi-en"><p><strong>Budget for starting over.</strong> This one’s tough. Sometimes you do everything right and still fail. Budget time to get back up off the mat and start over.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为推倒重建做预算（Budget for rebuilding）。</strong> 世上没有永恒不变的东西。物件会坏，关系会裂，公司会倒闭。当（不是“如果”）一地鸡毛砸下来时，提前留出重建的余量。</p></div><div class="bi-en"><p><strong>Budget for rebuilding.</strong> Nothing lasts forever. Things will break. Relationships fray. Businesses go under. Budget time to rebuild when (not if) shit hits the fan.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>为对抗熵增做预算（Budget for entropy）。</strong> 熵增是万物滑向崩坏的天然惯性。每天在生活里选定一个领域，固定拨出时间去对抗它。比如我想守住自己的写作手感，就每天留出二十分钟雷打不动地练笔——<strong>每天二十分钟，专门用来对抗熵增。</strong></p></div><div class="bi-en"><p><strong>Budget for entropy.</strong> Entropy is the tendency of all things to fall apart. Budget time each day to fight entropy in one area of your life. For example, I want to maintain my writing chops. So I budget twenty minutes every day to practice. Twenty minutes a day to fight entropy.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这听起来一点都不性感，发到社交平台上也惊艳不了任何人。可少了它，你所做的一切努力，最终都会沦为原地空转。</p></div><div class="bi-en"><p>It’s not sexy and won’t impress anyone on Twitter, but without it, everything you do will feel like spinning your wheels.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>假定熵增必然发生。</strong></p></div><div class="bi-en"><p>Assume entropy happens.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你拿它怎么办，才真正算数。</strong></p></div><div class="bi-en"><p>What you do about it counts.</p></div></div>
+</section>
+<aside class="footnotes"><div class="footnotes-title">译注 &middot; Translator's Notes</div><p id="fn-1"><strong>[1]</strong> 原文此处承接了被作者略去的一个前问，大意为：在答应新项目或往生活里添新东西前，先问自己“长期维护它需要付出怎样的持续代价？”。</p></aside>
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：JA Westenberg（<a href="https://x.com/jawestenberg/status/2124973478927642760" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
