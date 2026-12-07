@@ -1515,6 +1515,28 @@ CONFIGS = [
         },
         "ornament_after": [2, 4, 6],
     },
+    {
+        "slug": "critical-thinking",
+        "zh_file": "当Agent替你干活如何守住批判性思维-完整中文版.md",
+        "zh_title": "当 Agent 替你干活，如何守住批判性思维",
+        "en_title": "Critical thinking when agents do the work",
+        "author": "Addy Osmani",
+        "issue_no": "21",
+        "pub_date": "2026-11-03",
+        "source_url": "https://x.com/addyosmani/status/2117512471930167377",
+        "meta_desc": "Addy Osmani 长文双语精读：当 Agent 产出越来越顺眼、低级错误越来越少，如何避免从认知卸载滑向认知缴械——从六个自问、验证习惯、编排税、意图债到日常校准练习。",
+        "lede_html": "模型越强、答案越顺眼，人越容易不知不觉从<strong>认知卸载滑向认知缴械</strong>——干活和大部分审计都能外包，唯独<strong>责任外包不出去</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("spectrum", "01", "三阶光谱"),
+            2: ("questions", "02", "六个自问"),
+            3: ("verification", "03", "验证习惯"),
+            5: ("quality", "05", "输入意图"),
+            6: ("accountability", "06", "兜底担责"),
+            8: ("takeaways", "08", "带走清单"),
+        },
+        "ornament_after": [2, 4, 6],
+    },
 ]
 
 if __name__ == "__main__":

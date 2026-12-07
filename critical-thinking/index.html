@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>当 Agent 替你干活，如何守住批判性思维 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Addy Osmani 长文双语精读：当 Agent 产出越来越顺眼、低级错误越来越少，如何避免从认知卸载滑向认知缴械——从六个自问、验证习惯、编排税、意图债到日常校准练习。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#spectrum"><span class="num">01</span>三阶光谱</a>
+  <a href="#questions"><span class="num">02</span>六个自问</a>
+  <a href="#verification"><span class="num">03</span>验证习惯</a>
+  <a href="#quality"><span class="num">05</span>输入意图</a>
+  <a href="#accountability"><span class="num">06</span>兜底担责</a>
+  <a href="#takeaways"><span class="num">08</span>带走清单</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>当 Agent 替你干活，如何守住批判性思维</h1>
+    <div class="latin">Critical thinking when agents do the work &middot; Addy Osmani</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 21 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-11-03</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. &quot;Critical thinking when agents do the work&quot; alongside a downward curve mapping the three stages of AI reliance: offloading (solid black dot), deferral (hollow circle), and surrender (dotted terracotta descent to terracotta dot).</span><span class="cap-zh">封面图。《当 Agent 替你干活，如何守住批判性思维》与 AI 依赖三阶段下滑曲线：卸载（offloading，实心黑点）→ 让渡（deferral，空心圆）→ 缴械（surrender，赭红虚线滑向实心赭红点）。</span></figcaption></figure>
+
+<p class="lede">
+  模型越强、答案越顺眼，人越容易不知不觉从<strong>认知卸载滑向认知缴械</strong>——干活和大部分审计都能外包，唯独<strong>责任外包不出去</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>过去学校教批判性思维（critical thinking），讲的是面对新信息要带着谦逊的好奇心，再掺点健康的怀疑精神——多听几种声音，自己拿主意。这话到现在依然没错，但<strong>如今我手头的大半工作都经由 Agent 流转，日常生活里已经越来越没什么事会逼着我去动批判性思维了</strong>。对于那些已经彻底拥抱 Agent 工作流（agentic workflows）的工程师和产品人——习惯一口气并行开好几个会话，也笃定模型还会越变越强——我先亮明立场：我自己就是这些工具的铁粉。我写这篇，绝不是劝你少用 Agent 工作流。</p></div><div class="bi-en"><p>Back in the day, critical thinking was taught as approaching new info with humble curiosity and a healthy dose of skepticism - take in different views, form your own opinion. Still true, but <strong>increasingly, nothing in my day-to-day forces critical thinking on me now that so much of my work runs through agents</strong>. For the engineers and product people who have fully bought into agentic workflows (running multiple sessions in parallel and expecting the models to improve), I&#x27;m here to say: I&#x27;m a big fan of these tools. I&#x27;m not writing this to advocate for less agentic workflows.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想帮你做到的，是在这个随手就能把任何活都甩给 Agent 的世界里，守住自己的批判性思维。</p></div><div class="bi-en"><p>My goal is to help you maintain critical thinking in a world where it&#x27;s easy to offload anything to an agent.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从前，我们绝大多数的认知加工和审美判断，都发生在「提出问题」和「拿到答案」之间那段留白里。现在这段留白缩短到了几秒钟。Agent 工作流用得越顺手，守住思考反而越难——而且难的地方多半出乎大家意料：模型越变越强，低级蠢错的比例就越低。好多（甚至大多数？）输出写得像模像样、八九不离十，根本不会逼着你多看第二眼。</p></div><div class="bi-en"><p>In the past, most of our cognitive and aesthetic processing happened in the space between question and answer. That space is now measured in seconds. The more you use agentic workflows, the more difficult it becomes (though not in the way I think people expected): as the models improve, the percentage of obvious errors is lower. Many (most?) outputs will be well-written and mostly correct, but they won&#x27;t demand a second look.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>哪怕你同时开着十几个 Agent 干活，盯着产出的眼睛，终归还是你自己的那一双。</p></div><div class="bi-en"><p>Even if you are running many agents at a time, you still only have one pair of eyes on the outputs.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你必须主动把批判性思维编进日常流程里，因为默认状态下，没人会替你这么干。</strong></p></div><div class="bi-en"><p><strong>You have to build critical thinking into your day, because by default nothing will do it for you.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>之所以很难自己警觉并纠偏，一大原因就是 Agent 工作流用起来实在太爽了。忙得脚不沾地的一天里，张嘴就能拿到又快、又顺眼、还多半靠谱的答案，真是痛快——可恰恰也就是这份痛快，最容易让人卸下防备。</p></div><div class="bi-en"><p>Part of the reason it&#x27;s hard to self-correct for this is that agentic workflows are pleasant. Getting fast, pleasant, often-correct answers is refreshing in a busy day, but that&#x27;s also why it&#x27;s easy to relax your vigilance.</p></div></div>
+</section>
+<section class="section" id="spectrum">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">卸载、让渡与缴械</h2><span class="section-latin">Offloading, deferral and surrender</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>跟人聊起这事时，我常把它画成一条连续的光谱：</p></div><div class="bi-en"><p>When discussing this with people, I describe it as a spectrum:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最上头是「认知卸载（cognitive offloading）」：把活儿派给 AI 干，但结果的主权自己死死攥着。我整天都在这么干，你也该这么干。中间一档是「让渡（deferral）」：工具吐出来的输出直接成了你的新输入，不再拿它当个待验证的假设。滑到最底下，就是「<a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener">认知缴械（cognitive surrender）</a>」——AI 给的答案悄没声息地变成了你自己的观点，你压根觉得没必要再核一遍。</p></div><div class="bi-en"><p>At the top: cognitive offloading, the act of delegating tasks to the AI, but maintaining ownership of the result. I do this all day. You should, too. In the middle: deferral, where the output of the tool becomes your new input; the result has ceased to be a hypothesis. At the bottom: <a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener">cognitive surrender</a> - the AI&#x27;s output quietly becomes your own, you feel no need to check it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>「认知缴械」是沃顿商学院（Wharton）的 <a href="https://ssrn.com/abstract_id=6097646" target="_blank" rel="noopener">Steven Shaw 和 Gideon Nave</a> 造的词。拿来形容我眼下见到的现象再贴切不过：信任感一上来（或者人一犯懒），就会不知不觉沿着这条光谱往下滑。这种滑坡平时极难察觉，因为每往下挪一小步都显得合情合理。上一份答案你仔仔细细读完了，下一份就扫两眼；再下一份，只撇一眼骨架就过。直到某天别人指着其中一行问你为什么这么写，你张口结舌，哪怕把 Agent 叫来救场也圆不回来。</p></div><div class="bi-en"><p>Cognitive surrender is a term coined by <a href="https://ssrn.com/abstract_id=6097646" target="_blank" rel="noopener">Steven Shaw and Gideon Nave</a> at Wharton. It fits neatly what I&#x27;ve been seeing: as trust (or laziness) increases, people drift down the spectrum. The transition is rarely observed, because the steps are each gradual and seem reasonable. You read the last answer well, so you skim the next one. You just scan the skeleton of the one after that. Then you get asked about a line and can&#x27;t explain it, even with your agent&#x27;s help.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这就是认知缴械，也是认知债（cognitive debt）一点点攒起来的来路。它往往要到你真想调动脑子里对系统的心智模型、却发现那儿空空如也时才会暴露。<a href="https://margaretstorey.com/blog/2026/02/09/cognitive-debt/" target="_blank" rel="noopener">Margaret-Anne Storey</a> 写过这种债在团队里是怎么冒头的：大家对整个系统共有的那套底账（shared system theory）正在一点点被掏空。我也写过它在代码里的对应物——<a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener">理解债（comprehension debt）</a>（Jeremy Twei 提出的概念）。在当下，这种债完全隐形：代码库看着干干净净，测试全绿。非得等到哪天要动手改系统，大家才猛地惊醒——这玩意儿已经没人真正懂了。你在战略文档或者 specification 上只扫了眼目录就签字放行，埋下的也是同一颗雷。</p></div><div class="bi-en"><p>That&#x27;s cognitive surrender. It&#x27;s how cognitive debt accumulates. It&#x27;s usually discovered when you try to apply a mental model of the system and it doesn&#x27;t exist. <a href="https://margaretstorey.com/blog/2026/02/09/cognitive-debt/" target="_blank" rel="noopener">Margaret-Anne Storey</a> has written about how this shows up in teams as an eroding understanding of a shared system theory. I&#x27;ve written about the code equivalent, <a href="https://addyosmani.com/blog/comprehension-debt/" target="_blank" rel="noopener">comprehension debt</a> (a term coined by Jeremy Twei). In the moment, it&#x27;s completely invisible. The codebase looks pristine and the tests pass. It doesn&#x27;t become obvious until you have to make a change to the system and realize that nobody understands it anymore. The same applies when you&#x27;ve read the table of contents of a strategy doc or spec and signed off on it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把话说清楚，我并不是在鼓吹什么做不到的事。现代大型代码库动辄庞大无比，想把完整的心智模型全装在脑子里本来就不现实。<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">Claude Code 团队也公开讲过</a>，他们采用的是按需重建理解：哪块需要搞明白，就让 Claude 把那一片讲透，而不是硬往脑子里塞整张全景图。就像我<a href="https://addyosmani.com/blog/intent-debt/" target="_blank" rel="noopener">之前写过的</a>，这类债其实比多数工程师以为的更容易补救。只要需要的时候能把局部心智模型重新搭起来，你并不需要时刻端着整套全景。你唯一得清楚的，是自己手里缺了哪一块。</p></div><div class="bi-en"><p>To be clear, I&#x27;m not advocating for the impossible. It&#x27;s impossible to maintain the full mental model of a large modern codebase. <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">The Claude Code team has said publicly</a> that they rebuild understanding on demand: when they need to understand a part, they ask Claude to explain that slice, rather than holding the full model in their heads. As I&#x27;ve <a href="https://addyosmani.com/blog/intent-debt/" target="_blank" rel="noopener">written about before</a>, this sort of debt is more recoverable than most engineers expect. You don&#x27;t need to maintain the full model as long as you can rebuild it locally as needed. You just need to know what you don&#x27;t have.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>赌注不大的小事，大可以彻底甩手不管。但要是连借着 Agent 的嘴都解释不清一个答案，那就说明你已经把主导权交出去了。</strong></p></div><div class="bi-en"><p><strong>Where the stakes are low, feel free to delegate entirely. When you can&#x27;t explain the answer to a question, even by way of your agent, you&#x27;ve ceded ownership.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>话又说回来，这也不见得回回都是坏事。前阵子我录一门课，得从三家评分差不多的酒店里挑一家当录制场地。我实在没空一条条翻住客评价，索性让 AI 替我拿主意。最后挑得挺顺心，下次遇到这种事我还这么干。可要是换作家里怎么理财、怎么给孩子提职业建议，或者工作上要定做什么功能、哪些改动会波及哪些用户、现在发版到底安不安全——这些事我绝不放手。错了代价小的活，放心交出去；后果得让别人扛的事，推演过程必须握在自己手里。</p></div><div class="bi-en"><p>This isn&#x27;t always a problem, either. Just recently, I was recording a course and had to select one out of three similarly-rated hotels to use as a recording location. I didn&#x27;t have time to manually review all the reviews, so I delegated the decision to an AI. It worked, and I&#x27;d do the same thing again. However, I wouldn&#x27;t do that when deciding how to invest our money, how to advise our kids on their careers, or at work: what we should build, what changes affect what users, whether it&#x27;s safe to ship. Take the handoff where being wrong is cheap, keep the reasoning where others will have to deal with the consequences.</p></div></div>
+</section>
+<section class="section" id="questions">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">我现在会问自己的几个问题</h2><span class="section-latin">The questions I ask myself</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>从前我拿不准自己到底怎么想的时候，总会翻出那套最朴素的提问清单：我怎么确定自己正在解决的是对的问题？我怎么确定解法走对了路？有没有证据撑得住我的结论？我怎么算这活干完了？说白了，多半就是 <a href="https://addyo.substack.com/p/critical-thinking-during-the-age" target="_blank" rel="noopener">who、what、where、why、when、how</a> 这老六样。白纸黑字写出来显得幼稚得可笑，但它能逼着你去盘点那些平时一滑就漏掉的维度。到了今天，人太容易直接跳过这一整套，张嘴就问 Agent「你觉得我该怎么办」。下面这几个，是我现在用来替掉老清单的新问题。</p></div><div class="bi-en"><p>When I didn&#x27;t know what I thought, I&#x27;d usually go back to a basic list of questions like these: How do I know that I&#x27;m working on the right problem? How do I know that I&#x27;m solving it the right way? Is there evidence that supports my conclusion? How do I know that I&#x27;m finished? Most times, this is just <a href="https://addyo.substack.com/p/critical-thinking-during-the-age" target="_blank" rel="noopener">who, what, where, why, when and how</a>. When written out, it looks absurdly child-like, but it forces you to think in terms of categories that you&#x27;d otherwise ignore. These days, it&#x27;s too easy to simply skip all of this and ask your agent what it thinks you should do. These are the new versions of these questions that I ask myself now.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>开口问之前，我自己先立好假设了吗？</strong> 只要任务不是一眼到头的琐事，在启动 Agent 之前，我都会先把自己的判断记下来——哪怕只是在脑子里过一遍。猜歪了也没关系，新信息摆在眼前，你随时可以改主意。可一旦先读了模型那篇写得滴水不漏的回答，你脑子里就很难再蹦出别的可能性了。要是实在两眼一抹黑、半点头绪都没有，那就让模型跑一轮 Thariq Shihipar 所说的<a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">盲区扫描（blind spot pass）</a>：把你目前知道的全摊给它，让它专门替你挖那些「你甚至不知道自己不知道」的死角。</p></div><div class="bi-en"><p><strong>Did I formulate a hypothesis before asking?</strong> Before I run an agent on any non-trivial task, I write down, even just in my head, what I think the answer might be. It&#x27;s OK if it&#x27;s a bad guess. You&#x27;re always welcome to change your mind in light of new information. Once you&#x27;ve read a well-written response, though, it&#x27;s hard to imagine any other possibility. If you have no guidance whatsoever, ask for what Thariq Shihipar calls a <a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">blind spot pass</a>: give the model what you know and have it find your unknown unknowns.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我这回是找它帮我想，还是想把思考外包给它？</strong> 两种都行，只要你自己心里有数当下在做哪一种。</p></div><div class="bi-en"><p><strong>Am I asking it to help me think or to offload thinking from me?</strong> Both are OK, as long as you know which one you&#x27;re doing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>得满足什么条件，这个结论才会翻车？</strong> 想清楚，然后亲自去查证。模型嘴上说自己有多笃定，远不如你亲手跑一遍真刀真枪的验证值钱——所以别听它自评，给它上测试。</p></div><div class="bi-en"><p><strong>What would have to be true for this to be wrong?</strong> Then go find out. A model&#x27;s self-assessment of confidence is much less valuable than an actual test you can perform, so give it one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我听过站对立面的反驳意见吗？</strong> 要是我在某个偏开放的话题上已经先入为主站定了队，我会找不止一个模型专门替反方辩护，把它们的论据看一遍，再自己做判断。这么折腾确实慢些，但事后我对这事儿的吃透程度完全不一样。</p></div><div class="bi-en"><p><strong>Have I heard the counter argument from a different angle?</strong> When I&#x27;ve taken a hard stance on something that&#x27;s somewhat open-ended, I&#x27;ll ask more than one model to argue the opposite side, then review the output and form my own opinion. This takes longer, but I end up knowing much more about the subject.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>当着以后要维护这套东西的人的面，我敢拿这结果押注吗？</strong> 这话既适用于代码，也适用于你交付出去的任何东西。在我看来，这就是「负得起责」的及格线。</p></div><div class="bi-en"><p><strong>Would I bet on this in front of the person who has to maintain it?</strong> This applies to code and to anything else that you&#x27;re delivering. I believe that this is the bar for answerability.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>有哪些功夫我已经不再亲手练了？</strong> 兴许是些日常的排查调试（debugging）。有些活放掉我完全能接受，但我希望是我主动决定放掉的，而不是糊里糊涂丢掉的。</p></div><div class="bi-en"><p><strong>What am I no longer practicing?</strong> Maybe it&#x27;s some of the routine debugging. I&#x27;m OK with letting some of that go, but I want it to be intentional.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="verification">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">把验证养成习惯</h2><span class="section-latin">Verification as a habit</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我最近没少写关于验证的文章，因为我笃定<a href="https://addyo.substack.com/p/agentic-verification" target="_blank" rel="noopener">眼下的瓶颈已经从「写代码」挪到了「怎么确定自己写对了」</a>。只要你给 Agent 配上验活的家伙——不管是端到端测试、属性测试，还是直接驱动真实应用去点一遍——它就能在你还没抬头看之前，自己改代码、跑验证、读报错、再重来一轮。这就是 Boris Cherny 说的<a href="https://x.com/bcherny/status/2007179861115511237" target="_blank" rel="noopener">「给 Claude 一套检验自己活儿的办法」</a>，在我看来，这是把效果拉满最核心的一环。你不再需要逐行瞪代码，而是转向搭建这些验证闭环、再亲自核查证据。</p></div><div class="bi-en"><p>I&#x27;ve been writing a lot about verification lately because I believe that <a href="https://addyo.substack.com/p/agentic-verification" target="_blank" rel="noopener">the bottleneck has shifted from coding to being sure you&#x27;re right</a>. When you give an agent the means to verify what it&#x27;s doing, whether that be by way of end-to-end tests, property tests, or by way of actual app interactions, it can make a change, run the verification test, read the output, and attempt again all before you&#x27;ve looked at anything. This is what Boris Cherny calls <a href="https://x.com/bcherny/status/2007179861115511237" target="_blank" rel="noopener">&quot;give Claude a way to verify its work&quot;</a> and I believe that this is one of the most critical components of achieving great results. Rather than reading every line, you&#x27;ll be building these loops and reviewing the evidence.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可验证这事，同样可能「缴械」。原本该问的「有没有证据撑得住我的结论？」，一不小心就退化成了「检查亮绿灯了吗？」。Agent 让写测试变得白菜价，满屏绿灯看得人心里美滋滋，可你完全可能手握一套全绿的测试，底下功能却已经坏了。要是写测试时带的错跟写功能时一模一样，测试照样绿得发光。再说，一个绿灯最多只证明了某一条性质，可人实在太容易脑补成「这下全保住了」。</p></div><div class="bi-en"><p>You can also surrender verification. &quot;Is there evidence that supports my conclusion?&quot; becomes &quot;Did the check turn green?&quot; Agents make it so cheap to create tests that you&#x27;ll see a lot of green, and you could have a passing test that doesn&#x27;t catch a broken feature. If the test is written with the same mistake as the feature, it&#x27;ll pass. And a green check only conveys one property. It&#x27;s too easy to imagine it covers everything.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>每当检查亮起绿灯，先问它证明了什么，再问它没证明什么。</strong></p></div><div class="bi-en"><p><strong>When a check goes green, ask what it proved. Then ask what it didn&#x27;t.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>先把「怎样算验证通过」定在前面，因为事后复盘，什么结果你都能替自己圆过去。</p></div><div class="bi-en"><p>Define &quot;verified&quot; upfront, because post-facto, you&#x27;ll rationalize any outcome.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Agent 干完活的终点线必须是摸得着、看得见的硬证据：一套跑通的测试、一张截图、一段日志或调用链追踪（trace）。这样完工标准就落在铁打的事实上，而不是凭一句「看着差不多得了」任人自由心证——然后顺理成章地缴械。下次 Agent 弹通知告诉你做完了，先别急着看它的总结报告，第一步直接去看它执行了哪条命令的代码片段，以及命令吐出来的原始输出。</p></div><div class="bi-en"><p>The finish line for agent work should be something tangible: a test passing, a screenshot, a log or trace. This ensures that the criteria for finishing the work is factual, and not up for interpretation (and surrender) based on something like &quot;it looks like it&#x27;s done.&quot; When you receive a finish notification from an agent, before you look at the summary, first review the code snippet of the command executed and its output.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude Code 还能靠新开一个干净上下文的子代理（subagent）自我挑刺，当一道理智防线（sanity check）；这招值得直接焊进闭环里，让它每次自动跑，别靠自己临时想起来。即便如此，我收尾时还是会多嘴问一句：「我是不是漏了啥？」听着挺傻，可不知多少回了，我拿前沿模型干完一个复杂需求，自己从头审了一遍，最后随口补一句「漏啥没？」，它偏偏又能给你翻出两三条真漏掉的茬。这就是为什么我每次都问。</p></div><div class="bi-en"><p>Claude Code can also self-critique (via a subagent in a fresh context) its own work as a sanity check, and it&#x27;s worth baking that into the loop so it runs every time, not just when you remember. I still ask at the end &quot;Did I miss anything?&quot; That sounds silly, but so often, when I finish some complex feature work using a frontier model, look at it, review it, and then ask, &quot;Did I miss anything?&quot; It will then come back with two or three more things. That&#x27;s why I always ask.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当然，没必要事事都上全套重武器；知道什么时候该深挖，本身就是门手艺。我们那篇写 <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">Claude Code 团队怎么做代码评审的文章</a>里，我最喜欢的一条经验法则是：「要是你说不清自动化检查会漏掉什么，那就老老实实求一场真人评审，别图省事直接放行。」</p></div><div class="bi-en"><p>None of this needs to be the norm, of course; knowing when to go deep is a skill. My favorite rule of thumb from our <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">write-up on how the Claude Code team does code review</a> is: &quot;If you can&#x27;t say what the checks would miss, ask for a real review rather than a quick approval.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这套逻辑放代码以外照样好使。如果 Agent 替你汇总了五十通客户访谈，或者整出了一份竞品分析，顺手抽两三份原始记录对一对，看看摘要有没有走样；挑几个撑起核心结论的关键数字，亲自核一遍算法有没有算岔。</p></div><div class="bi-en"><p>This applies beyond code as well. If an agent has synthesized fifty customer calls for you, or a competitive analysis, check a couple of the source documents to make sure the summary is accurate. Check a number that your recommendation depends on to make sure it&#x27;s being calculated correctly.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>Agent 把搭建验证的成本打下来了，难在你的心里得有数——到底什么才叫靠谱的验证。</strong></p></div><div class="bi-en"><p><strong>Agents have made verification cheap to set up. What&#x27;s difficult for you is knowing what good verification looks like.</strong></p></div></div>
+</section>
+<section class="section" id="sec-04">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">真正盯住它生成出来的东西</h2><span class="section-latin">Actually paying attention to what&#x27;s generated</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>打个比方，Agent 甩给你一个 600 行的 PR。你大略扫了眼结构，没逐行细看。变量名起得挺像样，测试全绿，于是顺手点了批准。可偏偏在代码正当中，事务边界（transaction boundary）里某两步的顺序被悄悄挪了个位，或者某个你压根没想到的边界条件下，默认值被翻了个个儿。你说你审了吗？算是审了，但你只审到了你本来就料想会看到的东西。</p></div><div class="bi-en"><p>Say an agent gives you a 600-line PR. You roughly look at the structure. You don&#x27;t read every line. The variable names look reasonable and the tests pass, so you approve it. But somewhere in the middle there&#x27;s a subtle ordering change in a transaction boundary, or a flipped default on an edge case you never thought about. You did review it, I guess, but only for what you already knew you&#x27;d find.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写代码和审代码是两门截然不同的手艺，<a href="https://addyo.substack.com/p/the-80-problem-in-agentic-coding" target="_blank" rel="noopener">审到某个临界点，评审就会滑向盖橡皮图章（rubber stamping）</a>。所以看 diff 时，得假装这不是 AI 写的；看完 diff，还得透过代码去扒 Agent 背后替你拍的板。一轮长会话跑下来，它暗地里替你做了无数小决定：默认值设成啥、哪些算范围之外、两条需求打架时它到底按哪一条重新解读了。</p></div><div class="bi-en"><p>Writing code and reviewing it are different skills, and <a href="https://addyo.substack.com/p/the-80-problem-in-agentic-coding" target="_blank" rel="noopener">there&#x27;s a point where reviewing turns into rubber stamping</a>. So read the diff as if the AI didn&#x27;t write it, and then look past the diff at what the agent decided. Over a long session it makes a lot of small decisions for you: the defaults, what&#x27;s out of scope, which requirement it reinterprets when two of them clash.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这些门道，在一份通篇写着「一切顺利」的总结里连个影儿都看不见。所以你得直接让它把一路做过的决定和暗含的假设全列出来。然后自己考自己：随手点几行代码追问，这行干嘛的？那行呢？要是审文档，就把文档合上，试着凭记忆默写出核心论点。还有个招，长会话里我特别喜欢别人这么干：让 Claude 先给这次改动写一份报告，报告末尾再附一套随堂测验，给自己定条铁律——<a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">「不考满分，绝不合并。」</a></p></div><div class="bi-en"><p>You won&#x27;t see any of that in a summary that says everything went well, so ask it to list the decisions and assumptions it made. Then quiz yourself. Pick a few lines at random and ask, what about this line? What about that one? For a document, close it and try to write out the main argument from memory. Some have a habit I like for long sessions: have Claude write a report on the change, and then give you a quiz at the bottom, where the rule is <a href="https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns" target="_blank" rel="noopener">&quot;I only merge after I pass the quiz perfectly.&quot;</a></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>发出去的东西，你至少得吃透到能替它辩护的程度——因为保不齐哪天，真有人会找上门来问你。</strong></p></div><div class="bi-en"><p><strong>Understand what you&#x27;re shipping well enough to defend it. Because at some point, someone could ask.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>反过来，Agent 也能帮你守住注意力。拿我自己的开源项目来说，每天收到的 PR 一大堆。我会先让 Agent 筛一遍：进来的是啥改动、哪块跟项目规范拧着来、我的精力最该往哪儿投。我很少让 Agent 直接替我拍板，但它能把靶心圈出来，让我把有限的脑力真正花在刀刃上——去琢磨这些改动到底有没有用对的法子解决对的问题。</p></div><div class="bi-en"><p>Agents can also guard your attention. For example, I have an open source project that receives a lot of pull requests. I&#x27;ll use agents to help determine what&#x27;s incoming, what&#x27;s contrary to our guidelines, and where my attention is likely required. I rarely let the agents self-determine this, but they can narrow it down to where I should focus my attention, and then I can actually think about whether these changes are solving the right problem in the right way.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>再往下就是产量问题了，这事你得对自己说实话。我管它叫<a href="https://addyosmani.com/blog/orchestration-tax/" target="_blank" rel="noopener">编排税（the orchestration tax）</a>——也就是「Agent 吐出来的活」和「你敢把大名签上去的活」之间那道缺口。如果已经干完、等着你过目的活堆得比你消化的还快，再多开一个会话半点忙都帮不上，只会添乱。在堵上缺口之前，只有两条路：要么把自动化卡口收紧，让更少的活需要过你的眼；要么干脆慢下来。</p></div><div class="bi-en"><p>Then there&#x27;s volume, and you have to be honest with yourself about it. I&#x27;ve called this <a href="https://addyosmani.com/blog/orchestration-tax/" target="_blank" rel="noopener">the orchestration tax</a>. It&#x27;s the gap between what your agents generate and what you&#x27;d feel comfortable putting your name on. If finished work is piling up faster than you can get through it, another session won&#x27;t help until you&#x27;ve fixed that: tighten the checks so less of it needs you, or slow down.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>一旦你的产出超出了你兜得住底的量，你就已经不是在评审了——你只是在祈祷别出事。</strong></p></div><div class="bi-en"><p><strong>When you&#x27;re producing more than you can stand behind, you&#x27;re no longer reviewing. You&#x27;re hoping.</strong></p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="quality">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">喂进去什么成色，吐出来什么成色</h2><span class="section-latin">Quality in, quality out</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>人的心智模型其实一直都在场，只是不再待在流程正中间，而是挪到了开头和结尾。你的精力，一头砸在前面把任务和上下文讲透，一头砸在后面把产出审明白。这也是为什么输入的质量对输出这么要命，在我眼里，写好提示词（prompting）本身就是一门批判性思维的硬功夫。</p></div><div class="bi-en"><p>The human mental model is still involved, but instead of in the middle, it&#x27;s at the front and end. You&#x27;re putting your energy into the front-end of the task description and context, as well as the back-end of reviewing the output. This is why good input is so important to the quality of output, and I view good prompting as a critical thinking skill.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>放在过去，你要是提了个含糊不清的需求，立马会有人跳出来顶你两句，你一拍脑门才反应过来：「哎哟，这事我自己压根还没想明白呢。」可 Agent 通常不会在这儿拦住你。它会把你没说清的窟窿顺手补齐，再递回来一份看着像模像样的成品——哪怕底下那套想法依然是一团浆糊。我管这种东西叫<a href="https://oreillyradar.substack.com/p/the-intent-debt" target="_blank" rel="noopener">意图债（intent debt）</a>：那些藏在你没亲手写的产出背后的隐性目标、约束条件和取舍理由。跟别的债不一样，这笔债没人替你还得起。意图，必须从你这儿出。</p></div><div class="bi-en"><p>Historically, if you made a non-specific request, someone would challenge it, and you might realize, &quot;Oh wait, I actually didn&#x27;t figure this out.&quot; An agent often won&#x27;t stop you there. It fills in what you left out and hands back something that looks done, even though the idea behind it is still fuzzy. I&#x27;ve written about this as <a href="https://oreillyradar.substack.com/p/the-intent-debt" target="_blank" rel="noopener">intent debt</a>, the implicit goals, constraints and rationale that may exist in artifacts you didn&#x27;t write. Unlike other kinds of debt, nobody else can fix this one for you. The intent has to come from you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你写下的 prompt，就是你对问题理解程度的照妖镜；要是连说都说不清，八成你脑子里自己就没理顺。</strong></p></div><div class="bi-en"><p><strong>Your prompt is a reflection of your understanding of the problem, and if you can&#x27;t express it clearly, it may not be clear in your own mind.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>开口喊 AI 帮忙之前，先用自己的大白话把任务简报写出来：做给谁看、哪些不碰、怎样算完工。如果改到第二轮还拧不到点子上，别再缝缝补补了，停下来重写你的 prompt。</p></div><div class="bi-en"><p>Write your own request brief in your own words before you ask for help. Describe the audience, out-of-scope items, and the definition of done. When your second round of corrections hasn&#x27;t got you there, stop tweaking and rewrite your prompt.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当然，这一步你也能拉上 Agent 一起打磨。我很喜欢 Andy Clark 划的一条界线：把活「派给」AI 系统，和与它<a href="https://pubmed.ncbi.nlm.nih.gov/40389440/" target="_blank" rel="noopener">「协作（collaborating）」</a>，完全是两码事。后者会滚起一个双向放大的正循环：你打磨 prompt，输出跟着变尖锐；输出反过来磨利你下一轮的 prompt，也把你脑子里对问题的认知越磨越透。要是自己都没理清，干脆让 Agent 采访你，专挑它没听懂的地方刨根问底。一场会话关掉的时候，如果你发现自己对问题的理解比开场时更清亮了，那就是成了。</p></div><div class="bi-en"><p>You can have the agent help you with this too. I like the distinction Andy Clark makes between delegating to an AI system and <a href="https://pubmed.ncbi.nlm.nih.gov/40389440/" target="_blank" rel="noopener">collaborating</a> with it. In the latter case, you&#x27;re in a virtuous cycle of mutual amplification: your prompts sharpen your output, sharpen your next prompt and sharpen your mental model of the problem. If it&#x27;s not clear, ask the agent to interview you about what it doesn&#x27;t understand. If you close the session having refined your own mental model, that&#x27;s a sign of success.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>输入链路上还有个坑得留神：现在太容易出现第一个 Agent 总结完丢给第二个，第二个再摘要丢给第三个——没传几棒，第三个 Agent 压根就没见过原始文档长啥样。</p></div><div class="bi-en"><p>Also be careful about the input. It&#x27;s easy for each agent to just pass the previous agent&#x27;s summary into its context, and before long the third agent hasn&#x27;t read the original document.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>输出这边，你也得有自己的尺子。我在各种创作媒介里都拿 AI 折腾过，绝大多数成品压根没拿出来见人，就因为过不了我自己的关。现在 AI 吐出来的东西个个排版工整、口气笃定，「卖相光鲜」早就不再是什么靠谱的信号了。</p></div><div class="bi-en"><p>You also need your own standards for output. I&#x27;ve played around with AI in lots of different creative mediums, and most of it never gets shown because it doesn&#x27;t meet my standards. Things are all coming out nicely formatted and confident, so polish is no longer a useful signal.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>AI 兴许把东西造得更快了，可要是落款写我的名字我会心里发虚，这东西我就绝不发出去。</strong></p></div><div class="bi-en"><p><strong>AI may have made it faster to produce, but if I wouldn&#x27;t feel comfortable attributing the output to myself, I won&#x27;t output it.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每回遇到不达标的产出，顺手把「为什么不合格」记进共享配置、hook 或者测试里，堵死下次重犯的路。这就是<a href="https://addyo.substack.com/p/agentic-verification" target="_blank" rel="noopener">品味复利（taste compounds）</a>的来法——况且把「为什么毙掉它」说清楚，这动作本身就是极好的锻炼。</p></div><div class="bi-en"><p>When something doesn&#x27;t meet your standards, note why in shared config, a hook or a test so that it doesn&#x27;t happen again. That&#x27;s how <a href="https://addyo.substack.com/p/agentic-verification" target="_blank" rel="noopener">taste compounds</a>, and noting why something didn&#x27;t make the cut is good practice on its own.</p></div></div>
+</section>
+<section class="section" id="accountability">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">「可模型迟早比我更擅长干这个」</h2><span class="section-latin">&quot;But the models will be better at this than me&quot;</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你跟我身边好多人一样，极度看好这个领域的未来，看到这儿多半已经在心里嘀咕好几节了：再过一两年，我能挑出来的毛病模型自己全能挑出来，我还费劲练这门手艺干嘛？</p></div><div class="bi-en"><p>If you&#x27;re as bullish on the future of this space as many people around me are, you&#x27;ve probably had this thought for a couple of sections. In a year or two, the model will be able to detect what I&#x27;d be able to detect, so why bother maintaining the skill?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>说到「挑毛病」，你多半说对了——我自己也一直在鼓吹，把越来越多的检测活往 Agent 身上推。但我之所以觉得人的功夫依然要紧，道理其实很简单：到头来，发出去的东西总得有个人扛着。不管 AI 帮了多大忙，<a href="https://addyo.substack.com/p/code-review-in-the-age-of-ai" target="_blank" rel="noopener">兜底担责的终归得是个人</a>。</p></div><div class="bi-en"><p>You may be right on a lot of that detection, and I&#x27;ve been arguing for increasingly pushing detection to agents myself. But here&#x27;s why I think it still matters: at the end of the day, someone is responsible for what ships. Regardless of how much AI helped, <a href="https://addyo.substack.com/p/code-review-in-the-age-of-ai" target="_blank" rel="noopener">a human has to take responsibility</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>具体到某个任务，到底该信 Agent 几分，这本身就是一道判断力考题。想让自己的判断保持准星，就得持续下场审它的活儿——因为模型会犯的错也在不停变花样。Anthropic 拿自家工程师和研究员做过一份调研，直接点破了<a href="https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic" target="_blank" rel="noopener">这个叫「监督悖论（paradox of supervision）」的陷阱</a>：「想管住 Claude，恰恰需要那些过度依赖 AI 后最容易退化的编程功底。」</p></div><div class="bi-en"><p>The question of how much to trust an agent for any given task is itself a judgment call. Part of staying calibrated is reviewing the work, because what the models get wrong keeps changing. Anthropic&#x27;s own research on its engineers and researchers <a href="https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic" target="_blank" rel="noopener">calls out the trap</a> as the paradox of supervision: &quot;supervising Claude requires the very coding skills that may atrophy from AI overuse.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>再说，在我看来最紧要的那几件事，模型再强也替你答不了：你到底在造什么？为什么值得造？会波及谁？你愿意为了它牺牲什么？这些题，终究得你自己答。Agent 可以陪你一起推演，我也乐意让它搭把手，但拍板权和答案，归根结底还是你的。</p></div><div class="bi-en"><p>These are some of the things that matter most to me and that a better model won&#x27;t solve: what are you building, why is it worth it, who does it impact and what are you willing to sacrifice? Those are all questions you need to answer. An agent can be helpful in working them through, and I would like it to be, but ultimately they&#x27;re still yours.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>干活可以外包，连大部分审计都能外包，唯独责任外包不出去。</strong></p></div><div class="bi-en"><p><strong>You may offload the work and much of the auditing, but not the accountability.</strong></p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-07">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">日常能用上的小练习</h2><span class="section-latin">Practices for the everyday</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>你没必要把上面每条都当清规戒律死磕，挑顺手的塞进自己日常工作流就行。</p></div><div class="bi-en"><p>You don&#x27;t need to do all this rigorously. Just plug in what works for your workflow.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每周挑一回，关掉 Agent 自己手写点代码，或者亲手干一件「要是哪天忘了怎么干会很窝囊」的实事。（我管这叫<a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener">校准练习（calibration exercise）</a>，可不是要站在道德高地上说教。）每个月拉张单子，写下自己已经不再亲手做的事，逐条决定哪些放手也无所谓。我<a href="https://addyo.substack.com/p/avoiding-skill-atrophy-in-the-age" target="_blank" rel="noopener">以前一篇老博文里提过的问题</a>，放到今天照样扎心：要是哪天 AI 突然没了，你会抓瞎到什么程度？</p></div><div class="bi-en"><p>Once a week, write a bit of code without an agent, or do one real thing that would suck if you forgot how to do it. (I&#x27;ve <a href="https://addyosmani.com/blog/cognitive-surrender/" target="_blank" rel="noopener">called this a calibration exercise</a>, but I don&#x27;t mean it as a moral one.) Once a month, write down what you&#x27;ve stopped doing and decide which of those you&#x27;re okay not doing. <a href="https://addyo.substack.com/p/avoiding-skill-atrophy-in-the-age" target="_blank" rel="noopener">One question from an old blog post of mine</a> remains as valid as ever: How lost would you be if AI didn&#x27;t exist?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>遇到超出自己理解范围的东西，别糊弄，老老实实去弄懂。平时写东西撞见个没见过的词，随手搜一句释义直接贴进文章省事得很；可我宁愿花点功夫查清楚来龙去脉，真弄明白它放在整张拼图里的位置。</p></div><div class="bi-en"><p>If something is above your comprehension, go learn it. If I&#x27;m writing and I run into a phrase I haven&#x27;t seen before, I could Google a one-line explanation and include it. I prefer to do a little research to properly understand it, so I can see where it fits.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>认真验机器交上来的活，本身就是正经工作量；装作这不费劲，团队最后多半干脆不验了。这活不是白捡的，把它当成正式日程排进工期里，才真落得了地。</p></div><div class="bi-en"><p>Checking the machine properly is real work, and pretending otherwise is how teams end up not doing it. It isn&#x27;t free, so schedule it as a line item and you&#x27;ll actually get it done.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>只要你停练，手艺就会退化，而且比你以为的快得多。</strong> 那些你不舍得丢的看家本领，得接着练。</p></div><div class="bi-en"><p><strong>Skills that you stop exercising are going to go away, and probably faster than you might guess.</strong> Keep doing the ones you&#x27;re not willing to let go.</p></div></div>
+</section>
+<section class="section" id="takeaways">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">带走这几条</h2><span class="section-latin">What to bring with you</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>带着意图去设防。</strong> Agent 可以考你、采访你、把证据摆给你看，但前提是你得先这么配好。那就去配好。</li><li><strong>对自己滑到了光谱哪一格说实话。</strong> 要是连借着 Agent 都讲不明白答案，那你就是缴械了。</li><li><strong>先有假设，再开口。</strong> 问之前先亮出自己的猜想，猜得烂也没关系。</li><li><strong>一个绿灯只代表一件事。</strong> 它验了什么？又漏了什么？</li><li><strong>盯着硬证据看。</strong> 读总结之前，先看它跑了什么命令、吐了什么结果。</li><li><strong>读代码时，专门找它替你拍的板。</strong> 它暗地里替你定了哪些主意？</li><li><strong>雕琢你的 prompt。</strong> 你把需求写得有多清亮，就暴露了你对问题懂到什么火候。</li><li><strong>立住尺子，死守底线。</strong> 自己不敢署名的东西，绝不放出去。</li></ul></div><div class="bi-en"><ul><li><strong>Be intentional.</strong> An agent can quiz you, interview you and show you its evidence, but only if you set that up. So set it up.</li><li><strong>Be honest about your place on the spectrum.</strong> If you can&#x27;t explain the answer, even with an agent&#x27;s help, you&#x27;ve surrendered it.</li><li><strong>Have a hypothesis.</strong> Formulate one before asking, even if it&#x27;s bad.</li><li><strong>A green check means one thing.</strong> What did it check? What did it not check?</li><li><strong>Look for evidence.</strong> Read what it ran and what it returned before reading the summary.</li><li><strong>Read to know what decisions it made.</strong> What did it decide for you?</li><li><strong>Craft your prompt.</strong> How you write what you prompt shows how much you understood the problem.</li><li><strong>Set a bar, and stick to it.</strong> If you wouldn&#x27;t put your name on it, it doesn&#x27;t go out.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想留在牌桌上，就得把要紧的功夫亲自练在手上。有个小动作你马上就能试：每次问 Agent 之前，先写下你料想会发生什么；等它干完，再写下一条它没验到的点。试试看，这会不会彻底改变你看待 AI 输出的眼神。<strong>独立思考，提更好的问题，对最终结果负起全责。</strong></p></div><div class="bi-en"><p>Keep yourself in the game by manually applying the skills that matter. One thing you could do: Before you ask, write down what you think will happen, and after the agent is done, write down one thing it didn&#x27;t check. Let me know if that changes the way you read the output. <strong>Think independently. Ask better questions. Take responsibility for the outcome.</strong></p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Pangram AI text detection badge at the end of the essay: &quot;Human-Written&quot; — AI 10%, AI-assisted 0%, Human 90% (&quot;Analysis by Pangram suggests that most of this text was written by a human.&quot;).</span><span class="cap-zh">图 1. 文末附上的 Pangram 文本检测结果截图：判定为「人类撰写（Human-Written）」——AI 10%、AI 辅助 0%、人类 90%（Pangram 分析显示本文绝大部分由人类撰写）。</span></figcaption></figure>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Addy Osmani（<a href="https://x.com/addyosmani/status/2117512471930167377" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
