@@ -41,12 +41,29 @@ def parse_sections(text, is_zh=False):
     i = 0
     while i < len(lines):
         s = lines[i].strip()
+        if s.startswith("```"):
+            flush()
+            lang = s[3:].strip()
+            code_lines = []
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                code_lines.append(lines[i])
+                i += 1
+            if i < len(lines):
+                i += 1
+            cur_sec["blocks"].append(("code", (lang, "\n".join(code_lines))))
+            continue
         if s.startswith("<!--") or s == "---":
             flush()
             i += 1
             continue
         if not s:
             flush()
+            i += 1
+            continue
+        if not is_zh and s.startswith("### "):
+            flush()
+            cur_sec["blocks"].append(("subh", s[4:].strip()))
             i += 1
             continue
         if (is_zh and s.startswith("# ")) or (not is_zh and s.startswith("## ")):
@@ -215,6 +232,10 @@ def render_block_html(btype, content, is_zh=False):
                 items.append(f"<li>{inline_md(m.group(2), is_zh=is_zh)}</li>")
         start_attr = f' start="{start_num}"' if start_num and start_num != 1 else ""
         return f"<ol{start_attr}>" + "".join(items) + "</ol>"
+    if btype == "code":
+        lang, body = content
+        lang_attr = f' data-lang="{html.escape(lang, quote=True)}"' if lang else ""
+        return f'<pre class="code-block"{lang_attr}><code>{html.escape(body)}</code></pre>'
     if btype == "mixed":
         # content is list of (t, c)
         return "".join(render_block_html(t, c, is_zh=is_zh) for t, c in content)
@@ -585,6 +606,7 @@ body {
 .bi-row:hover { background: rgba(242, 238, 229, 0.72); }
 
 .bi-zh {
+  min-width: 0;
   padding-right: 28px;
   border-right: 1px dashed var(--rule-soft);
   font-size: 0.98rem;
@@ -592,6 +614,7 @@ body {
   color: var(--ink);
 }
 .bi-en {
+  min-width: 0;
   padding-left: 28px;
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-size: 1.1rem;
@@ -674,6 +697,29 @@ body {
   font-size: 0.9rem;
   color: var(--ink-faint);
 }
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
 
 .fn-ref a {
   font-family: 'Cormorant Garamond', serif;
@@ -1023,7 +1069,7 @@ def build_article(cfg):
     en_secs[0]["blocks"] = [
         b
         for b in en_secs[0]["blocks"]
-        if not b[1].startswith("**By ") and "cover.jpg" not in b[1]
+        if not (isinstance(b[1], str) and (b[1].startswith("**By ") or "cover.jpg" in b[1]))
     ]
 
     cfg["normalize"](en_secs, zh_secs)
@@ -1078,6 +1124,9 @@ def build_article(cfg):
         for (et, ec), (zt, zc) in zip(es["blocks"], zs["blocks"]):
             if et == "img" and zt == "img":
                 body_parts.append(render_figure_html(zc, base_dir=base))
+            elif et == "code" and zt == "code" and ec == zc:
+                code_h = render_block_html("code", ec, is_zh=False)
+                body_parts.append(f'<div class="bi-code-single">{code_h}</div>')
             else:
                 zh_h = render_block_html(zt, zc, is_zh=True)
                 en_h = render_block_html(et, ec, is_zh=False)
@@ -1401,6 +1450,28 @@ CONFIGS = [
             6: ("ml-foundations", "06", "机器学习"),
         },
         "ornament_after": [3, 6],
+    },
+    {
+        "slug": "ai-software-factory",
+        "zh_file": "解剖一座AI软件工厂-完整中文版.md",
+        "zh_title": "解剖一座 AI 软件工厂",
+        "en_title": "Anatomy of an AI Software Factory",
+        "author": "Akshay Pachaar",
+        "issue_no": "18",
+        "pub_date": "2026-12-06",
+        "source_url": "https://x.com/akshay_pachaar/status/2129640314420052121",
+        "meta_desc": "Akshay Pachaar 长文双语精读：超越单兵编程 Agent，从工位拆解、git worktree 隔离、独立验收官、安灯闸门、合并队列到持续改善，完整解剖可落地的 AI 软件工厂 Claude Code 插件。",
+        "lede_html": "AI 软件工厂不是造一个更聪明的 Agent，而是围着普通 Agent 搭起<strong>工位、隔离与独立验收</strong>的产线——写代码的绝不给自己打分，工程师从写每一笔改动转向<strong>设计那条写代码的产线</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            2: ("factory", "02", "何为工厂"),
+            4: ("hard-part", "04", "三大难题"),
+            6: ("anatomy", "06", "八大部件"),
+            7: ("walkthrough", "07", "工单实录"),
+            9: ("setup", "09", "装进项目"),
+            10: ("takeaway", "10", "核心要点"),
+        },
+        "ornament_after": [3, 5, 7, 9],
     },
 ]
 

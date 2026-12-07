@@ -34,6 +34,7 @@
 - [如何变得更有野心：给手握模型之人的实操教程 · 双语精读](./ambition-tutorial/) — Felix Rieseberg 从高度（Altitude）、深度（Depth）、广度（Range）与自我效能感拆解如何放大用 AI 的野心，4 节，中英对照
 - [一种新富人正在浮现，一切始于一门免费技能 · 双语精读](./one-free-skill/) — Zephyr 谈一人公司式新富人、像管员工一样运转 AI 的免费技能，以及文件夹 / 连接器 / 例行任务三位一体架构，6 节，中英对照
 - [AI 工程技能图谱：构建与部署 AI 应用 · 双语精读](./ai-app-skills/) — Andrew Ng 拆解 AI 应用开发与部署六大核心技能（LLM 基础 / 数据锚定 / Agent 系统 / 评测驱动 / 生产运维 / 机器学习基础），6 大技能 + 技能图谱原图，中英对照
+- [解剖一座 AI 软件工厂 · 双语精读](./ai-software-factory/) — Akshay Pachaar 从工位拆解、git worktree 隔离、独立验收官、安灯闸门到合并队列与 Claude Code 插件，完整解剖多 Agent 协同流水线，10 节 + 16 组图表动图，中英对照
 
 ## 工程范式
 
