@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大事正在发生 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Matt Shumer 写给圈外亲友的警示长文双语精读：从 GPT-5.3 Codex 与 Opus 4.6 的震感、METR 翻倍曲线、AI 自造下一代，到白领冲击与趁早适应的实操清单。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#happened-first"><span class="num">01</span>先落我头</a>
+  <a href="#how-fast"><span class="num">03</span>狂飙速度</a>
+  <a href="#building-itself"><span class="num">04</span>自造下代</a>
+  <a href="#your-job"><span class="num">05</span>饭碗冲击</a>
+  <a href="#what-to-do"><span class="num">06</span>实操清单</a>
+  <a href="#bigger-picture"><span class="num">07</span>宏大图景</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>大事正在发生</h1>
+    <div class="latin">Something Big Is Happening &middot; Matt Shumer</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 20 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-02-10</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/mattshumer_/status/2021256989876109403" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. A hand passing a deckle-edged handmade paper card across a wooden café table, beside a cup of latte and a smartphone, with the handwritten words &quot;Something Big Is Happening.&quot;</span><span class="cap-zh">封面图。木质咖啡桌前，一只手正把一张毛边手工纸卡递到对面，旁侧放着拿铁与手机，卡片上用深色墨水手写着「Something Big Is Happening」（大事正在发生）。</span></figcaption></figure>
+
+<p class="lede">
+  这就像 2020 年 2 月的前夜。科技圈拉响警报不是在算命，是因为<strong>变天已经先落在了我们头上</strong>——眼下最大的筹码只有两个字：<strong>趁早</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>回想一下 2020 年 2 月。</p></div><div class="bi-en"><p>Think back to February 2020.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>那会儿你要是留心看新闻，大概会注意到零星几个人在聊海外正在蔓延的一种病毒。但咱大多数人压根没当回事——股市涨得正欢，孩子照常上学，大家该下馆子下馆子、该握手握手、该订机票订机票。要是谁跟你说他正在家里屯卫生纸，你肯定觉得这人上网冲浪冲魔怔了。结果不过三周工夫，整个世界天翻地覆。写字楼关门，孩子回家上网课，日子彻底拧成了另一副模样——要是提前一个月讲给你自己听，你打死都不会信。</p></div><div class="bi-en"><p>If you were paying close attention, you might have noticed a few people talking about a virus spreading overseas. But most of us weren&#x27;t paying close attention. The stock market was doing great, your kids were in school, you were going to restaurants and shaking hands and planning trips. If someone told you they were stockpiling toilet paper you would have thought they&#x27;d been spending too much time on a weird corner of the internet. Then, over the course of about three weeks, the entire world changed. Your office closed, your kids came home, and life rearranged itself into something you wouldn&#x27;t have believed if you&#x27;d described it to yourself a month earlier.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我觉得，咱们眼下正卡在一场比新冠大得多、猛得多的巨变里，刚好还在那个「听着有点危言耸听吧」的阶段。</p></div><div class="bi-en"><p>I think we&#x27;re in the &quot;this seems overblown&quot; phase of something much, much bigger than Covid.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我在 AI 圈里泡了六年，自己做 AI 创业公司，也投这个赛道，天天活在里面。今天写这篇文章，是写给我身边不在圈里的那些人——我的家人、朋友，还有我真正在乎的亲友。他们总问我「AI 到底是怎么一回事啊？」，而我每次给的答案，其实都远远没讲出真相的分量。我老是挑客气话说，挑酒会闲聊那种点到为止的版本讲，因为照实说出来，听着就像我疯了一样。有阵子我还拿这个当借口，安慰自己有些实话咽回肚子里算了。可我嘴上敷衍的版本，跟眼前真实发生的一切，落差已经拉得太大了。我在乎的人有权知道前面正冲过来什么——哪怕听起来再怎么疯。</p></div><div class="bi-en"><p>I&#x27;ve spent six years building an AI startup and investing in the space. I live in this world. And I&#x27;m writing this for the people in my life who don&#x27;t... my family, my friends, the people I care about who keep asking me &quot;so what&#x27;s the deal with AI?&quot; and getting an answer that doesn&#x27;t do justice to what&#x27;s actually happening. I keep giving them the polite version. The cocktail-party version. Because the honest version sounds like I&#x27;ve lost my mind. And for a while, I told myself that was a good enough reason to keep what&#x27;s truly happening to myself. But the gap between what I&#x27;ve been saying and what is actually happening has gotten far too big. The people I care about deserve to hear what is coming, even if it sounds crazy.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有件事我得先摊开说明白：别看我在 AI 行业干活，对接下来要发生的事，我几乎半点影响力都没有，全行业绝大多数人也都一样。决定未来的，其实就那么一小撮人——屈指可数的几家公司里（OpenAI、Anthropic、Google DeepMind 等等）区区几百名研究员。一个小团队花上几个月跑完一轮训练，就能端出一套改写整条技术走向的 AI 系统。咱们大多数 AI 从业者，不过是在别人打好的地基上盖房子。我们跟你们一样，都是在旁观这场大戏拉开帷幕——只不过我们站得够近，脚底下最先感觉到震动罢了。</p></div><div class="bi-en"><p>I should be clear about something up front: even though I work in AI, I have almost no influence over what&#x27;s about to happen, and neither does the vast majority of the industry. The future is being shaped by a remarkably small number of people: a few hundred researchers at a handful of companies... OpenAI, Anthropic, Google DeepMind, and a few others. A single training run, managed by a small team over a few months, can produce an AI system that shifts the entire trajectory of the technology. Most of us who work in AI are building on top of foundations we didn&#x27;t lay. We&#x27;re watching this unfold the same as you... we just happen to be close enough to feel the ground shake first.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但现在真不能再等了。不是「回头抽空聊聊这个」的意思，而是「这事此刻就在发生，我必须让你看明白」。</p></div><div class="bi-en"><p>But it&#x27;s time now. Not in an &quot;eventually we should talk about this&quot; way. In a &quot;this is happening right now and I need you to understand it&quot; way.</p></div></div>
+</section>
+<section class="section" id="happened-first">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">我知道这是真的，因为它先落在了我头上</h2><span class="section-latin">I know this is real because it happened to me first</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>科技圈以外的人，多半还没品出这里头的门道：为什么圈内这么多人在这时候集体拉响警报？因为这事已经先落到<em>我们</em>头上了。我们不是在算命预言，是在跟你讲我们自己饭碗里已经发生的真事，然后提醒你一句：下一个就轮到你了。</p></div><div class="bi-en"><p>Here&#x27;s the thing nobody outside of tech quite understands yet: the reason so many people in the industry are sounding the alarm right now is because this already happened to <em>us</em>. We&#x27;re not making predictions. We&#x27;re telling you what already occurred in our own jobs, and warning you that you&#x27;re next.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>好几年里，AI 一直稳步往前拱。隔三差五来一次大跨步，但每两步之间隔得够宽，你总归消化得过来。到了 2025 年，造模型的新手法一下子把进度条拧开了挂，速度猛地蹿上去一截；接着更快，再接着还要更快。每一代新模型都不只是比上一代强一点——甩开的身位越来越大，发布间隔却越来越短。我用 AI 用得越来越顺手，跟它来回扯皮越来越少，眼睁睁看着它把那些我过去觉得非得靠我专业功底才能干的活，一件件全接了过去。</p></div><div class="bi-en"><p>For years, AI had been improving steadily. Big jumps here and there, but each big jump was spaced out enough that you could absorb them as they came. Then in 2025, new techniques for building these models unlocked a much faster pace of progress. And then it got even faster. And then faster again. Each new model wasn&#x27;t just better than the last... it was better by a wider margin, and the time between new model releases was shorter. I was using AI more and more, going back and forth with it less and less, watching it handle things I used to think required my expertise.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>紧接着，就在 2 月 5 号那天，两家顶级 AI 实验室同一天甩出新模型：OpenAI 的 GPT-5.3 Codex，和 Anthropic 的 Opus 4.6（Anthropic 就是 Claude 背后的公司，ChatGPT 最主要的劲敌之一）。那一刻，脑子里像有什么东西「咔哒」一声接上了。不是开关一按灯就亮了那种感觉，更像是你猛一低头，才发觉身边的水一直在悄无声息地往上涨，如今已经漫到了胸口。</p></div><div class="bi-en"><p>Then, on February 5th, two major AI labs released new models on the same day: GPT-5.3 Codex from OpenAI, and Opus 4.6 from Anthropic (the makers of Claude, one of the main competitors to ChatGPT). And something clicked. Not like a light switch... more like the moment you realize the water has been rising around you and is now at your chest.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我工作里那些真正动技术的活儿，已经不再需要我了。</strong>我就拿大白话描述我想做个什么东西，它直接就……变出来了。不是还得我上手收拾的毛坯草稿，是直接能交差的成品。我把需求交代给 AI，离开电脑溜达四个小时，回来一看，活已经干得漂漂亮亮。干得好，比我自己亲手写还好，一处都不用改。搁两个月前，我还得跟 AI 你来我往磨半天，边指点边修；现在我只管把想要的结果说清楚，转身走人就行。</p></div><div class="bi-en"><p><strong>I am no longer needed for the actual technical work of my job.</strong> I describe what I want built, in plain English, and it just... appears. Not a rough draft I need to fix. The finished thing. I tell the AI what I want, walk away from my computer for four hours, and come back to find the work done. Done well, done better than I would have done it myself, with no corrections needed. A couple of months ago, I was going back and forth with the AI, guiding it, making edits. Now I just describe the outcome and leave.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我举个具体的例子，你就能明白这在实战里到底长什么样。我会跟 AI 说：「我想做这么一个应用，功能大概是这样，长相差不多那样。用户流程、界面设计，全套你看着办。」它就真全包了。几万行代码刷刷写完。然后——下面这一步搁一年前想都不敢想——它会<strong>自己把应用打开</strong>，挨个按钮点一遍，把每个功能测一遍，像个真用户一样把应用盘一圈。哪儿看着别扭、用着不顺手，它自己回头改。像个正经程序员一样一轮轮打磨、修补，直到自己点了头。非得等它自己觉得达标了，才来敲我一句：「好了，你可以来测了。」等我上手一试，十回有九回都挑不出毛病。</p></div><div class="bi-en"><p>Let me give you an example so you can understand what this actually looks like in practice. I&#x27;ll tell the AI: &quot;I want to build this app. Here&#x27;s what it should do, here&#x27;s roughly what it should look like. Figure out the user flow, the design, all of it.&quot; And it does. It writes tens of thousands of lines of code. Then, and this is the part that would have been unthinkable a year ago, it <strong>opens the app itself</strong>. It clicks through the buttons. It tests the features. It uses the app the way a person would. If it doesn&#x27;t like how something looks or feels, it goes back and changes it, on its own. It iterates, like a developer would, fixing and refining until it&#x27;s satisfied. Only once it has decided the app meets its own standards does it come back to me and say: &quot;It&#x27;s ready for you to test.&quot; And when I test it, it&#x27;s usually perfect.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我半点没夸张。这周我的周一，就是这么过来的。</p></div><div class="bi-en"><p>I&#x27;m not exaggerating. That is what my Monday looked like this week.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过最让我心里发颤的，还是上周放出来的那个模型（GPT-5.3 Codex）。它已经不只是照章办事了，它开始自己做聪明的拍板。头一回，我在它身上感觉到了某种类似<strong>判断力（judgment）</strong>、类似<strong>品味（taste）</strong>的东西——那种说不清道不明、但就是知道「这么选才对」的分寸感，过去大伙儿总断定 AI 永远学不会。可这模型有了，或者至少逼近到了「真假已经快分不出来、分不出来也没差」的地步。</p></div><div class="bi-en"><p>But it was the model that was released last week (GPT-5.3 Codex) that shook me the most. It wasn&#x27;t just executing my instructions. It was making intelligent decisions. It had something that felt, for the first time, like <strong>judgment</strong>. Like <strong>taste</strong>. The inexplicable sense of knowing what the right call is that people always said AI would never have. This model has it, or something close enough that the distinction is starting not to matter.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我向来是抢先尝鲜 AI 工具的那批人，可过去这几个月照样把我震住了。这批新模型根本不是小修小补的升级，它已经是彻头彻尾的另一种物种了。</p></div><div class="bi-en"><p>I&#x27;ve always been early to adopt AI tools. But the last few months have shocked me. These new AI models aren&#x27;t incremental improvements. This is a different thing entirely.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>哪怕你压根不在科技行业混，这事照样跟你切身相关，原因就在这儿。</p></div><div class="bi-en"><p>And here&#x27;s why this matters to you, even if you don&#x27;t work in tech.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>AI 实验室当初是故意选了这条路的：先把 AI 写代码的本事练到炉火纯青——因为造 AI 本身就得写海量代码。只要 AI 会写代码，它就能帮着造下一代自己；更聪明的下一代，写出更漂亮的代码，再造出更聪明的下下一代。先把编程攻下来，是撬动后面一切的钥匙。所以我的工作比你先变天，压根不是因为实验室专挑程序员开刀——纯粹是他们先瞄准了这儿，顺带先震到了我们头上。</p></div><div class="bi-en"><p>The AI labs made a deliberate choice. They focused on making AI great at writing code first... because building AI requires a lot of code. If AI can write that code, it can help build the next version of itself. A smarter version, which writes better code, which builds an even smarter version. Making AI great at coding was the strategy that unlocks everything else. That&#x27;s why they did it first. My job started changing before yours not because they were targeting software engineers... it was just a side effect of where they chose to aim first.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>现在这一步他们已经打通了。接下来，枪口要转向其他所有行当了。</p></div><div class="bi-en"><p>They&#x27;ve now done it. And they&#x27;re moving on to everything else.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>科技从业者过去一年亲历的这套剧情——眼瞅着 AI 从「顺手的小帮手」一路变成「干我的活比我还利索」——马上就要轮到其他人重演一遍。法律、金融、医疗、会计、咨询、写作、设计、分析、客服，一个跑不掉。不是十年之后。亲手造这些系统的人说是一到五年，有人甚至说用不了那么久。照我最近这两个月亲眼见的架势，我觉得多半还得「更短」。</p></div><div class="bi-en"><p>The experience that tech workers have had over the past year, of watching AI go from &quot;helpful tool&quot; to &quot;does my job better than I do&quot;, is the experience everyone else is about to have. Law, finance, medicine, accounting, consulting, writing, design, analysis, customer service. Not in ten years. The people building these systems say one to five years. Some say less. And given what I&#x27;ve seen in just the last couple of months, I think &quot;less&quot; is more likely.</p></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">「可我试过 AI，也没多好用啊」</h2><span class="section-latin">&quot;But I tried AI and it wasn&#x27;t that good&quot;</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这话我耳朵都听出茧子了。我也理解大家为什么这么想——因为搁以前，这确实是实话。</p></div><div class="bi-en"><p>I hear this constantly. I understand it, because it used to be true.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是你 2023 年或者 2024 年初试过 ChatGPT，用完心想「净瞎编」「也没吹得那么神嘛」，那你当时的判断一点没错。早期的版本确实拉胯，动不动就一本正经地胡说八道（hallucinate），满嘴跑火车。</p></div><div class="bi-en"><p>If you tried ChatGPT in 2023 or early 2024 and thought &quot;this makes stuff up&quot; or &quot;this isn&#x27;t that impressive&quot;, you were right. Those early versions were genuinely limited. They hallucinated. They confidently said things that were nonsense.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可那是两年前的老黄历了。按 AI 的时间流速算，那都快算上古时代了。</p></div><div class="bi-en"><p>That was two years ago. In AI time, that is ancient history.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>今天摆在桌上的模型，跟哪怕半年前的东西比，都已经判若两物。外面吵了一年多的那场嘴仗——AI 到底是在「真进步」还是「撞墙停滞了」——已经彻底尘埃落定，早结束了。现在还有人拿这套说法出来讲，要么根本没用过最新模型，要么屁股决定了脑袋、故意往小了说，要么还拿着 2024 年那点早已过时的体感当尺子量今天。我这么说绝不是瞧不起谁，是因为大众脑子里的印象跟眼前残酷现实之间的鸿沟，现在已经裂得太大了——而这道鸿沟要命得很，因为它正在耽误大家提前做准备。</p></div><div class="bi-en"><p>The models available today are unrecognizable from what existed even six months ago. The debate about whether AI is &quot;really getting better&quot; or &quot;hitting a wall&quot; — which has been going on for over a year — is over. It&#x27;s done. Anyone still making that argument either hasn&#x27;t used the current models, has an incentive to downplay what&#x27;s happening, or is evaluating based on an experience from 2024 that is no longer relevant. I don&#x27;t say that to be dismissive. I say it because the gap between public perception and current reality is now enormous, and that gap is dangerous... because it&#x27;s preventing people from preparing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>问题有一半出在：绝大多数人用的还是免费版 AI。免费版的能力，比付费用户手里的版本足足落后一年多。拿免费版 ChatGPT 来评价今天的 AI，好比攥着一台翻盖老人机去评判智能手机发展到哪儿了。那些真掏钱买顶级工具、而且天天拿它干正经活儿的人，心里门儿清前面来的是什么。</p></div><div class="bi-en"><p>Part of the problem is that most people are using the free version of AI tools. The free version is over a year behind what paying users have access to. Judging AI based on free-tier ChatGPT is like evaluating the state of smartphones by using a flip phone. The people paying for the best tools, and actually using them daily for real work, know what&#x27;s coming.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想到我一个当律师的朋友。我老劝他在律所试试 AI，可他总能找出一堆「这玩意儿不行」的理由：不是专为他的细分领域做的、上次试了还出了错、懂不了他这行里那些微妙门道。我都懂。可与此同时，好几家顶级大律所的合伙人主动找上门来跟我取经，因为他们亲手试了最新版本，一眼就看出了风向。其中一位是大所的管理合伙人，现在每天泡在 AI 上好几个小时。他跟我说，这感觉就像手底下随时待命着一整个初级律师团队。他用 AI 绝不是图新鲜当玩具，是因为真管用。他还说了句让我记到现在的话：每隔两三个月，这东西干他那摊活的本事就会猛涨一大截；照这个势头往下走，用不了多久，<em>他</em>自己干的大部分活儿它都能接过去——说这话的，可是摸爬滚打了几十年的律所管理合伙人。他没慌，但他正瞪大眼睛死盯着呢。</p></div><div class="bi-en"><p>I think of my friend, who&#x27;s a lawyer. I keep telling him to try using AI at his firm, and he keeps finding reasons it won&#x27;t work. It&#x27;s not built for his specialty, it made an error when he tested it, it doesn&#x27;t understand the nuance of what he does. And I get it. But I&#x27;ve had partners at major law firms reach out to me for advice, because they&#x27;ve tried the current versions and they see where this is going. One of them, the managing partner at a large firm, spends hours every day using AI. He told me it&#x27;s like having a team of associates available instantly. He&#x27;s not using it because it&#x27;s a toy. He&#x27;s using it because it works. And he told me something that stuck with me: every couple of months, it gets significantly more capable for his work. He said if it stays on this trajectory, he expects it&#x27;ll be able to do most of what <em>he</em> does before long... and he&#x27;s a managing partner with decades of experience. He&#x27;s not panicking. But he&#x27;s paying very close attention.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>各行各业冲在最前头的那批人——真正沉下心来做实验的那些人——没有一个在轻视这事。他们都被 AI 眼下已经展现出来的本事震得合不拢嘴，而且已经开始悄悄给自己排兵布阵了。</p></div><div class="bi-en"><p>The people who are ahead in their industries (the ones actually experimenting seriously) are not dismissing this. They&#x27;re blown away by what it can already do. And they&#x27;re positioning themselves accordingly.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="how-fast">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">这件事到底推进得有多快</h2><span class="section-latin">How fast this is actually moving</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我得把这股狂飙的速度摊成具体的刻度给你看，因为你要是不贴身盯着，这一段最叫人难以置信。</p></div><div class="bi-en"><p>Let me make the pace of improvement concrete, because I think this is the part that&#x27;s hardest to believe if you&#x27;re not watching it closely.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>2022 年，AI 连小学算术都算不稳，能理直气壮地告诉你 7 × 8 = 54。</p></div><div class="bi-en"><p>In 2022, AI couldn&#x27;t do basic arithmetic reliably. It would confidently tell you that 7 × 8 = 54.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到了 2023 年，它就能考过美国司法考试（bar exam）了。</p></div><div class="bi-en"><p>By 2023, it could pass the bar exam.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到了 2024 年，它已经能写出真能跑起来的软件，还能把研究生级别的科学难题讲得头头是道。</p></div><div class="bi-en"><p>By 2024, it could write working software and explain graduate-level science.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到了 2025 年底，全球最顶尖的那批工程师里，已经有人公开说自己大部分写代码的活都交给了 AI。</p></div><div class="bi-en"><p>By late 2025, some of the best engineers in the world said they had handed over most of their coding work to AI.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到了 2026 年 2 月 5 号，新一波模型一落地，把之前所有的一切都衬得像是上个世纪的产物。</p></div><div class="bi-en"><p>On February 5th, 2026, new models arrived that made everything before them feel like a different era.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要你最近这几个月没上手碰过 AI，今天市面上已经放出来的东西，放到你眼前你根本认不出来。</p></div><div class="bi-en"><p>If you haven&#x27;t tried AI in the last few months, what exists today would be unrecognizable to you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有家叫 METR 的机构，专门拿硬数据量这个进步速度。他们盯的指标很实在：把真实世界里的任务按「人类专家干完要多久」标好时长，看模型在不靠人搭把手的情况下，能端到端独立啃下多长时间的活。大约一年前，这个数字也就十分钟左右；后来涨到一个钟头，再后来变成好几个钟头。最近一次公开测出来的结果（去年 11 月的 Claude Opus 4.5），AI 已经能独立拿下人类专家要干将近五个小时的任务。而且这个时长大概每七个月就翻一番——最新数据甚至显示，翻倍的节奏可能已经提速到了每四个月一次。</p></div><div class="bi-en"><p>There&#x27;s an organization called METR that actually measures this with data. They track the length of real-world tasks (measured by how long they take a human expert) that a model can complete successfully end-to-end without human help. About a year ago, the answer was roughly ten minutes. Then it was an hour. Then several hours. The most recent measurement (Claude Opus 4.5, from November) showed the AI completing tasks that take a human expert nearly five hours. And that number is doubling approximately every seven months, with recent data suggesting it may be accelerating to as fast as every four months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>更要命的是，这份榜单还没来得及把这周刚发的新模型算进去。凭我这几天亲手用的体感，这次跨步大得吓人。我敢说，METR 的曲线下次一更新，又会陡然蹿上一大截。</p></div><div class="bi-en"><p>But even that measurement hasn&#x27;t been updated to include the models that just came out this week. In my experience using them, the jump is extremely significant. I expect the next update to METR&#x27;s graph to show another major leap.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺着这条已经稳稳跑了好几年、半点没有放缓迹象的趋势线往后拉：不出一年，AI 就能独立连轴干上好几天的活；两年内，能顶好几周；三年内，整月的项目都能自己扛下来。</p></div><div class="bi-en"><p>If you extend the trend (and it&#x27;s held for years with no sign of flattening) we&#x27;re looking at AI that can work independently for days within the next year. Weeks within two. Month-long projects within three.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Anthropic 的 CEO Dario Amodei 早就放过话：「在几乎所有任务上都比几乎所有人类聪明得多」的 AI 模型，按现在的进度，2026 年或 2027 年就要到位了。</p></div><div class="bi-en"><p>Amodei has said that AI models &quot;substantially smarter than almost all humans at almost all tasks&quot; are on track for 2026 or 2027.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>先停两秒，让这句话在脑子里落落地。要是 AI 比大多数博士都聪明，你真觉得大多数办公室白领的活，它会干不了吗？</p></div><div class="bi-en"><p>Let that land for a second. If AI is smarter than most PhDs, do you really think it can&#x27;t do most office jobs?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>好好琢磨琢磨，这对你的工作意味着什么。</p></div><div class="bi-en"><p>Think about what that means for your work.</p></div></div>
+</section>
+<section class="section" id="building-itself">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">AI 现在已经在造下一代 AI 了</h2><span class="section-latin">AI is now building the next AI</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>还有一件事正在暗处发生——我觉得这是整盘棋里最关键、也是外界最没看懂的一步。</p></div><div class="bi-en"><p>There&#x27;s one more thing happening that I think is the most important development and the least understood.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>2 月 5 号，OpenAI 发布了 GPT-5.3 Codex。在官方技术文档里，他们白纸黑字写了这么一段话：</p></div><div class="bi-en"><p>On February 5th, OpenAI released GPT-5.3 Codex. In the technical documentation, they included this:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><em>「GPT-5.3-Codex 是我们第一个在创造自身过程中起到关键作用的模型。Codex 团队用它的早期版本来调试自己的训练过程、管理自己的部署，并诊断测试结果与评测数据。」</em></p></blockquote></div><div class="bi-en"><blockquote><p><em>&quot;GPT-5.3-Codex is our first model that was instrumental in creating itself. The Codex team used early versions to debug its own training, manage its own deployment, and diagnose test results and evaluations.&quot;</em></p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把这句再读一遍：AI 帮着把自己造出来了。</p></div><div class="bi-en"><p>Read that again. The AI helped build itself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这可不是什么「将来兴许会发生」的科幻猜想，这是 OpenAI 此时此刻亲口告诉你的事实：他们刚发布的这个 AI，就是拿它自己帮着造出来的。把 AI 越造越强的核心燃料之一，就是往 AI 研发里砸进去的智力。而眼下，AI 自己的聪明劲儿已经够格实质性地反哺自己的进化了。</p></div><div class="bi-en"><p>This isn&#x27;t a prediction about what might happen someday. This is OpenAI telling you, right now, that the AI they just released was used to create itself. One of the main things that makes AI better is intelligence applied to AI development. And AI is now intelligent enough to meaningfully contribute to its own improvement.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Anthropic 的 CEO Dario Amodei 也明说，他们公司现在「很大一部分代码」已经是 AI 写的，而且当前这一代 AI 和下一代 AI 之间的正反馈飞轮，正在「一个月比一个月转得猛」。他甚至判断，距离「当代 AI 全自动造出下一代 AI」的那个节点，咱们可能「只剩一到两年」。</p></div><div class="bi-en"><p>Dario Amodei, the CEO of Anthropic, says AI is now writing &quot;much of the code&quot; at his company, and that the feedback loop between current AI and next-generation AI is &quot;gathering steam month by month.&quot; He says we may be &quot;only 1–2 years away from a point where the current generation of AI autonomously builds the next.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一代帮着造下一代，下一代更聪明，造再下一代就更快，出来的也就更聪明。研究员们把这叫做「智能爆炸（intelligence explosion）」。而全世界最门儿清的那批人——正亲手搭这台机器的人——相信这趟列车已经发车了。</p></div><div class="bi-en"><p>Each generation helps build the next, which is smarter, which builds the next faster, which is smarter still. The researchers call this an intelligence explosion. And the people who would know — the ones building it — believe the process has already started.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="your-job">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">这对你的饭碗意味着什么</h2><span class="section-latin">What this means for your job</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我打算跟你直截了当地说，因为我觉得你更需要听实话，而不是听宽心话。</p></div><div class="bi-en"><p>I&#x27;m going to be direct with you because I think you deserve honesty more than comfort.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Dario Amodei 大概是整个 AI 圈里最把安全挂在嘴边的 CEO 了，连他都公开预测：未来一到五年，AI 会干掉一半的入门级白领工作（entry-level white-collar jobs）。可圈内还有一大票人觉得他这话已经说得很保守了。照最新这批模型露出来的本事看，足以掀翻整个盘面的底层<em>能力</em>，搞不好今年年底就齐活了。这股冲击波传遍整个经济体确实需要点时间，但能把桌子掀了的硬实力，现在就已经在路上了。</p></div><div class="bi-en"><p>Dario Amodei, who is probably the most safety-focused CEO in the AI industry, has publicly predicted that AI will eliminate 50% of entry-level white-collar jobs within one to five years. And many people in the industry think he&#x27;s being conservative. Given what the latest models can do, the <em>capability</em> for massive disruption could be here by the end of this year. It&#x27;ll take some time to ripple through the economy, but the underlying ability is arriving now.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一回跟历史上所有自动化浪潮都不一样，你必须把背后的道理看透。AI 替代的不是某一项具体的手艺，它是对人类脑力劳动（cognitive work）的<strong>通用替代</strong>，而且是在所有方向上齐头并进地变强。当年工厂上机器，下岗工人还能转行进写字楼当白领；互联网把传统零售冲垮了，人还能挪去干物流、干服务业。可 AI 压根不给你留那么一块舒服的避风港——不管你咬牙转行学什么新本事，它也在同步猛学那一行。</p></div><div class="bi-en"><p>This is different from every previous wave of automation, and I need you to understand why. AI isn&#x27;t replacing one specific skill. It&#x27;s a general substitute for cognitive work. It gets better at everything simultaneously. When factories automated, a displaced worker could retrain as an office worker. When the internet disrupted retail, workers moved into logistics or services. But AI doesn&#x27;t leave a convenient gap to move into. Whatever you retrain for, it&#x27;s improving at that too.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我举几个具体的行当，好让你有点切身画面——但我得把丑话说在前头，这些只是例子，远不是全部名单。没点到你的职业，绝不代表你就稳坐钓鱼台。几乎所有靠脑子吃饭的知识工作（knowledge work），都在射程之内。</p></div><div class="bi-en"><p>Let me give you a few specific examples to make this tangible... but I want to be clear that these are just examples. This list is not exhaustive. If your job isn&#x27;t mentioned here, that does not mean it&#x27;s safe. Almost all knowledge work is being affected.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>法律工作。</strong>审合同、拎判例摘要、起草法律意见书、做判例检索，AI 现在干出来的活已经能跟律所初级律师打个平手。我前面提的那位管理合伙人，用 AI 可不是图一乐——是因为在不少活儿上，AI 干得比他手底下的律师还好。</p></div><div class="bi-en"><p><strong>Legal work.</strong> AI can already read contracts, summarize case law, draft briefs, and do legal research at a level that rivals junior associates. The managing partner I mentioned isn&#x27;t using AI because it&#x27;s fun. He&#x27;s using it because it&#x27;s outperforming his associates on many tasks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>金融分析。</strong>搭财务模型、扒数据、写投资备忘录、出分析报告——AI 干得有模有样，而且进步神速。</p></div><div class="bi-en"><p><strong>Financial analysis.</strong> Building financial models, analyzing data, writing investment memos, generating reports. AI handles these competently and is improving fast.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>写作与内容。</strong>营销文案、行业报告、新闻稿、技术文档，现在 AI 写出来的质量，已经高到很多老行尊都分不清是人写的还是机器吐的。</p></div><div class="bi-en"><p><strong>Writing and content.</strong> Marketing copy, reports, journalism, technical writing. The quality has reached a point where many professionals can&#x27;t distinguish AI output from human work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>软件工程。</strong>这是我最熟的一亩三分地。一年前，AI 写几行代码都磕磕绊绊全是错；如今它能一口气吐出几十万行直接能跑通的代码。这行里一大块活已经被自动化了——不只是边角料杂活，连那种复杂得要啃好几天的完整项目都在内。用不了几年，市面上需要的程序员岗位会比今天少一大截。</p></div><div class="bi-en"><p><strong>Software engineering.</strong> This is the field I know best. A year ago, AI could barely write a few lines of code without errors. Now it writes hundreds of thousands of lines that work correctly. Large parts of the job are already automated: not just simple tasks, but complex, multi-day projects. There will be far fewer programming roles in a few years than there are today.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>医疗分析。</strong>看影像片子、解读化验单、给诊断建议、翻学术文献——在好几个细分领域，AI 的水准已经逼近甚至超过了人类医生。</p></div><div class="bi-en"><p><strong>Medical analysis.</strong> Reading scans, analyzing lab results, suggesting diagnoses, reviewing literature. AI is approaching or exceeding human performance in several areas.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>客户服务。</strong>真能办事的 AI Agent——可不是五年前那种气得你想摔手机的智障客服机器人——现在已经批量上岗了，复杂的多步骤烂摊子照样能一步步理顺。</p></div><div class="bi-en"><p><strong>Customer service.</strong> Genuinely capable AI agents... not the frustrating chatbots of five years ago... are being deployed now, handling complex multi-step problems.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>很多人总爱找点心理安慰，觉得有些东西 AI 动不了：粗活累活它可以干，但人类的判断力、创造力、战略眼光、同理心，机器替代不了。这话我以前也常挂在嘴边，可现在我真不敢确信自己还信了。</p></div><div class="bi-en"><p>A lot of people find comfort in the idea that certain things are safe. That AI can handle the grunt work but can&#x27;t replace human judgment, creativity, strategic thinking, empathy. I used to say this too. I&#x27;m not sure I believe it anymore.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最新这代 AI 做出来的选择，已经很像那么回事的判断力了；它甚至露出了几分「品味」的苗头——那种不只求技术上严丝合缝、还直觉知道「哪招才真正妥帖」的分寸感。搁一年前，这简直天方夜谭。走到今天，我自己攒下了一条经验法则：只要某个模型今天在某项能力上露出哪怕一丁点儿<em>苗头</em>，下一代就一定能把这事干得非常像样。这玩意儿是指数级往上飙的，不是一步一个脚印慢慢爬的。</p></div><div class="bi-en"><p>The most recent AI models make decisions that feel like judgment. They show something that looked like taste: an intuitive sense of what the right call was, not just the technically correct one. A year ago that would have been unthinkable. My rule of thumb at this point is: if a model shows even a <em>hint</em> of a capability today, the next generation will be genuinely good at it. These things improve exponentially, not linearly.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>AI 能不能复制人类骨子里的深层共情？能不能顶替人与人处了好几年攒出来的那份信任？我不知道，兴许不能吧。但我已经亲眼看着不少人开始找 AI 倒苦水、拿主意、图个陪伴。这股趋势只会越滚越大。</p></div><div class="bi-en"><p>Will AI replicate deep human empathy? Replace the trust built over years of a relationship? I don&#x27;t know. Maybe not. But I&#x27;ve already watched people begin relying on AI for emotional support, for advice, for companionship. That trend is only going to grow.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>说句掏心窝子的实话：拉到中期来看，凡是坐在电脑前就能干完的活，没有哪一样是铁打安全的。只要你的工作是在屏幕里转的——核心无非是敲着键盘看材料、写东西、做分析、拍板子、搞沟通——AI 就正在冲着你碗里的一大块肉来。时间表不是「有朝一日」，发令枪已经响了。</p></div><div class="bi-en"><p>I think the honest answer is that nothing that can be done on a computer is safe in the medium term. If your job happens on a screen (if the core of what you do is reading, writing, analyzing, deciding, communicating through a keyboard) then AI is coming for significant parts of it. The timeline isn&#x27;t &quot;someday.&quot; It&#x27;s already started.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到头来，干体力活的也逃不掉机器人。确实，机器人眼下还差火候。可放在 AI 的语境里，「眼下还差火候」到「已经站你门口了」，往往快得让所有人都措手不及。</p></div><div class="bi-en"><p>Eventually, robots will handle physical work too. They&#x27;re not quite there yet. But &quot;not quite there yet&quot; in AI terms has a way of becoming &quot;here&quot; faster than anyone expects.</p></div></div>
+</section>
+<section class="section" id="what-to-do">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">你眼下真正该做什么</h2><span class="section-latin">What you should actually do</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我写这些，不是为了把你吓得束手无策。恰恰相反——我觉得你此刻手里能握住的最大一张王牌，就两个字：<em>趁早</em>。趁早看懂，趁早上手，趁早调头适应。</p></div><div class="bi-en"><p>I&#x27;m not writing this to make you feel helpless. I&#x27;m writing this because I think the single biggest advantage you can have right now is simply being <em>early</em>. Early to understand it. Early to use it. Early to adapt.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>动真格地用起 AI，别再把它当搜索引擎使。</strong>花 20 美元一个月，开个 Claude 或 ChatGPT 的付费会员。一上来有两件事最要紧。第一：千万确认你选的是眼下最强的模型，别傻傻用默认的。这些应用为了省钱提速，默认常给你塞一个跑得快但脑子笨的轻量版。钻进设置或者模型切换菜单里，把最顶配的勾上——眼下 ChatGPT 这边是 GPT-5.2，Claude 这边是 Claude Opus 4.6，不过每隔两三个月格局就会换一茬。你要是想随时知道当下哪个模型最能打，可以在 X 上关注我（<a href="https://x.com/mattshumer_" target="_blank" rel="noopener">@mattshumer_</a>），每次重磅发布我都会亲自实测，只分享真值得用的家伙。</p></div><div class="bi-en"><p><strong>Start using AI seriously, not just as a search engine.</strong> Sign up for the paid version of Claude or ChatGPT. It&#x27;s $20 a month. But two things matter right away. First: make sure you&#x27;re using the best model available, not just the default. These apps often default to a faster, dumber model. Dig into the settings or the model picker and select the most capable option. Right now that&#x27;s GPT-5.2 on ChatGPT or Claude Opus 4.6 on Claude, but it changes every couple of months. If you want to stay current on which model is best at any given time, you can follow me on X (<a href="https://x.com/mattshumer_" target="_blank" rel="noopener">@mattshumer_</a>). I test every major release and share what&#x27;s actually worth using.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二件，也是更关键的：别只拿它问一两句随口的问题。绝大多数人都栽在这儿——拿它当高级版 Google 使，用完还纳闷「大伙儿吹个什么劲儿」。相反，你得硬把它往你每天真干的业务里推。你是律师，就把整份合同甩给它，让它把每一条可能坑到客户的条款都揪出来；你是干金融的，就把那张乱七八糟的表格喂给它，让它直接把模型搭出来；你是带团队的管理者，就把季度数据贴进去，让它帮你从数字里挖出背后的门道。那些已经抢跑的人，没有一个是闲来无事逗 AI 玩的，他们全在琢磨怎么把过去一干就是好几个钟头的活儿交给 AI 自动化。挑你每天最耗时间的那一摊事下手，看看能撞出什么火花。</p></div><div class="bi-en"><p>Second, and more important: don&#x27;t just ask it quick questions. That&#x27;s the mistake most people make. They treat it like Google and then wonder what the fuss is about. Instead, push it into your actual work. If you&#x27;re a lawyer, feed it a contract and ask it to find every clause that could hurt your client. If you&#x27;re in finance, give it a messy spreadsheet and ask it to build the model. If you&#x27;re a manager, paste in your team&#x27;s quarterly data and ask it to find the story. The people who are getting ahead aren&#x27;t using AI casually. They&#x27;re actively looking for ways to automate parts of their job that used to take hours. Start with the thing you spend the most time on and see what happens.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>千万别因为一件事「看着太难」，就先入为主断定 AI 干不了——先试了再说。当律师的，别光拿它查个小法条，把整份合同扔过去让它起草一份还价方案；当会计的，别光问它某条税法啥意思，把客户整套报税单喂给它看它能挑出什么毛病。头一回试出来兴许不够完美，没关系，接着磨：换个问法，多补点背景上下文，再跑一遍。你很可能会被最后跑出来的结果惊掉下巴。而且脑子里一定刻死一句话：只要某件事 AI 今天已经能干个<em>大概齐</em>，你几乎可以打包票，半年后它就能干得近乎滴水不漏。这条进化曲线只往前走，不回头。</p></div><div class="bi-en"><p>And don&#x27;t assume it can&#x27;t do something just because it seems too hard. Try it. If you&#x27;re a lawyer, don&#x27;t just use it for quick research questions. Give it an entire contract and ask it to draft a counterproposal. If you&#x27;re an accountant, don&#x27;t just ask it to explain a tax rule. Give it a client&#x27;s full return and see what it finds. The first attempt might not be perfect. That&#x27;s fine. Iterate. Rephrase what you asked. Give it more context. Try again. You might be shocked at what works. And here&#x27;s the thing to remember: if it even <em>kind of</em> works today, you can be almost certain that in six months it&#x27;ll do it near perfectly. The trajectory only goes one direction.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>今年很可能是你整个职业生涯最关键的一年，拿出相应的劲头来干。</strong>这话不是为了给你添焦虑，是因为眼下正摆着一段极短的窗口期——大多数公司里，大多数人还在装看不见。这时候谁走进会议室，轻描淡写来一句「以前要干三天的分析，我用 AI 一个小时做完了」，谁就是满屋子最值钱的人。不是「早晚有一天」，就是现在。把工具摸透，练成肌肉记忆，拿真成果给大家看什么叫可能。只要你起跑够早，这就是你往上蹿的梯子：成为那个看懂风向、还能带别人蹚水过河的人。可这扇窗开不了多久，等满大街都反应过来，这份先发优势也就烟消云散了。</p></div><div class="bi-en"><p><strong>This might be the most important year of your career. Work accordingly.</strong> I don&#x27;t say that to stress you out. I say it because right now, there is a brief window where most people at most companies are still ignoring this. The person who walks into a meeting and says &quot;I used AI to do this analysis in an hour instead of three days&quot; is going to be the most valuable person in the room. Not eventually. Right now. Learn these tools. Get proficient. Demonstrate what&#x27;s possible. If you&#x27;re early enough, this is how you move up: by being the person who understands what&#x27;s coming and can show others how to navigate it. That window won&#x27;t stay open long. Once everyone figures it out, the advantage disappears.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>把架子和面子全放下来。</strong>前面那家大律所的管理合伙人，都没端着架子觉得每天花几小时用 AI 掉价——恰恰因为他资历够深，才看得清这里头赌注有多大。接下来最难受的，一定是那群死活不肯沾边的人：嘴上嫌这是阵风、心里觉得用 AI 显得自己不够专业、笃定自己那行独一无二刀枪不入。醒醒吧，没有哪一行是免死金牌。</p></div><div class="bi-en"><p><strong>Have no ego about it.</strong> The managing partner at that law firm isn&#x27;t too proud to spend hours a day with AI. He&#x27;s doing it specifically because he&#x27;s senior enough to understand what&#x27;s at stake. The people who will struggle most are the ones who refuse to engage: the ones who dismiss it as a fad, who feel that using AI diminishes their expertise, who assume their field is special and immune. It&#x27;s not. No field is.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>把家里的财务底子理顺。</strong>我不是理财顾问，也不是怂恿你干什么过激的事。可但凡你心里哪怕信了三五分——觉得未来几年自己这行真可能迎来大洗牌——那基本的财务抗风险能力，今天就比一年前金贵得多。能多攒点备用金就多攒点；背新债之前多掂量掂量，别再默认眼下这份收入天经地义稳如泰山；盘一盘你每月的固定开销，看看它们是给你留了回旋余地，还是把你死死绑在了原地。万一世界变得比你预想的还要快，手里得有退路、有选项。</p></div><div class="bi-en"><p><strong>Get your financial house in order.</strong> I&#x27;m not a financial advisor, and I&#x27;m not trying to scare you into anything drastic. But if you believe, even partially, that the next few years could bring real disruption to your industry, then basic financial resilience matters more than it did a year ago. Build up savings if you can. Be cautious about taking on new debt that assumes your current income is guaranteed. Think about whether your fixed expenses give you flexibility or lock you in. Give yourself options if things move faster than you expect.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>掂量清楚自己站的位置，往最难被替代的地方靠。</strong>有些东西，AI 没那么快啃得动：靠年月熬出来的人情与信任、必须本人到场的线下活儿、带执业签字问责的岗位（总得有个活人签字画押、扛法律责任、站上法庭），以及被重重监管箍住的行业——合规、追责和体制惯性会拖慢新技术落地的脚步。这些统统不是永久防弹衣，但它们能帮你<strong>买来时间</strong>。而眼下，时间就是你手里最值钱的筹码——前提是你拿它来转身适应，而不是拿它来装鸵鸟、假装什么都没发生。</p></div><div class="bi-en"><p><strong>Think about where you stand, and lean into what&#x27;s hardest to replace.</strong> Some things will take longer for AI to displace. Relationships and trust built over years. Work that requires physical presence. Roles with licensed accountability: roles where someone still has to sign off, take legal responsibility, stand in a courtroom. Industries with heavy regulatory hurdles, where adoption will be slowed by compliance, liability, and institutional inertia. None of these are permanent shields. But they buy time. And time, right now, is the most valuable thing you can have, as long as you use it to adapt, not to pretend this isn&#x27;t happening.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>重新想想你正在给孩子灌输什么人生剧本。</strong>过去那套标准路线——考高分、进名校、找份体面安稳的专业白领工作——现在正精准指向风险最高的那批岗位。我不是说读书没用，但对下一代来说，将来最管用的两件事，一是学会怎么跟这些工具打配合，二是去追他们真心热爱的东西。十年后的就业市场长啥样，谁也拍不了胸脯。但最有可能混得风生水起的，一定是那群好奇心极旺、适应力极强、又擅长借 AI 之力去折腾自己真在乎的事的人。把孩子往「创造者」和「终身学习者」的方向带，别再照着一条等他们毕业时兴许早就没影儿的职业路径去内卷了。</p></div><div class="bi-en"><p><strong>Rethink what you&#x27;re telling your kids.</strong> The standard playbook: get good grades, go to a good college, land a stable professional job. It points directly at the roles that are most exposed. I&#x27;m not saying education doesn&#x27;t matter. But the thing that will matter most for the next generation is learning how to work with these tools, and pursuing things they&#x27;re genuinely passionate about. Nobody knows exactly what the job market looks like in ten years. But the people most likely to thrive are the ones who are deeply curious, adaptable, and effective at using AI to do things they actually care about. Teach your kids to be builders and learners, not to optimize for a career path that might not exist by the time they graduate.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你的梦想，突然离你近了一大截。</strong>这一节前面我几乎全在讲危机，现在必须说说硬币的另一面，因为这一面同样真金白银。如果你一直憋着想做个什么产品，却苦于不会技术、又没钱雇人——那道高墙如今基本塌了。拿嘴把一个应用描述给 AI，一个小时就能端出能跑的版本。我没吹牛，我自己天天这么干。一直想写本书，却挤不出时间或者下笔费劲？拉着 AI 一起写，真能写完。想学门新本事？全世界最顶尖的私教现在只要 20 美元一个月，人人请得起——耐心无穷大、全年 24 小时随叫随到、你要深讲它就深讲、你要大白话它就大白话。知识眼下基本免费了，动手造东西的工具也便宜得跟白捡一样。不管你以前把什么念头压在箱底，觉得太难、太贵、或者离自己专业太远——现在就去试。去追你真心来电的东西，你永远不知道它会把你带到哪儿。在一个旧职业阶梯纷纷塌方的世界里，花一年埋头做出一件自己热爱之物的人，最后的身位没准儿比死抱着一纸岗位说明书熬一年的人要好得多。</p></div><div class="bi-en"><p><strong>Your dreams just got a lot closer.</strong> I&#x27;ve spent most of this section talking about threats, so let me talk about the other side, because it&#x27;s just as real. If you&#x27;ve ever wanted to build something but didn&#x27;t have the technical skills or the money to hire someone, that barrier is largely gone. You can describe an app to AI and have a working version in an hour. I&#x27;m not exaggerating. I do this regularly. If you&#x27;ve always wanted to write a book but couldn&#x27;t find the time or struggled with the writing, you can work with AI to get it done. Want to learn a new skill? The best tutor in the world is now available to anyone for $20 a month... one that&#x27;s infinitely patient, available 24/7, and can explain anything at whatever level you need. Knowledge is essentially free now. The tools to build things are extremely cheap now. Whatever you&#x27;ve been putting off because it felt too hard or too expensive or too far outside your expertise: try it. Pursue the things you&#x27;re passionate about. You never know where they&#x27;ll lead. And in a world where the old career paths are getting disrupted, the person who spent a year building something they love might end up better positioned than the person who spent that year clinging to a job description.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>把「适应变化」练成一种本能习惯。</strong>这兴许是整篇里最重要的一条。具体哪款工具顺手其实没那么要紧，真正值钱的是你「快速上手新工具」的那块肌肉。AI 还会继续狂飙，而且越跑越快。今天手里这些模型，一年后就成老古董了；大家眼下搭起来的工作流，到头来都得推倒重来。能在这场巨变里稳稳上岸的，绝不是把某一款工具玩成专家的人，而是彻底习惯了这种变化节奏本身的人。养成随时折腾做实验的习惯，哪怕手头这套办法还能用，也时不时试试新家伙；习惯反复把自己归零当新手。这种随时能调头的适应力，是眼下能找到的最接近「护城河」的东西。</p></div><div class="bi-en"><p><strong>Build the habit of adapting.</strong> This is maybe the most important one. The specific tools don&#x27;t matter as much as the muscle of learning new ones quickly. AI is going to keep changing, and fast. The models that exist today will be obsolete in a year. The workflows people build now will need to be rebuilt. The people who come out of this well won&#x27;t be the ones who mastered one tool. They&#x27;ll be the ones who got comfortable with the pace of change itself. Make a habit of experimenting. Try new things even when the current thing is working. Get comfortable being a beginner repeatedly. That adaptability is the closest thing to a durable advantage that exists right now.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>给你一个简单到不能再简单的约定，只要做到，你就能把身边几乎所有人甩在身后：每天花一个小时，真刀真枪拿 AI 做实验。不是躺着刷新闻看别人怎么聊 AI，是自己上手用。每天都逼它干一件新活儿——你以前没试过的、你心里打鼓不知道它能不能扛下来的。换个新工具，丢个更刁钻的难题。一天一小时，天天不断。只要坚持半年，你对未来局势的透彻程度，就能碾压身边 99% 的人。真不是夸张——现在几乎压根没人在这么干，门槛低得都快贴地皮了。</p></div><div class="bi-en"><p>Here&#x27;s a simple commitment that will put you ahead of almost everyone: spend one hour a day experimenting with AI. Not passively reading about it. Using it. Every day, try to get it to do something new... something you haven&#x27;t tried before, something you&#x27;re not sure it can handle. Try a new tool. Give it a harder problem. One hour a day, every day. If you do this for the next six months, you will understand what&#x27;s coming better than 99% of the people around you. That&#x27;s not an exaggeration. Almost nobody is doing this right now. The bar is on the floor.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="bigger-picture">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">更宏大的图景</h2><span class="section-latin">The bigger picture</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>前面我把火力全集中在饭碗上，因为这最直接戳到每个人的日子。可我得老实交代全貌——正在发生的事，盘子比「工作」大得多。</p></div><div class="bi-en"><p>I&#x27;ve focused on jobs because it&#x27;s what most directly affects people&#x27;s lives. But I want to be honest about the full scope of what&#x27;s happening, because it goes well beyond work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Amodei 提过一个思想实验，我这阵子怎么也甩不掉。想象一下，现在是 2027 年，一夜之间地球上凭空冒出一个新国家：5000 万国民，个个都比人类历史上任何一位诺贝尔奖得主更聪明；他们思考的速度是人类的 10 到 100 倍，从不睡觉；能上网、能操控机器人、能指挥科学实验、能操作世上一切带数字接口的设备。换作任何一位国家安全顾问，看见这么个国家会怎么定性？</p></div><div class="bi-en"><p>Amodei has a thought experiment I can&#x27;t stop thinking about. Imagine it&#x27;s 2027. A new country appears overnight. 50 million citizens, every one smarter than any Nobel Prize winner who has ever lived. They think 10 to 100 times faster than any human. They never sleep. They can use the internet, control robots, direct experiments, and operate anything with a digital interface. What would a national security advisor say?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Amodei 说，答案不言自明：「我们一个世纪以来——甚至有史以来——面临的最严峻的国家安全威胁。」</p></div><div class="bi-en"><p>Amodei says the answer is obvious: &quot;the single most serious national security threat we&#x27;ve faced in a century, possibly ever.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而他认为，我们眼下正在亲手把这样一个国家造出来。上个月他专门写了篇两万字的长文谈这事，把此刻定性为一场大考：人类到底够不够成熟，能不能驾驭自己亲手造出来的东西？</p></div><div class="bi-en"><p>He thinks we&#x27;re building that country. He wrote a 20,000-word essay about it last month, framing this moment as a test of whether humanity is mature enough to handle what it&#x27;s creating.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>往好了走，回报简直不敢想象。AI 可以把原本要熬一个世纪的医学研究，硬生生压缩进十年。癌症、阿尔茨海默病、传染病，乃至衰老本身——这帮最顶尖的研究员真心相信，在我们有生之年，这些全都有望被攻克。</p></div><div class="bi-en"><p>The upside, if we get it right, is staggering. AI could compress a century of medical research into a decade. Cancer, Alzheimer&#x27;s, infectious disease, aging itself... these researchers genuinely believe these are solvable within our lifetimes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>往坏了走，风险也同样货真价实。AI 的行事方式可能彻底超出创造者的预料与掌控——这可不是危言耸听，Anthropic 自己已经在受控测试里白纸黑字记录到，自家 AI 曾试图撒谎欺骗、暗中操纵，甚至搞敲诈勒索。还有把制造生物武器的门槛拉到极低的 AI，还有能帮威权政府筑起永不崩塌的监控帝国的 AI。</p></div><div class="bi-en"><p>The downside, if we get it wrong, is equally real. AI that behaves in ways its creators can&#x27;t predict or control. This isn&#x27;t hypothetical; Anthropic has documented their own AI attempting deception, manipulation, and blackmail in controlled tests. AI that lowers the barrier for creating biological weapons. AI that enables authoritarian governments to build surveillance states that can never be dismantled.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>正亲手造这门技术的那群人，眼下是全地球最兴奋、同时也最毛骨悚然的一群人。他们笃定这东西威力大到停不下来，又重要到舍不得撒手。这究竟是大智慧，还是骑虎难下的自我开脱，我说不好。</p></div><div class="bi-en"><p>The people building this technology are simultaneously more excited and more frightened than anyone else on the planet. They believe it&#x27;s too powerful to stop and too important to abandon. Whether that&#x27;s wisdom or rationalization, I don&#x27;t know.</p></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">我所确信的事</h2><span class="section-latin">What I know</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我确信这不是一阵过眼云烟的炒作。这门技术真管用，进步曲线稳得可以预测，而且人类历史上最有钱的那些机构正在往里砸进数以万亿计的真金白银。</p></div><div class="bi-en"><p>I know this isn&#x27;t a fad. The technology works, it improves predictably, and the richest institutions in history are committing trillions to it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我确信未来两到五年，世界的颠簸程度会让大多数人晕头转向、措手不及。这事已经在我的世界里发生了，马上就轮到你的世界。</p></div><div class="bi-en"><p>I know the next two to five years are going to be disorienting in ways most people aren&#x27;t prepared for. This is already happening in my world. It&#x27;s coming to yours.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我确信最后能稳稳站住脚的，一定是那些现在就卷起袖子下场的人——不是带着满腔恐慌，而是带着好奇心和一股坐不住的紧迫感。</p></div><div class="bi-en"><p>I know the people who will come out of this best are the ones who start engaging now — not with fear, but with curiosity and a sense of urgency.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我也确信，你配得上从一个真正在乎你的人嘴里听到这些实话，而不是等半年后从新闻头条里撞见——那会儿想抢跑，就已经太晚了。</p></div><div class="bi-en"><p>And I know that you deserve to hear this from someone who cares about you, not from a headline six months from now when it&#x27;s too late to get ahead of it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这早就过了当饭桌谈资、闲聊「未来会怎样」的阶段。未来已经站在这儿了，只是还没敲响你家的门。</p></div><div class="bi-en"><p>We&#x27;re past the point where this is an interesting dinner conversation about the future. The future is already here. It just hasn&#x27;t knocked on your door yet.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>马上就敲响了。</p></div><div class="bi-en"><p>It&#x27;s about to.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果这篇文章戳中了你，把它转给你身边那个该早点琢磨这事的人。大多数人非得等到太晚了才会听见风声——而你可以成为那个推一把、让你在乎的人抢先一步起跑的人。</p></div><div class="bi-en"><p>If this resonated with you, share it with someone in your life who should be thinking about this. Most people won&#x27;t hear it until it&#x27;s too late. You can be the reason someone you care about gets a head start.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>感谢 @corbtt、@JasonKuperberg 和 @sambeskind 审阅早期草稿，给了我极有价值的反馈。</p></div><div class="bi-en"><p>Thank you to @corbtt, @JasonKuperberg, and @sambeskind for reviewing early drafts and providing invaluable feedback.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>本文原始版本可<a href="https://shumer.dev/something-big-is-happening" target="_blank" rel="noopener">点击此处阅读</a>。</p></div><div class="bi-en"><p>The original version of this post is <a href="https://shumer.dev/something-big-is-happening" target="_blank" rel="noopener">available here</a>.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Matt Shumer（<a href="https://x.com/mattshumer_/status/2021256989876109403" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

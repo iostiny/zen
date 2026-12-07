@@ -1493,6 +1493,28 @@ CONFIGS = [
         },
         "ornament_after": [1, 2],
     },
+    {
+        "slug": "something-big",
+        "zh_file": "大事正在发生-完整中文版.md",
+        "zh_title": "大事正在发生",
+        "en_title": "Something Big Is Happening",
+        "author": "Matt Shumer",
+        "issue_no": "20",
+        "pub_date": "2026-02-10",
+        "source_url": "https://x.com/mattshumer_/status/2021256989876109403",
+        "meta_desc": "Matt Shumer 写给圈外亲友的警示长文双语精读：从 GPT-5.3 Codex 与 Opus 4.6 的震感、METR 翻倍曲线、AI 自造下一代，到白领冲击与趁早适应的实操清单。",
+        "lede_html": "这就像 2020 年 2 月的前夜。科技圈拉响警报不是在算命，是因为<strong>变天已经先落在了我们头上</strong>——眼下最大的筹码只有两个字：<strong>趁早</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("happened-first", "01", "先落我头"),
+            3: ("how-fast", "03", "狂飙速度"),
+            4: ("building-itself", "04", "自造下代"),
+            5: ("your-job", "05", "饭碗冲击"),
+            6: ("what-to-do", "06", "实操清单"),
+            7: ("bigger-picture", "07", "宏大图景"),
+        },
+        "ornament_after": [2, 4, 6],
+    },
 ]
 
 if __name__ == "__main__":
