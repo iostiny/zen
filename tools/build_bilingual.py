@@ -1473,6 +1473,26 @@ CONFIGS = [
         },
         "ornament_after": [3, 5, 7, 9],
     },
+    {
+        "slug": "claude-code-verification",
+        "zh_file": "ClaudeCode团队如何思考验证-完整中文版.md",
+        "zh_title": "Claude Code 团队如何思考验证",
+        "en_title": "How the Claude Code team thinks about verification",
+        "author": "Addy Osmani",
+        "issue_no": "19",
+        "pub_date": "2026-11-17",
+        "source_url": "https://x.com/addyosmani/status/2122590683055993308",
+        "meta_desc": "Addy Osmani 详解 Claude Code 团队的验证哲学：90% 代码由 Claude 撰写评审背后的三大核心测试（端到端、属性、差分），以及 verify skill、39 条 diff 触发清单、观察模式卡口与漏网变规则闭环。",
+        "lede_html": "当 90% 的代码都由 Agent 自己写、自己审，真正决定你能同时开起几个 Claude 的，是你的<strong>验证闭环</strong>——把验证层当正经系统来养，你的活儿才能从<strong>逐行看 diff</strong>转向定义「做完」与核查证据。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("three-tests", "01", "三种测试"),
+            2: ("claude-code", "02", "团队实践"),
+            3: ("takeaway", "03", "好测试"),
+        },
+        "ornament_after": [1, 2],
+    },
 ]
 
 if __name__ == "__main__":

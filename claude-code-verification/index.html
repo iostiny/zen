@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 团队如何思考验证 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Addy Osmani 详解 Claude Code 团队的验证哲学：90% 代码由 Claude 撰写评审背后的三大核心测试（端到端、属性、差分），以及 verify skill、39 条 diff 触发清单、观察模式卡口与漏网变规则闭环。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#three-tests"><span class="num">01</span>三种测试</a>
+  <a href="#claude-code"><span class="num">02</span>团队实践</a>
+  <a href="#takeaway"><span class="num">03</span>好测试</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>Claude Code 团队如何思考验证</h1>
+    <div class="latin">How the Claude Code team thinks about verification &middot; Addy Osmani</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 19 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-11-17</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/addyosmani/status/2122590683055993308" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. &quot;How the Claude Code team thinks about verification&quot; alongside &quot;3 tests worth investing in&quot;: E2E (end-to-end connected flow), Property (scattered inputs checked against a hard boundary), and Differential (new implementation tracked against an oracle baseline).</span><span class="cap-zh">封面图。《Claude Code 团队如何思考验证》与「最值得投入的 3 种测试」示意图：E2E 端到端测试（串联完整链路）、Property 属性测试（海量随机输入撞向硬边界）、Differential 差分测试（拿老系统当标尺比对偏离）。</span></figcaption></figure>
+
+<p class="lede">
+  当 90% 的代码都由 Agent 自己写、自己审，真正决定你能同时开起几个 Claude 的，是你的<strong>验证闭环</strong>——把验证层当正经系统来养，你的活儿才能从<strong>逐行看 diff</strong>转向定义「做完」与核查证据。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>在 Claude Code 团队，绝大部分代码（约 90%）都是 Claude 自己写、再由 <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">Claude 自己做评审</a>的。体量一上去，怎么给 Agent 配齐家伙事儿、让它拿真凭实据来验证自己的活儿，就成了头等大事。</p></div><div class="bi-en"><p>On the Claude Code team, the vast majority of our code (~90%) is written and <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">reviewed by Claude</a>. At this scale, how we equip our agents to verify their work with evidence becomes extremely important.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>验证闭环（verification loops）就是那块基石，没它你根本不敢把更多活放手交给 Claude。没有验证闭环，你同时也就敢开一两个 Claude，因为每一步都得自己肉眼兜底；有了验证闭环，几十上百个并行跑起来也不怵。</p></div><div class="bi-en"><p>Verification loops are the building block that lets you delegate more work to Claude. Without them, you can really only run one or two Claudes at a time, because you have to check everything yourself. With them, you can run dozens or hundreds in parallel.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>道理很简单：给 Agent 搭一条<a href="https://claude.com/blog/building-verification-loops-in-claude-code-with-skills" target="_blank" rel="noopener">检验自己产出的路子</a>，是拔高输出质量最管用的办法。我们在结构化文件生成的内部测试里试过——派一个独立的评分员（grader）照着评分细则去核查 Claude 交上来的活，相比普通的提示词循环，任务成功率最高<a href="https://claude.com/blog/claude-managed-agents" target="_blank" rel="noopener">硬生生拉高了 10 个百分点</a>，而且越是硬骨头题目，涨得越猛。</p></div><div class="bi-en"><p>That’s because giving agents a <a href="https://claude.com/blog/building-verification-loops-in-claude-code-with-skills" target="_blank" rel="noopener">way to verify their output</a> is an effective way to improve quality. In internal testing around structured file generation, having a separate grader check Claude’s work against a rubric <a href="https://claude.com/blog/claude-managed-agents" target="_blank" rel="noopener">improved task success by up to 10 points</a> over a standard prompting loop, with the largest gains on the hardest problems.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>过去觉得贵得要命的验证活儿——写测试、跑基准（benchmarks）、补 specification、做真实的端到端跑测——现在顺手让 Agent 干，成本低得不行。跟写业务代码一样，测试、基准和 specification 也能让 Agent 刷刷生成出来；而且一旦落成代码，这些测试和基准就是普通软件，想跑多少遍就跑多少遍，几乎不再多花什么 token。</p></div><div class="bi-en"><p>What was once expensive to verify (tests, benchmarks, specs, real end-to-end runs) is now cheap to request from an agent. Like code, agents can quickly generate tests, benchmarks, and specs. And once generated, these tests and benchmarks run as software so they can be run frequently without using many additional tokens.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>更进一步，你还可以把验证结果反哺回去，把闭环彻底合上，让 Agent 下次干这活更顺手。打个比方，要是 Agent 反复栽在一道「检查日志里有没有漏出用户数据」的测试上，你就可以加一个 hook，或者干脆在 <span class="term-code">CLAUDE.md</span> 里写一条更直白的规矩防患于未然。这么一来，同类毛病十有八九就不会再犯。</p></div><div class="bi-en"><p>You can also close the verification loop by using the results to improve the agent’s performance on that task. For example, if an agent repeatedly fails a test that checks logs for user data, you can create a hook or a more explicit rule in your <span class="term-code">CLAUDE.md</span> to avoid future issues. This (mostly) stops issues from happening again.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>既然验证是高速产出高质量代码的命门，那到底该押注哪几种测试？又该怎么把它们嵌进整条研发流水线？这篇文章就是来回答这两个问题的，顺带把 Claude Code 团队内部正在跑的那套流程也摊开讲清楚。</p></div><div class="bi-en"><p>So if verification is critical to producing quality code at a high velocity, what types of tests should you use and how should you apply them across your pipeline? This article answers those questions and also shares the process used by the Claude Code team.</p></div></div>
+</section>
+<section class="section" id="three-tests">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">测试并非生而平等：最值得投入的三种测试</h2><span class="section-latin">Not all tests are created equal: 3 tests worth investing in</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>不管你挑哪种测试，有几个坑都得先绕开。</p></div><div class="bi-en"><p>No matter which test type you choose, there are a few failure modes to avoid.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>测试要是时好时坏（flaky），你等于在手把手教坏 Agent——它学到的不是去修出毛病的代码，而是多跑几遍碰运气。测试要是跑得太慢，Agent 就会攒一大批改动才测一回，真出了错连定位都费劲。那些跑起来重的测试，最适合卡在提交改动之前那一关。</p></div><div class="bi-en"><p>If your tests are flaky you’ll train the agent to run them again rather than fixing the failing code. If your tests are slow, the agent will do fewer tests across batches which can make pinpointing issues difficult. Heavier tests are best deployed before you’ve committed the changes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>话说到这儿，下面这三种测试，是我觉得眼下最值得花力气投入的。</p></div><div class="bi-en"><p>Now, here are the three types of tests I think are most worth investing in.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">端到端测试（E2E tests）</h3></div><div class="bi-en"><h3 class="sub-heading">E2E tests</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是你只能盯死一种测试，选端到端测试（end-to-end）准没错。它测的就是真实用户走一遍流程：把商品加进购物车、去结账、跳转到确认页。</p></div><div class="bi-en"><p>If you have to focus on one test type, pick end-to-end. These tests describe real user flows like adding an item to a cart, checking out, and moving to a confirmation page.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>端到端测试之所以这么顶用，是因为它极难糊弄——整个功能要么真能走通，要么就是坏的。它的验收标准一清二楚，出了问题也能直截了当地告诉你到底哪儿断了。</p></div><div class="bi-en"><p>The reason E2E tests are so effective is that they are difficult to fool–either the whole feature works or it doesn&#x27;t. They also have definitive done criteria and can concretely tell you what’s broken.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.jpg" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Unit test failure vs. End-to-End test failure: <span class="term-code">checkout.test.ts</span> fails blindly with <span class="term-code">Error: Timeout after 30s</span> (&quot;No step, no trace&quot;), whereas <span class="term-code">checkout.spec.ts</span> gives a step trace (<span class="term-code">Register</span> ✓, <span class="term-code">Add item to cart</span> ✓, <span class="term-code">Checkout</span> ×), a live browser screenshot showing &quot;Payment form failed to load&quot; with a disabled &quot;Place order&quot; button, and an explicit description of what failed.</span><span class="cap-zh">图 1. 单元测试失败 vs 端到端测试失败对比：左侧 <span class="term-code">checkout.test.ts</span> 只甩出一句 <span class="term-code">Error: Timeout after 30s</span>，两眼一抹黑（无步骤、无追踪）；右侧 <span class="term-code">checkout.spec.ts</span> 直接给出完整步骤轨迹（注册 ✓、加购 ✓、结账 ×）、真实页面截图（显示「Payment form failed to load」且下单按钮置灰），以及精准的故障说明。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>单元测试确实跑得快、也更稳当，但完全可能单测全绿、功能照样稀碎。原因很简单：写代码的 Agent 和跑单测的用例，俩都没真正吃透整个任务的全貌。</p></div><div class="bi-en"><p>While unit tests are faster and less flaky, it’s possible to pass them and still break the feature. This is because both the agent and the test don’t understand the full task.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>跑端到端测试时，最管用的做法是给 Agent 配上「手和眼」，让它直接上手摸真正在跑的系统。你可以写一个 skill，借助 <a href="https://chromedevtools.github.io/devtools-protocol/" target="_blank" rel="noopener">CDP</a>、模拟器（simulators）或者 API 测试脚手架（API harnesses），让 Agent 自己拉起应用、操作交互、再检查结果。</p></div><div class="bi-en"><p>With E2E tests, it is effective to give your agent hands and eyes on the real running system. You can use a skill to boot, drive, and inspect the app with tools like <a href="https://chromedevtools.github.io/devtools-protocol/" target="_blank" rel="noopener">CDP</a>, simulators, or API harnesses.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>功能清单图谱（feature map）拿来给 Agent 当路标和评分细则再合适不过——它通常站在用户视角，把每个功能的路径、快捷键、元素选择器（selectors）和预期结果都列得明明白白。</p></div><div class="bi-en"><p>The feature map can serve as a guide and grading rubric for agents as they typically list features from the user’s point of view with descriptions of paths, keyboard shortcuts, selectors, and expected results.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">属性测试：绝不能打破的铁律（Property tests: constraints that can’t break）</h3></div><div class="bi-en"><h3 class="sub-heading">Property tests: constraints that can’t break</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>平常写的很多测试，测的都是「你料到可能会出事」的地方；属性测试（property tests）专挑人最容易漏掉的边界条件（edge cases）下手——而那些角落，恰恰是 Agent 最容易翻车的重灾区。</p></div><div class="bi-en"><p>A lot of tests are based on what you thought might go wrong. Property tests look at the edge cases that people tend to miss, which is where agents often fail.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>玩法很简单：先写下一条你断定「绝不会破」的断言，再交给测试库（JS/TS 用 <a href="https://fast-check.dev/" target="_blank" rel="noopener">fast-check</a>，Python 用 <a href="https://hypothesis.readthedocs.io/en/latest/" target="_blank" rel="noopener">Hypothesis</a>，Rust 用 <a href="https://proptest-rs.github.io/proptest/" target="_blank" rel="noopener">proptest</a> 等），让它疯狂生成几千组五花八门的输入，想方设法把你的断言干翻。</p></div><div class="bi-en"><p>You start by writing a statement you think can’t fail and then use a test library (<a href="https://fast-check.dev/" target="_blank" rel="noopener">fast-check</a> for JS/TS, <a href="https://hypothesis.readthedocs.io/en/latest/" target="_blank" rel="noopener">Hypothesis</a> for Python, <a href="https://proptest-rs.github.io/proptest/" target="_blank" rel="noopener">proptest</a> for Rust, etc.) to generate thousands of inputs that try to prove otherwise.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>几乎每个软件项目里，都有一大把现成的属性可以测，比如：</p></div><div class="bi-en"><p>There are many properties in virtually every software project like:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>往返编解码（Round-trip encoding）</strong>：「把 X 编码再解码回来，必须还是原样的 X。」这套逻辑放到解析（parsing）和序列化（serialization）上同样成立。</li><li><strong>不变量（Invariants）</strong>：无论怎么折腾都必须死守的底线，比如「账户余额永远不能变成负数」。</li><li><strong>幂等性（Idempotency）</strong>：同一件事（数据迁移、归一化、重试）干两遍，和干一遍的结果一模一样。</li><li><strong>等价性（Equivalence）</strong>：优化后的代码，算出来的结果必须和笨办法但保准对的朴素实现分毫不差。</li></ul></div><div class="bi-en"><ul><li>Round-trip encoding: “if you encode X then decode it back, you get X.” This works for parsing and serialization as well.</li><li>Invariants: Things that must always be true, like “account balance can never become negative.”</li><li>Idempotency: Doing an action (migration, normalization, retry) twice has the same effect as doing it once.</li><li>Equivalence: Optimized code produces the same result as naive but correct code.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>属性测试库专治 Agent 的「自我蒙蔽」——它甩出来的刁钻边界输入，跟写代码那个 Agent 脑子里的盲区完全不重合，逼着 Agent 老老实实把代码写扎实。遇上老系统重写，当初那份 specification 早跟线上真实行为跑偏、没法拿来当验收依据的时候，属性测试更是救命稻草。</p></div><div class="bi-en"><p>Property libraries are a great way to keep agents honest by using edge cases that aren’t created with the same bias as the agent that created the original code. They are also particularly helpful for rewrites when the spec has drifted from production behavior and is no longer a reliable source for verification.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">差分测试：拿老系统当标尺（Differential tests: the old system is the oracle）</h3></div><div class="bi-en"><h3 class="sub-heading">Differential tests: the old system is the oracle</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>遇到<a href="https://claude.com/resources/articles/ai-code-migration" target="_blank" rel="noopener">大规模迁移</a>这种「底子大换血、功能丝毫不能变」的硬仗，差分测试（differential tests）最好使。做法直白得很：拿同一批输入同时喂给老系统和新系统，看两边吐出来的结果一不一样。只要对不上，多半就是新系统藏了 bug，或者悄悄引入了破坏性变更，得赶紧修。</p></div><div class="bi-en"><p>Differential tests are particularly effective for <a href="https://claude.com/resources/articles/ai-code-migration" target="_blank" rel="noopener">large-scale migration</a> use cases where functionality is expected to remain the same. For these tests, you run both the old system and the new system with the same inputs and see if you get different results. If you do, there is a bug or breaking change that needs to be fixed.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>跑差分测试的窍门，是要用随机生成的输入，或者直接抽一批线上真实流量来灌。同时别忘了把空白字符这类无关紧要的差异先做归一化，还得攒一张「经批准的差异清单」，记下那些新环境本来就该跟老环境不一样的地方，免得误报。</p></div><div class="bi-en"><p>The key for differential tests is to use randomly generated inputs or a sample of production traffic. You’ll also want to normalize irrelevant factors like whitespace and keep a list of approved changes for situations where the new environment should differ from the old.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="claude-code">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">Claude Code 团队如何思考验证</h2><span class="section-latin">How the Claude Code team thinks about verification</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>之前我们已经写过 <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">Anthropic 内部是怎么做代码评审的</a>，这篇咱们往深里挖一层，细讲我们到底是怎么验证每一笔改动的。</p></div><div class="bi-en"><p>We have previously written about <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">how code review works at Anthropic</a>, but this article aims to go deeper on how we verify our work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">验证就是把改动真跑起来（Verification means running the change）</h3></div><div class="bi-en"><h3 class="sub-heading">Verification means running the change</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把整个应用端到端真跑一遍，比光跑测试重要得多。你自己改完 iOS 代码，总不至于连模拟器都没打开试一下就敢发版吧？让 Claude 干活，也是一个理儿。</p></div><div class="bi-en"><p>Running the app end to end matters more than tests. You wouldn&#x27;t ship an iOS change without trying it in a simulator, and the same goes for Claude.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 完全可以像真人或者 QA 工程师那样，把整个应用从头到尾测一遍：改网页就让它上 Claude Chrome 扩展，改移动端就接 iOS 或 Android MCP，改桌面端就用 computer use，写后端就直接在本地把服务拉起来跑。</p></div><div class="bi-en"><p>Claude can test the whole app the way a human or QA engineer would. Ask it to use the Claude Chrome extension for web changes, an iOS or Android MCP for mobile, computer use for desktop, or to run the service locally for backend work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想把「怎么拉模拟器、怎么跑应用」这套操作固化下来，就建一个叫 <span class="term-code">verify</span> 的 skill。把它放进仓库的 <span class="term-code">.claude/skills/</span> 目录下，离对应业务代码越近越好，需要几个就建几个。Claude 自己晓得在提交改动前先跑一遍 <span class="term-code">verify</span> skill。</p></div><div class="bi-en"><p>To codify how to start the simulator or run your app, create a skill called <span class="term-code">verify</span>. Put it in a <span class="term-code">.claude/skills/</span> folder in your repo, as close to the relevant code as you can, and add as many as you need. Claude knows to use the <span class="term-code">verify</span> skill before committing changes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接下来，花点心思把这个 <span class="term-code">verify</span> skill 打磨得又快又稳。直接让 Claude 自己反复迭代、压测它。这是你的冒烟测试（smoke test）基座，必须砸得稳如磐石。</p></div><div class="bi-en"><p>Then invest in making your <span class="term-code">verify</span> skill fast and reliable. Ask Claude to iterate on it and stress test it. It&#x27;s your smoke test harness, so you want it rock solid.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦你给 Claude 配齐了端到端冒烟测试的手段，产出质量立马往上窜一大截。你会看着它像真人一样边跑边改，把真毛病揪得飞快。在 Anthropic，我们几乎所有改动都是这么验的。</p></div><div class="bi-en"><p>When you give Claude a way to smoke test its changes end to end, you get much better results. You&#x27;ll see it iterate and catch real mistakes faster, the way a human would. This is how we test nearly all changes at Anthropic.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">跑挂的测试，才叫人来盯（Failing tests require human attention）</h3></div><div class="bi-en"><h3 class="sub-heading">Failing tests require human attention</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>没人看得过来每一笔改动，所以我们拿「挂了没有」当一道筛子，决定哪些活儿该叫真人下场。Claude 自己跑检查、自己尝试修掉报错；要是连着折腾三轮还没过，Claude 就停手，把人请过来。</p></div><div class="bi-en"><p>Nobody can read every change, so we use failures as one way to decide what needs a person. Claude runs the checks and tries to fix anything that fails. If a check is still failing after three rounds, Claude stops and brings in a human.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">谁的代码，谁来写检查项（Code owners write their own checks）</h3></div><div class="bi-en"><h3 class="sub-heading">Code owners write their own checks</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>谁是这块代码的负责人（code owner），就由谁来写对应的检查项，而且一路打磨，直到这套检查拦下来的问题跟负责人亲眼看出来的一模一样。另外，检查一旦把评审员拉进场，必须把「为啥拉你」写明白，别让人家还得从 diff 里自己猜。</p></div><div class="bi-en"><p>The people who own the code write the checks for it, and refine them until they flag what the owner would flag. When a check pulls in a reviewer, it should say why, so they don&#x27;t have to work it out from the diff.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">靠 diff 精准触发可靠性检查（Reliability checks trigger on the diff）</h3></div><div class="bi-en"><h3 class="sub-heading">Reliability checks trigger on the diff</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们维护着一份 39 条的可靠性检查清单（reliability checklist），每一条都配齐三样东西：能直接从 diff 里识别出来的触发条件、具体的检查动作，以及背后踩过的故障或 PR 案底。举个例子，其中一条叫「<span class="term-code">--resume</span> 必须能加载老版本会话记录（old transcripts）」——只要 diff 动到了会话存储或消息类型，就会触发追问：新加的字段能不能安全加载？毕竟老记录里压根没这字段。</p></div><div class="bi-en"><p>We maintain a reliability checklist with 39 items, each with a trigger that can be read from a diff, a check, and the incidents or PRs behind it. One is “<span class="term-code">--resume</span> loads old transcripts.” When session storage or message types change, we ask whether a new field loads safely, since older transcripts won’t have it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 读完 diff，只挑触发条件命中的那几条来查——通常也就 3 到 10 条。这么一来，谁也不用靠脑子死记硬背过去出过的线上事故。</p></div><div class="bi-en"><p>Claude reads the diff and checks only the items whose trigger matches–usually 3 to 10–so nobody has to memorize past outages.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">一个评审员，多轮迭代（One reviewer, multiple rounds）</h3></div><div class="bi-en"><h3 class="sub-heading">One reviewer, multiple rounds</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想把评审质量提上去，我们的思路不是往上面叠更多评审员。在主评审员之上再摞一个更贵的二审，效果往往还不如把主评审员调教到位。我们改用一份 <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener"><span class="term-code">REVIEW.md</span></a>，把这块代码评审时到底该盯哪儿写清楚。</p></div><div class="bi-en"><p>We don&#x27;t try to improve reviews by stacking on more reviewers. Adding a second, more expensive, reviewer on top of the primary one is often a worse approach than tuning the primary. Instead, we have a <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener"><span class="term-code">REVIEW.md</span></a> that says what the reviewer should pay attention to for this code.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>同时我们坚信，一轮轮的评审和验证应该是层层接力、滚雪球式的。每一轮都带着前面几轮的上下文和踩过的失败记录接着查，而不是次次从零重查一遍——这么干既省钱，抓出来的毛病还更多。</p></div><div class="bi-en"><p>We also think review and verification rounds should build on each other. We point each pass at context from earlier rounds and past failures rather than re-checking everything from scratch. It’s cheaper and finds more.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">改动绝不能改自己的考卷（Changes can&#x27;t modify their own checks）</h3></div><div class="bi-en"><h3 class="sub-heading">Changes can&#x27;t modify their own checks</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果一笔改动自己就能篡改审它的检查规则，那这道防线就废了。Code Review 读取 <span class="term-code">REVIEW.md</span> 时一律认 base 分支或默认分支里的版本，<a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">绝不认 PR 自己带进来的改动</a>。Claude Code 团队死守一条铁律：用来卡关的规则，必须放在待审改动碰不到的分支上。</p></div><div class="bi-en"><p>If a change can modify the check that judges it, the check is broken. Code Review reads the <span class="term-code">REVIEW.md</span> file from the base or default branch, <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">never from the pull request&#x27;s changes</a>. The Claude Code team ensures the rules that gate changes are on a branch that the change can&#x27;t modify.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们还有一条规矩：评审只认敲定的 commit。如果评审正跑着，作者又往里猛推新提交，那这轮评审结果就直接作废——给一个已经过期的 commit 盖「通过」章，屁用没有。</p></div><div class="bi-en"><p>The Claude Code team also reserves reviews for commits. If someone&#x27;s pushing while the review is happening, then the review result is no longer useful. A passing review on an out-of-date commit means nothing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>另外，便宜的检查一定排在最前面跑。Agent 要是连本地测试都没跑就往上推，把本可以自己秒抓的 bug 甩给公共评审和 CI 去耗时间，纯属浪费大家资源。在我们团队，Claude 开 PR 之前必须先在本地过完测试、构建和 linter。想把这个习惯锁死，可以挂一个 <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hook</a> 让 Claude 收尾时自动跑测试，或者干脆下达一个「测试套件全绿」的 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener"><span class="term-code">/goal</span></a>。</p></div><div class="bi-en"><p>The team also runs cheap checks first. If an agent pushes before testing locally, it has spent shared review and CI time when it could have caught the bug itself. On our team, Claude runs the tests, build, and linter before opening a pull request. You can enforce this with a <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">hook</a> that runs the tests when Claude finishes, or a <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener"><span class="term-code">/goal</span></a> of a passing test suite.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">新卡口先开观察模式（Start a new gate in observe mode）</h3></div><div class="bi-en"><h3 class="sub-heading">Start a new gate in observe mode</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在我们自己的仓库里，每笔 commit 都会盖个戳，标明它是怎么验证过的——连「没验过（none）」也照盖不误，方便回头专门捞出那些漏验的提交。</p></div><div class="bi-en"><p>In our own repos, we stamp each commit with how it was verified. The stamp even includes &quot;none&quot; so we can query for commits that weren&#x27;t verified.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们还搭了一道提交卡口（commit gate）：要是当前会话里既没跑过 <span class="term-code">/code-review</span> 也没跑过 <span class="term-code">/verify</span>，它就能直接拦下提交。这道卡口配了三档开关：<span class="term-code">off</span>、<span class="term-code">observe</span> 和 <span class="term-code">enforce</span>。</p></div><div class="bi-en"><p>We&#x27;ve also created a commit gate that can block a commit if the session did not contain <span class="term-code">/code-review</span> or <span class="term-code">/verify</span>. We&#x27;ve set it up with <span class="term-code">off</span>, <span class="term-code">observe</span>, and <span class="term-code">enforce</span> modes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>观察模式（<span class="term-code">observe</span>）只记账不真拦——把「本来会被挡掉的提交」全记下来，方便我们复盘有没有误杀（false positives），确保不耽误大伙干活。</p></div><div class="bi-en"><p>Observe mode will log what would have been blocked, so that we can review any false positives and ensure no one is impacted.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>强制模式（<span class="term-code">enforce</span>）才会真动手拦提交。当然，提交信息里随时可以写明为什么这笔没做验证；而且要是同一个会话里连续被拦了两次，第三次就会放行，免得把 Claude 卡死在原地——毕竟 Claude Code 也不是完人。</p></div><div class="bi-en"><p>Enforce mode will block the commit. Any commit can carry an explanation in its message as to why it didn&#x27;t get verified. If commits have been blocked twice in the session, the next one will be allowed through so Claude doesn&#x27;t get stuck – Claude Code isn&#x27;t perfect.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">拿真出过事的案例，去考你的检查系统（Test your checks on what actually matters）</h3></div><div class="bi-en"><h3 class="sub-heading">Test your checks on what actually matters</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude Code 团队还会定期「审一审评审员自己」。我们会持续盯三个数：合进去之后又被回滚（reverted）的改动有多少、合之前被维护者打回的有多少，再抽一批体量相当、合进去一直安稳无事的改动当对照。</p></div><div class="bi-en"><p>The Claude Code team also regularly reviews the reviewers. We track how many merged changes were reverted, how many changes a maintainer rejected before merging, and a size-matched subset of changes that have stayed clean.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这套活儿也可以做成正经的评测集（formal evaluation）。我们在那篇<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">代码评审文章</a>里提过，Code Review 团队拿过去真出过的线上事故和回滚记录搭了一套评测：把每个案例的仓库精准还原到当年评审那一刻的状态，再配上一句话的标准答案，写明真正的 bug 在哪儿；评审员必须把那个 bug 准确说出来才算得分。同时拿已合入且稳定运行的改动做对照组，防着系统胡乱报警（over-flagging）。用来调优的训练集（tuning set）也和评测用的固定测试集（fixed test set）严格拆开。</p></div><div class="bi-en"><p>This can also be done with a formal evaluation. In our <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">code review post</a>, we described how the Code Review team has set up an evaluation based on previous incidents and reverts. They recreate the repo to the state at the time of review for each example, and provide a one-sentence answer key to what the bug was. Only findings that correctly describe the bug in question get points. They use merged and stable changes as a control to prevent over-flagging. Their tuning set is split out from the fixed test set they use to evaluate their system.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们还把原始发现（raw findings）、二次核验后（post-verification）以及最终评审（final review）三个阶段的召回率（recall rate）拆开来各自算账。这么一拆，系统有没有把本来已经逮到的 bug 在后续环节给漏放了，一眼就能看穿。要是图省事只算一个端到端总分，这种细微流失压根看不出来。</p></div><div class="bi-en"><p>They also evaluated the recall rate for raw findings, post-verification, and final review separately. This lets them see if the system is losing bugs it had already found. Any evaluation that treats all these as one end-to-end score won&#x27;t capture this nuance.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>除了「抓得准不准」，我们在意的另一个维度是「这毛病值不值得改」。一个像样的评审员，技术上挑刺八成都能挑对，但真人真正在乎的是：这到底属于必须修（must-fix）、建议修（should-fix），还是吹毛求疵的小细节（nit）？</p></div><div class="bi-en"><p>In addition to validity, the other dimension we care about is how important it is to make the change. A good reviewer will catch most things that are technically correct, but people care about whether a given bug is a must-fix, a should-fix, or a nit.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Code Review 正是按这个思路设计的，它会给问题贴上 <a href="https://code.claude.com/docs/en/code-review-pull-requests" target="_blank" rel="noopener"><span class="term-code">Important</span>、<span class="term-code">Nit</span> 或 <span class="term-code">Pre-existing</span></a> 标签。其中 <span class="term-code">Pre-existing</span>（历史遗留）的意思很实在：这 bug 本来就在那儿，评审员别把这口锅扣在眼前改代码的作者头上。</p></div><div class="bi-en"><p>Code Review has this exact idea, and it will tag things as <a href="https://code.claude.com/docs/en/code-review-pull-requests" target="_blank" rel="noopener">Important, Nit or Pre-existing</a>. The &quot;pre-existing&quot; tag means that the reviewer shouldn&#x27;t hold the author responsible for something that was already a bug.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最后一条分寸感：Claude Code 团队往上调召回率时，会精准停在「再往前抠就变成对评测集过拟合（overfitting），而不是真能多抓 bug」的那条线之前。</p></div><div class="bi-en"><p>Finally, the Claude Code team tunes recall up to the point where the next improvement would be overfitting to the eval rather than actually catching bugs.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">漏网之鱼，沉淀成规则（Turn misses into rules）</h3></div><div class="bi-en"><h3 class="sub-heading">Turn misses into rules</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在 Claude Code 仓库里，把漏掉的坑沉淀成规则，我们有两套路数。第一套，是从真人的代码评审意见和 PR 回滚记录里提炼共性模式。想晋升成候选规则，必须满足两个硬条件：至少在两个 PR 里反复出现过，而且光看 diff 就能认出来。接着会派三个 Agent 轮番去挑刺证伪，闯过关之后再提 PR 由真人评审拍板。</p></div><div class="bi-en"><p>In the Claude Code repo, we have two methods of turning missed cases into rules. The first is extracting patterns in human code review comments and PR reverts to identify common issues. These must occur in at least two PRs and be identifiable from a diff to be considered a potential rule. Three agents will try to disprove them, and they will be reviewed and approved by a human in a PR.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二套路数，是拿已知线上事故关联的那个 PR，让三个找 bug 的 Agent（bug finders）回去重放一遍。只要至少有两个能揪出这个 bug，就说明这是个「本来查得出来」的问题；如果连这么小的 diff 都没拦住，那这就是一块货真价实的盲区，值得写进 <span class="term-code">REVIEW.md</span> 补成规矩。</p></div><div class="bi-en"><p>The second method is replaying three bug finders against a PR that is associated with a known incident. If at least two find the bug, it&#x27;s a detectable bug. If the bug is missed on a small diff, this is a gap that is worth turning into a rule in <span class="term-code">REVIEW.md</span>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>时好时坏的不稳定测试（flaky tests）也享受同等待遇。不许 Claude 跳过它，不许加 <span class="term-code">sleep</span> 糊弄，也不许疯狂重试赌它过关。要是实在找不出根因，干脆把这条测试删了，顺手写清楚为什么删。</p></div><div class="bi-en"><p>Flaky tests get the same treatment. Claude can&#x27;t skip them, add sleeps or retry until they pass. If it can&#x27;t find the root cause, it deletes the test and writes down why.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>规则本身也得定期大扫除。测试套件、验证步骤还有各种 <span class="term-code">.md</span> 文件，只要你不拦着，就只会越长越胖——所以我们定时给它们做修剪清理。</p></div><div class="bi-en"><p>Rules need cleaning up too. Test suites, verification steps and <span class="term-code">.md</span> files only grow if you let them, so we tidy them up on a routine.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="takeaway">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">好测试，才出好结果</h2><span class="section-latin">Good tests, good results.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>一路跑下来我们摸透了一个理儿：给 Agent 配上一条反馈硬核的验证通路，局面立竿见影地不一样。把你的验证层当成一套正经系统来养——让它站在待审改动够不着的地方，拿你真在乎的线上 bug 去考它，每次漏了网就把教训写成规则免得踩第二遍坑，再定期修剪这些规则，让它们始终跑得值当。</p></div><div class="bi-en"><p>We’ve found that giving your agent a way to verify its work with a strong feedback loop makes all the difference. Treat your verification layer like you would any other system. Keep it out of reach of the changes they judge, grade them against the bugs that mattered to you, and write down lessons when they miss something so that it doesn’t happen more than once, and prune those lessons so they stay worth running.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把这些都做到位，你的活儿就彻底变了样：不再是埋头肉眼审每一份 diff，而是定义清楚什么才算「做完（done）」，再盯着验证吐出来的证据拍板——这也正是你能同时开起一大群 Claude 并行干活的底气所在。</p></div><div class="bi-en"><p>Do that and your job shifts from reading every diff to defining what “done” looks like and reviewing the evidence, which is what lets you run many Claudes at once.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. Pangram AI-detection badge showing &quot;Fully Human-Written&quot; (AI 0%, AI-assisted 0%, Human 100%) — &quot;Analysis by Pangram suggests that this text was written by a human.&quot;</span><span class="cap-zh">图 2. Pangram 文本检测徽章，显示「Fully Human-Written（纯人类撰写）」（AI 0% · AI 辅助 0% · 人类 100%）——「Pangram 分析表明，本文由人类撰写。」</span></figcaption></figure>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Addy Osmani（<a href="https://x.com/addyosmani/status/2122590683055993308" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
