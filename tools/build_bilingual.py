@@ -1358,6 +1358,28 @@ CONFIGS = [
         },
         "ornament_after": [1, 2, 3],
     },
+    {
+        "slug": "one-free-skill",
+        "zh_file": "一种新富人正在浮现一切始于一门免费技能-完整中文版.md",
+        "zh_title": "一种新富人正在浮现，一切始于一门免费技能",
+        "en_title": "A New Kind Of Rich Is Appearing. It Started With One Free Skill",
+        "author": "Zephyr",
+        "issue_no": "16",
+        "pub_date": "2026-07-05",
+        "source_url": "https://x.com/Zephyr_hg/status/2073867860254789703",
+        "meta_desc": "Zephyr 长文双语精读：一种单枪匹马却产出堪比整家公司的新富人正在浮现——拆解「把 AI 搭成真干活系统」这门免费技能的底层逻辑，以及文件夹、连接器与例行任务的落地形态。",
+        "lede_html": "工具只会越来越便宜，<strong>懂怎么驾驭工具的人</strong>却越来越值钱。把文件夹变成上下文、用连接器伸出手脚、让例行任务自动运转——市场正在按<strong>一家公司</strong>的价码，为搭系统的人买单。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("new-rich", "01", "新富人"),
+            2: ("free-skill", "02", "免费技能"),
+            3: ("why-pays", "03", "凭何值钱"),
+            4: ("still-open", "04", "窗口敞开"),
+            5: ("shape-today", "05", "系统形态"),
+            6: ("folder", "06", "从文件起"),
+        },
+        "ornament_after": [2, 4],
+    },
 ]
 
 if __name__ == "__main__":

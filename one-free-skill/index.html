@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一种新富人正在浮现，一切始于一门免费技能 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Zephyr 长文双语精读：一种单枪匹马却产出堪比整家公司的新富人正在浮现——拆解「把 AI 搭成真干活系统」这门免费技能的底层逻辑，以及文件夹、连接器与例行任务的落地形态。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#new-rich"><span class="num">01</span>新富人</a>
+  <a href="#free-skill"><span class="num">02</span>免费技能</a>
+  <a href="#why-pays"><span class="num">03</span>凭何值钱</a>
+  <a href="#still-open"><span class="num">04</span>窗口敞开</a>
+  <a href="#shape-today"><span class="num">05</span>系统形态</a>
+  <a href="#folder"><span class="num">06</span>从文件起</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>一种新富人正在浮现，一切始于一门免费技能</h1>
+    <div class="latin">A New Kind Of Rich Is Appearing. It Started With One Free Skill &middot; Zephyr</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 16 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-07-05</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/Zephyr_hg/status/2073867860254789703" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Vintage-style engraving contrasting a crowd of top-hatted traditional magnates on the left with lone operators on the right, each running an AI-emblem press pouring out piles of gold coins.</span><span class="cap-zh">封面图。复古版画风格对比：左侧是站成一排、满脸错愕的传统高帽绅士，右侧是独自站在立柱大厅里操作印有 Claude 星标压机的单干者——一人一机，金币滚滚而出。</span></figcaption></figure>
+
+<p class="lede">
+  工具只会越来越便宜，<strong>懂怎么驾驭工具的人</strong>却越来越值钱。把文件夹变成上下文、用连接器伸出手脚、让例行任务自动运转——市场正在按<strong>一家公司</strong>的价码，为搭系统的人买单。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>一种全新的富人正在悄然冒头，把周围所有人都看懵了。</p></div><div class="bi-en"><p>A new kind of rich person is appearing, and it&#x27;s confusing everyone.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>没有团队，没有投资人，也没花十年苦熬资历。单枪匹马一个人，一年攒下的身家，抵得上大多数人埋头干二十年。</p></div><div class="bi-en"><p>No team. No investors. No decade of climbing. One person, working alone, worth more in a year than most build in twenty.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们既不是走了狗屎运，也不是家里有矿。一切的起点，就只是一门技能。</p></div><div class="bi-en"><p>They didn&#x27;t get lucky and they didn&#x27;t inherit it. It started with one skill.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这门技能现在依然可以免费学——市场还没摸出给它定价的门道。</p></div><div class="bi-en"><p>That skill is still free to learn. The market hasn&#x27;t figured out how to charge for it yet.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面我就把这门技能拆开讲透：它到底是什么、凭什么这么值钱，以及为什么这扇门眼下还敞开着。</p></div><div class="bi-en"><p>Here is the skill, why it pays what it pays, and why the door is still open.</p></div></div>
+</section>
+<section class="section" id="new-rich">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">新富人</h2><span class="section-latin">The New Rich</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>收入曲线的最顶端，正在冒出一种前所未见的新现象。</p></div><div class="bi-en"><p>Something new is happening at the top of the income curve.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>过去想积累财富，要么拉团队，要么融大钱，要么老老实实熬资历爬梯子。可现在有一小撮人，单干几个月就把这事做成了。</p></div><div class="bi-en"><p>Wealth used to need a team, capital, or a long climb. A few people are building it alone, in months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们既不是手里攥着独门秘籍的程序员，也不是刚拿完一轮融资的创始人——绝大多数人起步时，就是普普通通的打工人。</p></div><div class="bi-en"><p>They aren&#x27;t coders with a secret or founders with a round. Most of them started as regular employees.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个人，一台笔记本电脑，再加一套 AI，就能干出过去一整家公司的产出。</p></div><div class="bi-en"><p>One person, a laptop, and AI producing the output of a whole company.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>三年前，这号人压根还不存在；而如今，他们正悄无声息地在各处冒出来。</p></div><div class="bi-en"><p>Three years ago this person did not exist. Now they&#x27;re appearing everywhere, quietly.</p></div></div>
+</section>
+<section class="section" id="free-skill">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">催生这一切的那门免费技能</h2><span class="section-latin">The One Free Skill That Started It</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>忘掉写代码，忘掉花哨的提示词技巧（prompting tricks），也忘掉先攒粉丝做流量。</p></div><div class="bi-en"><p>Forget coding. Forget prompting tricks. Forget building an audience.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这门技能说穿了就一句话：<strong>把 AI 搭成能干真活的系统，然后像公司管员工一样去运转它。</strong></p></div><div class="bi-en"><p>The skill is setting AI up to do real work, then running it the way a company runs staff.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们把一项工作所需的全部上下文（context）喂给 AI，指明要干的活，再让它源源不断地持续产出。</p></div><div class="bi-en"><p>They give AI the full context of the job. They point it at the work. They keep it producing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个人，就能调度一整套 AI 班底，把过去需要一整层楼员工才能干完的活全接下来。</p></div><div class="bi-en"><p>One person directs a stack of AI that does what used to take a floor of employees.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>核心门道就这么多，学会它不要你花一分钱——唯一的门槛，就是反复上手练（reps）。</p></div><div class="bi-en"><p>That&#x27;s the whole thing, and it costs nothing but reps to learn.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="why-pays">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">一门免费技能，凭什么这么值钱</h2><span class="section-latin">Why A Free Skill Pays This Much</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>报酬永远跟着产出走。掌握这门技能的人，一个人就能交出过去一整支团队的活。</p></div><div class="bi-en"><p>Pay follows output. The person with this skill produces what a team used to.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当一个人能调动起一整家公司体量的工作，市场就会按一家公司的价码给他付钱。</p></div><div class="bi-en"><p>When one human commands a company&#x27;s worth of work, the market pays them like one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>工具本身只会越来越便宜，但<strong>懂怎么驾驭工具的人，身价只会水涨船高</strong>。</p></div><div class="bi-en"><p>The tool keeps getting cheaper. The person who knows how to run it keeps getting more valuable.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>钱最终流向的是那双把 AI 搭起来、调教顺手的手，而不是 AI 自己。</p></div><div class="bi-en"><p>The money sits with the hand that sets the AI up, not the AI itself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这就是为什么一门免费的技能，正在不动声色地把一批人送上财富新台阶。</p></div><div class="bi-en"><p>That is why a free skill is quietly making people rich.</p></div></div>
+</section>
+<section class="section" id="still-open">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">为什么这扇门至今还免费敞开</h2><span class="section-latin">Why It&#x27;s Still Free And Open</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>最公平的地方就在这儿：还没人能把这道口子圈起来收过路费。</p></div><div class="bi-en"><p>Here is the fair part. Nobody has locked this down.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>没有哪个学位教这个，也没有哪家基金垄断它；全套工具算下来，不过就是个普通订阅费的价钱。</p></div><div class="bi-en"><p>No degree teaches it. No fund backs it. The tools cost about what a subscription costs.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这事拼的是练的次数，不是天赋。那些看起来像天生吃这碗饭的人，无非是比你早动了手。</p></div><div class="bi-en"><p>It takes reps, not talent. The people who look like naturals just started sooner.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这扇门之所以还敞开着，纯粹是因为绝大多数人至今还把 AI 当聊天玩具在玩。</p></div><div class="bi-en"><p>The door is open because most people still use AI like a chat toy.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>趁现在把它学会，是摆在每一个人面前、触手可及的选择。</p></div><div class="bi-en"><p>Learning it now is a decision available to anyone.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="shape-today">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">这门技能今天长什么样</h2><span class="section-latin">What The Skill Looks Like Today</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>把抽象概念剥干净，这门技能其实非常具体，这个周末你就能亲手搭出雏形——本质上，就是把 Claude 配置成能真正替你干活的运转体系。</p></div><div class="bi-en"><p>Strip away the abstraction and the skill has a shape you can build this weekend. It&#x27;s setting up Claude to run real work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>先给 Claude 建一个文件夹，把跟你业务有关的一切资料全放进去；再写一份简短的说明文件当任务简报（brief）；然后把常用工具接进来，顺手设好几项能自己定时跑起来的例行任务。</p></div><div class="bi-en"><p>You give Claude a folder that holds everything about your work. You write it a short file that briefs it. You plug in your tools and set a few jobs to run on their own.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>文件夹就是你的上下文（context），连接器（connectors）是替你伸出去的手脚，例行任务（routines）则是你不在场时照样运转的引擎。</p></div><div class="bi-en"><p>The folder is the context. The connectors are the reach. The routines are the part that runs without you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把这套东西搭出来的人，正是市场开始按“一家公司”来买单的人。</p></div><div class="bi-en"><p>The person who builds that is the one the market is starting to pay like a company.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>他们不是写代码的程序员，而是搭系统的人（system builder）。</strong></p></div><div class="bi-en"><p>Not a coder. A system builder.</p></div></div>
+</section>
+<section class="section" id="folder">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">从那个文件夹开始</h2><span class="section-latin">Start With The Folder</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这篇文章讲的技能，就是把 AI 搭起来干真活；而且整套架构完全可以拆成一块一块，逐个学会。</p></div><div class="bi-en"><p>The skill in this piece is setting AI up to run real work, and the build is learnable one piece at a time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果让我给个起点，我会从 <em>The One-Person Company Playbook</em> 开始。它会手把手带你把整套系统搭起来：装上下文的文件夹、告诉 Claude 公司怎么运转的简报、大约三十个 AI 员工岗位、各类工具连接器，以及你不在电脑前也能自动执行的定时任务。而且在动手搭任何东西之前，你会先定好公司到底卖什么。</p></div><div class="bi-en"><p>The One-Person Company Playbook is where I&#x27;d start. It walks you through the folder that holds your context, the brief that tells Claude how your company runs, about thirty AI staff roles, the connectors and the scheduled tasks that work without you there, step by step. You pick what the company sells before you build anything.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>先从那个文件夹起步，往后每一块拼图就都有了安身之处。</strong></p></div><div class="bi-en"><p><strong>Start with the folder, and every other piece has somewhere to live.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><a href="https://zephyrhq.gumroad.com/l/OnePersonCompany/ARTICLE" target="_blank" rel="noopener">用这套 Playbook 搭起你的一人公司 →</a></p></div><div class="bi-en"><p><a href="https://zephyrhq.gumroad.com/l/OnePersonCompany/ARTICLE" target="_blank" rel="noopener">Build your one-person company with the Playbook →</a></p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Zephyr（<a href="https://x.com/Zephyr_hg/status/2073867860254789703" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
