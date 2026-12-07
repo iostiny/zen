@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 工程技能图谱：构建与部署 AI 应用 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Andrew Ng 拆解 AI 工程技能图谱第一支柱「构建与部署 AI 应用」：大语言模型基础、数据锚定、Agent 系统、评测驱动开发、生产运维与机器学习基础六大核心能力。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#llm-foundations"><span class="num">01</span>模型基础</a>
+  <a href="#grounding-data"><span class="num">02</span>数据锚定</a>
+  <a href="#agentic-systems"><span class="num">03</span>智能体</a>
+  <a href="#eval-driven"><span class="num">04</span>评测驱动</a>
+  <a href="#production-ops"><span class="num">05</span>生产运维</a>
+  <a href="#ml-foundations"><span class="num">06</span>机器学习</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>AI 工程技能图谱：构建与部署 AI 应用</h1>
+    <div class="latin">AI Engineering Skills Map: Building and Deploying AI Applications &middot; Andrew Ng</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 17 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-08-21</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/AndrewYNg/status/2090840747738374568" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. AI Engineering Skills Map diagram showing AI Engineering branching into four top-level pillars — Building and deploying AI applications (highlighted), Software engineering fundamentals, Using coding agents, and Shaping the build — with Building and deploying AI applications further broken down into six core skills: LLM foundations, Grounding models with data, Building agentic systems, Evaluation-driven development, Operating in production, and Machine learning foundations.</span><span class="cap-zh">封面图。AI 工程技能图谱（AI Engineering Skills Map）总览：顶层「AI Engineering」拆成四大支柱——构建与部署 AI 应用（紫框高亮，本文主角）、软件工程基本功、驾驭编程 Agent、把控产品构建方向；其中「构建与部署 AI 应用」进一步展开为六项核心技能：大语言模型基础、用数据锚定模型、构建 Agent 系统、评测驱动开发、生产环境运维、机器学习基础。</span></figcaption></figure>
+
+<p class="lede">
+  AI 应用和传统软件最根本的差别，在于<strong>输出没法提前打包票</strong>。真正老道的 AI 工程师，靠六门硬功夫拿一群不那么靠谱的 AI 组件，攒出一套<strong>真靠谱的软件系统</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我之前<a href="https://x.com/AndrewYNg/status/2088302050706686198" target="_blank" rel="noopener">写过</a>我们整理的「AI 工程技能图谱（AI Engineering Skills Map）」，顶层归拢了四大核心能力：（一）构建与部署 AI 应用，（二）软件工程基本功，（三）驾驭编程 Agent（coding agents），以及（四）把控产品构建方向（shaping the build）。这篇就先把头一块彻底展开讲透。</p></div><div class="bi-en"><p>I previously <a href="https://x.com/AndrewYNg/status/2088302050706686198" target="_blank" rel="noopener">wrote</a> about our AI Engineering Skills Map, with the highest level skills being (i) Building and deploying AI applications, (ii) Software engineering fundamentals, (iii) Using coding agents, and (iv) Shaping the build. In this article, I will flesh out the first of them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想真正玩转 AI 应用的构建与部署，得把这六块本事握在手里：</p></div><div class="bi-en"><p>Being skilled at building and deploying AI applications means knowing:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>大语言模型基础（LLM foundations）</li><li>用数据锚定模型（Grounding models with data）</li><li>构建 Agent 系统（Building agentic systems）</li><li>评测驱动开发（Evaluation-driven development）</li><li>生产环境运维（Operating in production）</li><li>机器学习基础（Machine learning foundations）</li></ul></div><div class="bi-en"><ul><li>LLM foundations</li><li>Grounding models with data</li><li>Building agentic systems</li><li>Evaluation-driven development</li><li>Operating in production</li><li>Machine learning foundations</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这张技能图谱可不是拍脑袋画出来的，而是把海量招聘 JD、结构化专家访谈和一线调研问卷揉在一起分析提炼的结果。</p></div><div class="bi-en"><p>This map of skills was formed by analyzing a large number of job postings, structured expert interviews, and survey responses.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>AI 应用和传统软件最根本的差别，在于<strong>输出没法提前打包票</strong>。你压根猜不准大语言模型下一句会吐出什么，也拿不准监督学习算法会给出什么预测。正是这种不确定性，让搭 AI 系统比写传统软件迭代得多——你很难在动手前就把路线图画死。真正老道的 AI 工程师，都是小步快跑：先搭出一截能跑的东西，仔细扒一遍效果，再根据中间结果拍板下一步怎么试。一连串动作全跟着真实反馈走。能稳稳拿捏住「下一步往哪儿走」，你才能拿一群本身不那么靠谱的 AI 组件，攒出一套<strong>真靠谱的软件系统</strong>。要做到这一点，下面这六门功课缺一不可：</p></div><div class="bi-en"><p>The key difference between AI applications and non-AI software is that the former’s output is less predictable. You don’t know in advance what an LLM will output, or what predictions a supervised learning algorithm will make. Because of this uncertainty, building AI systems is a much more iterative process than building traditional software — it is harder to plan the process in advance. Skilled AI engineers repeatedly build a piece of software, examine it, and decide what to try next, taking a sequence of steps that are highly influenced by the intermediate results. Being able to skillfully decide what to do next allows you to create reliable software systems based on unreliable AI components. This requires knowing:</p></div></div>
+</section>
+<section class="section" id="llm-foundations">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">大语言模型基础</h2><span class="section-latin">LLM Foundations</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>大语言模型基础。</strong>摸透大语言模型怎么切分输入（tokenize）、怎么一字一字吐出结果，你心里才有底：什么时候能放手靠它，什么时候它铁定掉链子。懂了这层底细，你才知道什么时候该上多模态模型，上下文窗口（context window）里塞什么、舍什么最划算，也能把缓存命中（cache hits）、知识截止日期（knowledge cutoff）、推理力度档位（reasoning effort level）、采样参数，以及工具调用（tool calling）这类专项能力想明白。把这些基本功打牢，你才能挑出最称手的模型或模型组合，真碰上硬骨头时，也知道什么时候该祭出微调（fine-tuning）或自托管（self-hosting）这类专门手段。</p></div><div class="bi-en"><p><strong>LLM foundations.</strong> Understanding how large language models tokenize input and generate output allows you to understand when to count on them and when they may fail. It also allows you to understand when to use a multimodal model, how to make tradeoffs on what to include in the context window, and reason about cache hits, knowledge cutoff, reasoning effort level, sampling parameters, and when to use special features such as tool calling. Understanding these foundations helps you choose the right model or mix of models and apply specialized techniques when needed, such as fine-tuning or self-hosting models.</p></div></div>
+</section>
+<section class="section" id="grounding-data">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">用数据锚定模型</h2><span class="section-latin">Grounding Models with Data</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>用数据锚定模型。</strong>大语言模型想吐出干货，前提是你得喂给它靠谱的上下文。早年大家靠向量检索做 RAG 来给模型补背景，但如今「拿数据把模型摁在现实地上（grounding）」的手段早就花样翻新了一大截。比方说，你得权衡哪些信息直接塞进 Prompt、哪些干脆交给模型按需调工具去查；还得看菜下碟，挑最贴合自家数据和查询方式的数据形态——到底是上向量索引、知识图谱，还是在客户档案这类结构化数据上搭一层语义层（semantic layer）。与此同时，你还得把五花八门的原始文档（纯文本、PDF、HTML、图片）洗成模型吃得下的输入，再搭好数据管道（pipelines），让底下的料始终干净、新鲜。把这套取数工具箱摸熟了，你才真能把对路的上下文精准递到模型嘴边。</p></div><div class="bi-en"><p><strong>Grounding models with data.</strong> LLMs require good input context to produce useful outputs. RAG using vector search was an early attempt to give LLMs relevant context, but the set of techniques for grounding models with data has grown significantly. For example, you will have to decide what to include in a prompt vs. what to let an LLM retrieve on demand using tools, and which representation fits the data and search queries: a vector index, a knowledge graph, or a semantic layer over structured data (such as customer records). You’ll also turn documents (text, PDFs, HTML, images) into LLM-ready inputs and engineer pipelines to keep data clean and fresh. When you understand the menu of techniques available to get data, you are better able to give your LLM relevant context.</p></div></div>
+</section>
+<section class="section" id="agentic-systems">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">构建 Agent 系统</h2><span class="section-latin">Building Agentic Systems</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>构建 Agent 系统。</strong>Agent 系统的谱系很宽：一头是按既定步骤串起几次模型调用的固定工作流，另一头则是挂在运行底座（agent harness）上、让模型自己一轮轮拍板下一步干啥的自主 Agent。你得亲自定架构——哪几步串着跑、哪几步并行干、哪儿该老老实实写死代码、哪儿才值得请大模型出手，再把整套工作流或底座搭扎实，兜底方案（fallbacks）也得备齐。设计 Agent 循环（agent loop）时，你还得拍板：给模型开放哪些工具（包括 MCP、CLI 和沙箱执行环境），记忆架构怎么搭，长对话里怎么打理上下文，以及什么时候单 Agent 扛不住、必须上多 Agent 编排（multi-agent orchestration）。更关键的是，别让亮眼的 Demo 只停在演示阶段，得把它打磨成能放进生产环境里<strong>稳得住、信得过、守得牢</strong>的真家伙——这就绕不开护栏机制（guardrails）、对抗性输入、核心风险排查与防堵（比如数据外泄 data exfiltration），以及一整套治理体系。</p></div><div class="bi-en"><p><strong>Building agentic systems.</strong> Agentic systems range from workflows that execute a predefined sequence of LLM calls to ones based on an agent harness that lets an LLM repeatedly decide its own next step. You’ll have to choose the architecture — what steps to chain, what to parallelize, when to use code and when to use an LLM — and engineer the workflow or harness, with fallbacks. When designing the agent loop, you will also decide what tools the model can call (including MCP, CLI and sandbox execution environments), what memory architecture to use, how to manage context over long sessions, and when a task needs multi-agent orchestration instead of a single-agent architecture. You’ll also want to turn promising prototypes into reliable, safe and secure agents for production; this requires understanding guardrails, adversarial inputs, and identifying and working around key risks (such as data exfiltration), and governance.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Agent 工作流眼下迭代快得吓人，紧跟自己业务场景里冒出来的新打法也很吃香——比如语音 Agent、操作电脑的 Computer-Use Agent，或者生成式界面（generative UI）。</p></div><div class="bi-en"><p>Agentic workflows are evolving rapidly, and you will also benefit from understanding any cutting-edge techniques relevant to your application area, such as voice agents, computer-use agents, or generative UI.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="eval-driven">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">评测驱动开发</h2><span class="section-latin">Evaluation-Driven Development</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>评测驱动开发。</strong>以我的经验来看，把顶尖 AI 系统高手和普通玩家彻底拉开身位的头号本事，就是能不能靠一套严丝合缝的<strong>「评测 + 错误分析（evals/error analysis）」闭环</strong>来牵着开发走。有了这套罗盘，你才能次次把力气砸在最容易出成果的方向上，不白费工夫。说实话，这门手艺挺难练成——因为不同项目、甚至同一个项目在不同阶段，最对路的做法都大相径庭。</p></div><div class="bi-en"><p><strong>Evaluation-driven development.</strong> In my experience, the most important trait that distinguishes someone great at building AI systems is whether you can drive a disciplined evals/error analysis loop to drive development. This allows you to repeatedly focus your effort on directions that are more likely to be fruitful. I’ve found this to be a tricky skill to master, because the right approach varies significantly by project and even according to the stage of the project.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>搭出一套好用的评测体系，本身就是门极深的技术活。你得一头扎进系统的运行轨迹（traces）和真实输出里做探索性数据分析，再把产品和业务上的门道揉进去，才能定准到底该量什么指标。各种评测手段的门清程度也得跟上：什么时候用写死规则的代码评测（deterministic evaluations），什么时候让大模型当裁判（LLM-as-a-judge），什么时候必须拉真人进循环兜底（human in the loop），以及怎么反过来「评测你的评测体系」，让标尺本身跟着一起进化。把这套评测接进迭代飞轮，开发推进才会<strong>有章法、可复利，而不是蒙着眼睛碰运气</strong>。</p></div><div class="bi-en"><p>Building good evals is a deep technical skill. You might look at a system’s traces and outputs, carry out exploratory data analysis, and combine that with product and business insight to decide what to measure. You should also understand the menu of options for evals, such as when to use deterministic (code-based) evaluations, when to use an LLM-as-a-judge, and when to have a human in the loop, and how to evaluate your evals so as to keep evolving them. These evaluations then feed into an iterative process that drives further development, and makes progress systematic rather than random.</p></div></div>
+</section>
+<section class="section" id="production-ops">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">生产环境运维</h2><span class="section-latin">Operating in Production</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>生产环境运维。</strong>把 AI 软件放进线上扛流量，和伺候传统软件完全是两码事——输出难捉摸、账单烧钱快、延迟还敏感。头一件事，你得把可观测性（observability）架起来，搞清楚系统在真实用户手里到底表现咋样：紧盯效果指标、捕捉能力漂移（drift），碰上模型抽风或者对抗性提示词注入（adversarial prompt injections）这类安全事故，能第一时间扑上去灭火。落地回归测试和 CI/CD 时，比传统软件更离不开统计层面的评测，而且测试投入得多大，得照着「出一次错代价有多惨」来校准。另外，尤其等你的应用铺开到海量用户面前，怎么打出一套组合拳来压成本、砍延迟就太关键了——比如优化模型选型、做模型蒸馏（distillation）和微调，以及给冗长的 Agent 工作流瘦身。</p></div><div class="bi-en"><p><strong>Operating in production.</strong> Operating AI software is different from traditional software because of its unpredictability, cost, and latency. First, you should know how to build observability mechanisms to understand the system’s performance on real usage. You’ll track performance, detect drift, and respond quickly to model failures and security incidents such as adversarial prompt injections. Putting in place regression testing and CI/CD requires more statistical evaluations than traditional software, and the testing effort should be calibrated relative to the risk of a mistake. Additionally, it’s important to know how to select the right mix of techniques — such as model choice optimization, distillation and fine-tuning, and agentic workflow simplifications — to optimize for cost and latency, especially if your application reaches many users.</p></div></div>
+</section>
+<section class="section" id="ml-foundations">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">机器学习基础</h2><span class="section-latin">Machine Learning Foundations</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>机器学习基础。</strong>当代大语言模型本就是拿监督学习、强化学习这一套机器学习技术炼出来的。放眼我认识的高手，但凡能拿大模型干出漂亮活的工程师，对机器学习和深度学习全都有几分真功底。更何况，大批真实应用压根离不开传统机器学习——要么直接拿别人训好的模型来用，要么撸起袖子自己训一个。这就要求你熟悉主流机器学习与深度学习模型，心里有一本账，算得清准确率、训练速度和推理速度之间的取舍，也懂得怎么整理和打磨用于训练与评测的数据。至于机器学习里的<strong>偏差与方差（bias/variance）、错误分析、数据工程</strong>这些老本行概念——它们本来就是驾驭「输出充满不确定性的系统」的核心心智框架，放到今天做 AI 系统开发，依然是拍板各类决策的定盘星。</p></div><div class="bi-en"><p><strong>Machine learning foundations.</strong> Modern LLMs are built using machine learning techniques including supervised learning and reinforcement learning. Every engineer I know that’s good at building with LLMs also understands machine learning and deep learning at some depth. Additionally, many applications still require knowing how to use machine learning – either a model someone else trained or one you train yourself. This requires knowing the popular machine learning and deep learning models and tradeoffs in accuracy, training speed, inference speed, and so on, and understanding how to engineer the data needed to train and evaluate these models. The machine learning concepts of bias/variance, error analysis, and engineering your data — all of which are core mental frameworks for navigating how to work with systems with uncertain output — also remain key to making a wide range of decisions in AI system development.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-07">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">结语</h2><span class="section-latin">Closing</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>想把构建与部署 AI 系统这门手艺练到家，要啃的东西确实不少——这是一个技术纵深极厚的领域。但好消息是，你每多啃下哪怕一点点，AI 工程功力就会实打实涨一截，手里能搓出来的应用也会更让人兴奋。与这六块能力相得益彰的另一大支柱，就是软件工程基本功——下一篇，我们接着聊它。</p></div><div class="bi-en"><p>There is a lot to learn to become good at building and deploying AI systems. This is a field with significant technical depth. But every bit you learn will help you become better at AI Engineering and build more exciting applications. A strong complement to these skills is software engineering. I will write about this in a future post.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Andrew Ng（<a href="https://x.com/AndrewYNg/status/2090840747738374568" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

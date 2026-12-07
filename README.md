@@ -33,6 +33,7 @@
 - [Uber 如何评测每月百万次 Agent Skill 调用 · 双语精读](./uber-skill-evals/) — Uber Engineering 实战复盘 5,000+ Skill 分层治理、aifx、Skill Workshop、消融实验、Code Mode 与 papercut 闭环，中英对照
 - [如何变得更有野心：给手握模型之人的实操教程 · 双语精读](./ambition-tutorial/) — Felix Rieseberg 从高度（Altitude）、深度（Depth）、广度（Range）与自我效能感拆解如何放大用 AI 的野心，4 节，中英对照
 - [一种新富人正在浮现，一切始于一门免费技能 · 双语精读](./one-free-skill/) — Zephyr 谈一人公司式新富人、像管员工一样运转 AI 的免费技能，以及文件夹 / 连接器 / 例行任务三位一体架构，6 节，中英对照
+- [AI 工程技能图谱：构建与部署 AI 应用 · 双语精读](./ai-app-skills/) — Andrew Ng 拆解 AI 应用开发与部署六大核心技能（LLM 基础 / 数据锚定 / Agent 系统 / 评测驱动 / 生产运维 / 机器学习基础），6 大技能 + 技能图谱原图，中英对照
 
 ## 工程范式
 

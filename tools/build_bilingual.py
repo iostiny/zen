@@ -1380,6 +1380,28 @@ CONFIGS = [
         },
         "ornament_after": [2, 4],
     },
+    {
+        "slug": "ai-app-skills",
+        "zh_file": "AI工程技能图谱构建与部署AI应用-完整中文版.md",
+        "zh_title": "AI 工程技能图谱：构建与部署 AI 应用",
+        "en_title": "AI Engineering Skills Map: Building and Deploying AI Applications",
+        "author": "Andrew Ng",
+        "issue_no": "17",
+        "pub_date": "2026-08-21",
+        "source_url": "https://x.com/AndrewYNg/status/2090840747738374568",
+        "meta_desc": "Andrew Ng 拆解 AI 工程技能图谱第一支柱「构建与部署 AI 应用」：大语言模型基础、数据锚定、Agent 系统、评测驱动开发、生产运维与机器学习基础六大核心能力。",
+        "lede_html": "AI 应用和传统软件最根本的差别，在于<strong>输出没法提前打包票</strong>。真正老道的 AI 工程师，靠六门硬功夫拿一群不那么靠谱的 AI 组件，攒出一套<strong>真靠谱的软件系统</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("llm-foundations", "01", "模型基础"),
+            2: ("grounding-data", "02", "数据锚定"),
+            3: ("agentic-systems", "03", "智能体"),
+            4: ("eval-driven", "04", "评测驱动"),
+            5: ("production-ops", "05", "生产运维"),
+            6: ("ml-foundations", "06", "机器学习"),
+        },
+        "ornament_after": [3, 6],
+    },
 ]
 
 if __name__ == "__main__":
