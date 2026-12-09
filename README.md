@@ -39,6 +39,7 @@
 - [大事正在发生 · 双语精读](./something-big/) — Matt Shumer 写给圈外亲友的警示长文：从 GPT-5.3 Codex 与 Opus 4.6 引发的震感、METR 翻倍曲线、AI 自造下一代，到白领冲击与趁早适应的实操清单，8 节，中英对照
 - [当 Agent 替你干活，如何守住批判性思维 · 双语精读](./critical-thinking/) — Addy Osmani 拆解认知卸载 / 让渡 / 缴械光谱、理解债与意图债、验证习惯、编排税、监督悖论与日常校准练习，8 节 + 2 张原图，中英对照
 - [用不用 Agent，好文章都该这么写 · 双语精读](./good-writing/) — Addy Osmani 谈写作的三条底线（有用 / 清楚 / 是你的）、立主张去水词、重写与朗读、语音听写及 Pangram 自检，5 节 + 2 张原图，中英对照
+- [用 Claude + Blender 做出顶尖 1% 的 3D 动画 · 双语精读](./claude-blender-3d/) — Finn 拆解 7 分钟搭起 Claude + Blender MCP 本地 3D 动画流水线、50 套五大类镜头模板、12 个标杆 YouTube 频道拆解与一站式免费 Skill 包，5 节 + 5 组原图视频，中英对照
 
 ## 工程范式
 

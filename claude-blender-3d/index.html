@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用 Claude + Blender 做出顶尖 1% 的 3D 动画 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Finn 实战长文双语精读：告别千篇一律的扁平 HTML 画面与烧钱的 AI 视频抽卡，7 分钟用 Claude + Blender MCP 搭起本地 3D 动画流水线，含 50 套镜头模板与 12 个标杆 YouTube 频道拆解。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#setup"><span class="num">01</span>七分配置</a>
+  <a href="#templates"><span class="num">02</span>五十模板</a>
+  <a href="#inspo"><span class="num">03</span>十二频道</a>
+  <a href="#bonus"><span class="num">04</span>压缩彩蛋</a>
+  <a href="#get-kit"><span class="num">05</span>领取工具</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>用 Claude + Blender 做出顶尖 1% 的 3D 动画</h1>
+    <div class="latin">How to Make Top 1% 3D Animations With Claude + Blender (50+ Free Prompts) &middot; Finn</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 23 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-07</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/finnardley/status/2129835160669446371" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Three viral 3D and 2.5D animation styles side by side: a comic-outlined character in a top hat and green coat (Zelva style), a 2D cartoon figure inside a dimly lit 3D room (Ricks Clips style), and a 3D human figure alongside a full red anatomical vascular cutaway (Zack D. Films style).</span><span class="cap-zh">封面图。三种当红 3D 与 2.5D 动画风格并排展示：左为美漫描边风高礼帽绿外套角色（Zelva 风格），中为置身昏暗 3D 室内场景的 2D 卡通小人（Ricks Clips 风格），右为 3D 人体模型与通体猩红血管解剖透视并列（Zack D. Films 风格）。</span></figcaption></figure>
+
+<p class="lede">
+  扁平 HTML 画面早已被 500 个账号刷烂，AI 视频抽卡一自动化就烧穿账单。用 <strong>Claude + Blender MCP</strong> 走本地真 3D 渲染，配合 <strong>50 套模板与 12 个标杆频道</strong>，把几个月的学习成本压成七分钟。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>眼下大多数想拿 Claude 做 3D 动画的人，都还卡在扁平的 HTML / Three.js 画面里。这招一个月前确实管用，我自己当时也在发这类作品：</p></div><div class="bi-en"><p>most people trying to make 3d animations with Claude right now are stuck on flat html / three.js visuals. they worked a month ago, and i was posting them too:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>嵌入推文 <a href="https://x.com/finnardley/status/2120993184561995884" target="_blank" rel="noopener">@finnardley</a>（2026-11-12）：「刚用纯 HTML 代码让 Claude 生成了一整段动画视频——单文件 HTML 里用 JavaScript 在 Canvas 上逐帧手绘机器人、铁锈和每一颗铆钉，零外部素材；在无头浏览器里自己把帧渲染出来，自己盯着看、哪儿显得廉价就当场改掉；最后导出所有帧，用 ffmpeg 拼成完整视频。」</p></blockquote></div><div class="bi-en"><blockquote><p>Embedded post by <a href="https://x.com/finnardley/status/2120993184561995884" target="_blank" rel="noopener">@finnardley</a> (Nov 12, 2026): &quot;WOW, fable 5.2 is fucking insane… this entire video i just made was drawn and animated with full HTML code from fable … heres how claude made this: wrote ONE html file where javascript draws every frame on a canvas; drew the robot, the rust and every rivet in code, no assets; rendered its own frames in a hidden browser, looked at them and fixed what looked cheap; exported every frame and stitched them into a video with ffmpeg.&quot;</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>问题在于，现在满大街 500 个账号都在刷一模一样的扁平风，早就看腻了。要是转头去用 AI 视频生成工具（AI video generators），一旦开始批量自动化、反复重抽镜头（remaking shots）来挑能用的画面，账单很快就会炸掉——更别提画面里的文字动不动就扭曲变形，镜头也始终给不出干净利落的运镜爆发感（camera movement bursts）。</p></div><div class="bi-en"><p>the problem is 500 accounts are running the exact same flat look now. and if u switch to AI video generators instead, it gets way too expensive once u start automating them and remaking shots to get them usable (plus text warps and clips never get u clean camera movement bursts consistently).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>过去两周，我实打实烧了 2000 多美元的额度，攒出了一套能直接操控 Blender 的 Claude skill，外加 50 套提示词模板。有了这套东西，你就能直接在本地做出真正的 3D 动画，拿去发 Shorts、TikTok、知识解说、产品宣传片，或者完整的 YouTube 长视频都没问题。先看看眼下信息流里最能打的几种 3D 风格：</p></div><div class="bi-en"><p>over the last 2 weeks i spent over $2000 in credits putting together a Claude skill + 50 prompt templates that control Blender directly so u can start building real 3d animations locally for Shorts, TikToks, explainers, product promos, or full YouTube videos. look at the 3d styles dominating feeds right now:</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-01.jpg" aria-label="Figure 1"><source src="./zh/figures/fig-01.mp4" type="video/mp4"><img src="./zh/figures/fig-01.jpg" alt="Figure 1"></video><figcaption><span class="cap-en">Figure 1. Split-screen reel showcasing three dominant short-form 3D styles: painterly comic close-up (Zelva style), a 2D character sawing a railroad track ahead of an oncoming train in a 3D Blender set (Ricks Clips style), and a 3D anatomical cutaway revealing the human circulatory system (Zack D. Films style).</span><span class="cap-zh">图 1. 三分屏样片合集，展示眼下信息流里最吃香的三种短视频 3D 风格：美漫手绘质感特写（Zelva 风）、在 3D Blender 铁轨场景中迎着驶来列车锯铁轨的 2D 小人（Ricks Clips 风），以及直接切开展示人体血管系统的 3D 科普动画（Zack D. Films 风）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>（先打个预防针，这篇指南干货密度拉满，建议先收藏免得找不着。不管你是做不露脸视频（faceless videos）、Shorts、TikTok、接单剪辑，还是产品动画，这套流程都能帮你省下好几个月的 Blender 学习成本，也不用再往 AI 视频额度里白白烧钱。）</p></blockquote></div><div class="bi-en"><blockquote><p>(fair warning, this guide is packed. bookmark it now so u dont lose it. whether u make faceless videos, Shorts, TikToks, client edits, or product animations, this saves u months of trying to learn Blender or burning cash on AI video credits)</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是这篇东西真帮到你了，顺手点个赞、转一下或者引用发条推，对我帮助特别大。我折腾了好几周才搭出来、写了几个小时才整理好，你动动手指只要两秒钟。</p></div><div class="bi-en"><p>and if u get something out of it, a like, RT or quote on the post helps a ton. took me weeks to build and hours to write up, takes u 2 seconds.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="setup">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">七分钟一次性配好环境</h2><span class="section-latin">7-minute one-time setup</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>整套流程只在 Claude Desktop 里接一次就行，配好就能一直用：</p></div><div class="bi-en"><p>u only wire this up once inside Claude Desktop:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ol><li>下载免费的 Blender，装上 Blender MCP 插件。干活的时候让 Blender 在后台一直开着就行。</li><li>拉到文章最底部，从免费工具包链接里下载 <strong>finn-x-blender-mcp.zip</strong> 这个 skill 文件（别解压）。</li><li>打开 <span class="term-code">Claude -&gt; Plugins -&gt; Add -&gt; Upload Plugin</span>，直接把那个 zip 压缩包拖进去。</li><li>在 Claude 里接一个生图工具，用来先出参考静帧（ref stills）——哪个平台都能原生接入，直接扔你自己的参考图进去也行。</li><li>Claude 第一次请求接管控制 Blender 时，点一下「允许（Allow）」。</li><li>输入 <strong><span class="term-code">/finn-x-blender-mcp</span></strong>，后面跟两句话说清楚你想要什么样的 3D 镜头，回车开工。</li></ol></div><div class="bi-en"><ol><li>download Blender (free) and install the Blender MCP plugin. leave Blender open while u work.</li><li>grab the <strong>finn-x-blender-mcp.zip</strong> skill file at the end of article (dont unzip it) from the free kit link at the bottom.</li><li>open Claude -&gt; Plugins -&gt; Add -&gt; Upload Plugin -&gt; drop the zip in.</li><li>connect an image generator in Claude for the ref stills (any platform works natively, or drop in your own ref image).</li><li>click Allow the first time Claude asks to control Blender.</li><li>type <strong>/finn-x-blender-mcp</strong> + 2 sentences describing the 3d shot u want.</li></ol></div></div>
+  <div class="bi-code-single"><pre class="code-block" data-lang="text"><code>/finn-x-blender-mcp 6-second living x-ray shot of a shark using Shark.blend with thin white callout lines</code></pre></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.jpg" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. Claude Desktop workspace (&quot;Back at it, Finn&quot;) with <span class="term-code">blender-mcp</span> and <span class="term-code">higgsfield</span> connected on Opus 5.5, invoking <span class="term-code">/finn-x-blender-mcp</span> for a 4-second 3D detective case-file shot above a four-step pipeline: <span class="term-code">1. approve ref still first</span>, <span class="term-code">2. build in Blender MCP</span>, <span class="term-code">3. check 1x 4K test frame</span>, <span class="term-code">4. render 180 frames</span>.</span><span class="cap-zh">图 2. Claude Desktop 实操界面：在 Opus 5.5 下同时挂载了 <span class="term-code">blender-mcp</span> 与 <span class="term-code">higgsfield</span> 连接器，输入 <span class="term-code">/finn-x-blender-mcp</span> 要求生成一段 4 秒的侦探案卷 3D 镜头（封面页滑开露出底下的蓝图），下方列出四步工作流：<span class="term-code">1. 先拍板参考静帧</span> → <span class="term-code">2. 用 Blender MCP 搭场景</span> → <span class="term-code">3. 检查单张 4K 测试帧</span> → <span class="term-code">4. 渲染 180 帧</span>。</span></figcaption></figure>
+</section>
+<section class="section" id="templates">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">这 50 套 3D 模板里到底装了什么</h2><span class="section-latin">what u actually get inside the 50 3d templates</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这 50 套模板几乎把 Shorts、TikTok、YouTube 和商业接单里真正在用的 3D 视觉风格一网打尽了，而且你可以把里面的主体随便换成任何产品、物件或主题。从风格化短视频，到机械剖面拆解、暗黑系 3D 科普应有尽有：</p></div><div class="bi-en"><p>the 50 templates cover pretty much every 3d style people actually use across Shorts, TikTok, YouTube, and client edits, and u can swap the subject to literally any product, object, or topic. from stylized Shorts to mechanical cutaways and dark 3d explainers:</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Six-tile style showcase of the 3D templates: Zelva (Stylized 3D), Ricks Clips (2.5D in Blender), Zack D. Films (3D Explainers), Jared Owen (Mechanical 3D roller coaster), fern (Dark Cinematic 3D night-vision HUD), and <span class="term-code">/finn-x-blender-mcp</span> (4K living X-ray shark with white anatomical callouts).</span><span class="cap-zh">图 3. 模板库六宫格风格一览：Zelva 风格化 3D、Ricks Clips Blender 2.5D、Zack D. Films 3D 科普解剖、Jared Owen 机械过山车 3D、fern 暗黑电影感夜视 HUD 镜头，以及 <span class="term-code">/finn-x-blender-mcp</span> 实测出品的 4K 鲨鱼活体 X 光透视与白色标注线。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>3D 科普解说与剖面拆解（3d explainers &amp; cutaways）：</strong> 活体 X 光透视镜头（living x-ray shots）、暗色工作台上的机器/产品爆炸图（exploded views）、神经网络、DNA 双螺旋、多米诺骨牌链、微缩房间。</li><li><strong>商业、财经与 SaaS（business, finance &amp; SaaS）：</strong> 向上拔起的 3D 柱状图、股价折线图、堆叠钞票、雕塑价位带（statue price bands）、时间轴轨道、人群统计阵型、正反对比画面。</li><li><strong>叙事镜头与视觉钩子（storytelling &amp; visual hooks）：</strong> 侦探案卷桌（顶页滑开露出底下的蓝图）、HUD 扫描界面、发光灯箱台（light tables）、报纸头版头条、复古电视机画框、带白色细标注线的暗调主角物件。</li><li><strong>地图、地球仪与宏大场景（maps, globes &amp; worlds）：</strong> 棋子会自己移动的战术作战室沙盘、发光地图路线追踪、玻璃地球仪、地形低空掠过（terrain flyovers）、3D 照片视差效果（3d photo parallax）。</li><li><strong>3 秒留存小组件与动态图形（3-second retention widgets &amp; motion graphics）：</strong> 指纹扫描、地图扫描、6 位验证码、手机屏幕样机、碎裂玻璃标题卡。</li></ul></div><div class="bi-en"><ul><li><strong>3d explainers &amp; cutaways:</strong> living x-ray shots, exploded views of machines/products over a dark workbench, neural networks, dna helixes, domino chains, miniature rooms</li><li><strong>business, finance &amp; SaaS:</strong> 3d rising bar charts, stock line graphs, stacked cash, statue price bands, timeline rails, crowd stats, versus comparisons</li><li><strong>storytelling &amp; visual hooks:</strong> detective case file desks where pages slide open to reveal blueprints, HUD scans, glowing light tables, newspaper headlines, retro tv frames, dark hero objects with white callouts</li><li><strong>maps, globes &amp; worlds:</strong> tactical war room tables with moving pieces, glowing map route traces, glass globes, terrain flyovers, 3d photo parallax</li><li><strong>3-second retention widgets &amp; motion graphics:</strong> fingerprint scan, map scan, 6-digit code, phone screen mockups, shattered glass title cards</li></ul></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-04.jpg" aria-label="Figure 4"><source src="./zh/figures/fig-04.mp4" type="video/mp4"><img src="./zh/figures/fig-04.jpg" alt="Figure 4"></video><figcaption><span class="cap-en">Figure 4. Two-panel animated preview contrasting a 2D cartoon character standing in a wide stylized 3D hillside scene (left) with a 3D survival-story sequence where a character climbs a ladder into a wooden treehouse as a zombie approaches below (right).</span><span class="cap-zh">图 4. 两分屏动态预览：左侧是站在开阔 3D 山坡风景里的 2D 卡通角色，右侧是 3D 生存故事镜头——主角正顺着木梯爬上树屋，下方树林里一只僵尸步步逼近。</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="inspo">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">值得拆解的 12 个 3D 灵感频道</h2><span class="section-latin">12 YouTube channels to study for 3d inspo (and what to steal from each)</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>在敲下第一条提示词之前，先花 15 分钟看看顶尖 3D 频道是怎么掐剪辑节奏、怎么走镜头调度、怎么在前 3 秒把观众死死钩住的。下面这份就是我自己在用的灵感片单——上到坐拥 840 亿播放的 Shorts 巨无霸，下到只发了 10 条视频就起飞的潜力小号：</p></div><div class="bi-en"><p>before u run your first prompt, spend 15 minutes checking how the best 3d channels pace their cuts, frame camera moves, and hook viewers in the first 3 seconds. here&#x27;s the exact inspo list i use (from 84B-view Shorts giants down to tiny 10-video breakouts):</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. Reference channel cards for two benchmark 3D creators: fern (<span class="term-code">@fern-tv</span>, 5.8M subscribers, 774.1M total views) with moody high-contrast storytelling thumbnails, and Jared Owen (<span class="term-code">@JaredOwen</span>, 4.5M subscribers, 550.3M total views) with clean mechanical cutaway thumbnails.</span><span class="cap-zh">图 5. 两个标杆 3D 频道的参考卡片：上方是 fern（580 万订阅、累计 7.741 亿播放）的暗黑强对比叙事封面，下方是 Jared Owen（450 万订阅、累计 5.503 亿播放）的机械剖面科普封面（宇航服 11 层拆解、过山车原理与航天飞机任务）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">爆款风格化 3D 与 2.5D 短视频（viral stylized 3d &amp; 2.5d Shorts）</h3></div><div class="bi-en"><h3 class="sub-heading">viral stylized 3d &amp; 2.5d Shorts:</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong><a href="https://www.youtube.com/@zelvastudio" target="_blank" rel="noopener">Zelva</a></strong>（19 条视频，1260 万播放）：漫画/厚涂风布光加上戏剧张力拉满的机位角度，一眼就能从千篇一律的公版 3D 里跳出来。</li><li><strong><a href="https://www.youtube.com/@ricksclips3000" target="_blank" rel="noopener">Ricks Clips</a></strong>（23.1 万订阅，4.85 亿播放）：把极简的 2D 角色丢进色彩鲜活的 3D Blender 世界里（光一条铁轨主题的 Short 就干了 3300 万播放）。</li><li><strong><a href="https://www.youtube.com/@zackdfilms" target="_blank" rel="noopener">Zack D. Films</a></strong>（2990 万订阅，848 亿播放）：重点学他怎么第 1 帧就直接切进动作高潮、一句废话开场白都不留。和模板里的 Living X-Ray（活体透视）、Exploded View（爆炸图）绝配。</li></ul></div><div class="bi-en"><ul><li><strong><a href="https://www.youtube.com/@zelvastudio" target="_blank" rel="noopener">Zelva</a></strong> (19 vids, 12.6M views): stylized comic/painterly lighting + dramatic camera angles that stand out instantly from generic 3d.</li><li><strong><a href="https://www.youtube.com/@ricksclips3000" target="_blank" rel="noopener">Ricks Clips</a></strong> (231K subs, 485M views): simple 2d characters placed inside vivid 3d Blender worlds (33M views on a single railroad Short).</li><li><strong><a href="https://www.youtube.com/@zackdfilms" target="_blank" rel="noopener">Zack D. Films</a></strong> (29.9M subs, 84.8B views): study how he starts frame 1 mid-action with zero intro fluff. matches Living X-Ray and Exploded View.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">暗黑氛围感 3D 叙事与长视频节奏（moody 3d storytelling &amp; long-form pacing）</h3></div><div class="bi-en"><h3 class="sub-heading">moody 3d storytelling &amp; long-form pacing:</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong><a href="https://www.youtube.com/@fern-tv" target="_blank" rel="noopener">fern</a></strong>（580 万订阅，7.74 亿播放）：暗黑情绪打光和缓慢 3D 镜头推进（push-ins）的行业标杆。直接对应模板里的 Station Nine、Case File 和 Detective HUD。</li><li><strong><a href="https://www.youtube.com/@LEMMiNO" target="_blank" rel="noopener">LEMMiNO</a></strong>（590 万订阅，6.88 亿播放）：学他那套极简白色标注线、档案纸张滑动和克制干净的暗色地图。对应 Light Table（灯箱台）和 Map Route Trace（地图路线追踪）。</li><li><strong><a href="https://www.youtube.com/@MagnatesMedia" target="_blank" rel="noopener">MagnatesMedia</a></strong>（190 万订阅，1.95 亿播放）：商业故事类视频的头号参考——报纸头版、钞票堆叠和 3D 照片视差效果玩得炉火纯青。</li></ul></div><div class="bi-en"><ul><li><strong><a href="https://www.youtube.com/@fern-tv" target="_blank" rel="noopener">fern</a></strong> (5.8M subs, 774M views): gold standard for dark moody lighting and slow 3d camera push-ins. pairs directly with Station Nine, Case File, and Detective HUD.</li><li><strong><a href="https://www.youtube.com/@LEMMiNO" target="_blank" rel="noopener">LEMMiNO</a></strong> (5.9M subs, 688M views): study his minimal white callout lines, archival paper slides, and clean dark maps. matches Light Table and Map Route Trace.</li><li><strong><a href="https://www.youtube.com/@MagnatesMedia" target="_blank" rel="noopener">MagnatesMedia</a></strong> (1.9M subs, 195M views): best reference for business storytelling, newspaper headlines, money stacks, and 3d photo parallax.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">3D 剖面拆解、科普与地图（3d cutaways, science &amp; maps）</h3></div><div class="bi-en"><h3 class="sub-heading">3d cutaways, science &amp; maps:</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong><a href="https://www.youtube.com/@JaredOwen" target="_blank" rel="noopener">Jared Owen</a></strong>（450 万订阅，5.5 亿播放）：全 YouTube 最干净利落的机械爆炸图和带标注的 3D 剖面解说。</li><li><strong><a href="https://www.youtube.com/@neoexplains" target="_blank" rel="noopener">neo</a></strong>（300 万订阅，4.18 亿播放）：重点扒他的玻璃地球仪、地形低空掠过，以及发光的国界线与路线轨迹。</li></ul></div><div class="bi-en"><ul><li><strong><a href="https://www.youtube.com/@JaredOwen" target="_blank" rel="noopener">Jared Owen</a></strong> (4.5M subs, 550M views): cleanest mechanical exploded views and labeled 3d cutaways on YouTube.</li><li><strong><a href="https://www.youtube.com/@neoexplains" target="_blank" rel="noopener">neo</a></strong> (3.0M subs, 418M views): study his glass globes, terrain flyovers, and glowing border/route lines.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">不到 15 条视频就起飞的小号——偷开头切角，别照抄选题（tiny breakout channels under 15 videos）</h3></div><div class="bi-en"><h3 class="sub-heading">tiny breakout channels under 15 videos (steal the hook angle, not the topic):</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong><a href="https://www.youtube.com/@digdeep3d" target="_blank" rel="noopener">Dig Deep 3D</a></strong>（11 条视频，1790 万播放）：「一个［平平无奇的东西］是怎么变成［离谱硬核大工程］的」这一套爆款句式。</li><li><strong><a href="https://www.youtube.com/@pivotandpinion" target="_blank" rel="noopener">PivotAndPinion</a></strong>（8 条视频，1060 万播放）：拿 3D 机械科普切进供给稀缺的小语种市场（泰米尔语）。</li><li><strong><a href="https://www.youtube.com/@cove3d" target="_blank" rel="noopener">cove3D</a></strong>（9 条视频，610 万播放）：专讲「日常人人都会犯的小错误」的 3D 科普，观众看完顺手就会甩进群聊。</li><li><strong><a href="https://www.youtube.com/@thebuildup3d" target="_blank" rel="noopener">BuildUp 3D</a></strong>（10 条视频，290 万播放）：历史名城与地标建筑的延时建造过程（比如拉斯维加斯大道、时代广场）。</li></ul></div><div class="bi-en"><ul><li><strong><a href="https://www.youtube.com/@digdeep3d" target="_blank" rel="noopener">Dig Deep 3D</a></strong> (11 vids, 17.9M views): &quot;How a [boring thing] becomes a [crazy build]&quot; format.</li><li><strong><a href="https://www.youtube.com/@pivotandpinion" target="_blank" rel="noopener">PivotAndPinion</a></strong> (8 vids, 10.6M views): 3d machine explainers in an underserved language (Tamil).</li><li><strong><a href="https://www.youtube.com/@cove3d" target="_blank" rel="noopener">cove3D</a></strong> (9 vids, 6.1M views): &quot;everyday mistake&quot; 3d explainers people immediately send to their group chat.</li><li><strong><a href="https://www.youtube.com/@thebuildup3d" target="_blank" rel="noopener">BuildUp 3D</a></strong> (10 vids, 2.9M views): historical city and landmark time-lapse builds (Las Vegas Strip, Times Square).</li></ul></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="bonus">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">彩蛋：压缩包里还塞了哪些狠货</h2><span class="section-latin">bonus: what else is packed inside finn-x-blender-mcp.zip</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>省得你来回倒腾五六个下载包，我直接把我整套 3D 和动画技术栈全塞进了 <strong>finn-x-blender-mcp.zip</strong> 里——只传一次插件，Claude 会按你的需求自动路由到对应的引擎去干活：</p></div><div class="bi-en"><p>instead of making u juggle 5 different downloads, i merged my entire 3d &amp; animation stack directly into <strong>finn-x-blender-mcp.zip</strong> so Claude routes to the right engine automatically from one upload:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>4K Blender MCP + 50 套镜头模板：</strong> X 光透视、爆炸图、地球仪、3D 图表、地图、UI 小组件一应俱全，外带完整的搭建手册（build manual）和排障指南（triage guide）。</li><li><strong><a href="https://www.youtube.com/@ricksclips3000" target="_blank" rel="noopener">Ricks Clips</a> 2.5D/3D 迷你工作室（4.85 亿播放 · <span class="term-code">ricks-clips-studio/</span>）：</strong> 一整套 Claude + Three.js + Remotion 的迷你制片厂，内置 20 个已做好骨骼绑定（rigged）的角色、1930 年代闹市街区与杂货店 3D 场景、镜头语法规范、自动构图质检，以及轻量/完整两档打光方案。</li><li><strong>Roblox 3D Blender 与 Minecraft 3D Blender 工作流：</strong> 零成本的 Claude Code × Blender 故事动画全套跑法——正是那些狂揽 4 亿+ 播放的 Roblox 故事频道，以及前 9 条视频就冲破 1000 万播放的 Minecraft 3D Shorts 新号背后在用的同一套打法。</li><li><strong>爆款全代码动画工作流（viral full-code animation workflows）：</strong> <strong><a href="https://www.youtube.com/@kurzgesagt" target="_blank" rel="noopener">Kurzgesagt</a></strong>（40 亿播放）、<strong><a href="https://www.youtube.com/@TheInfographicsShow" target="_blank" rel="noopener">The Infographics Show</a></strong>（70 亿播放）、火柴人代码动画（Stickman code animations）以及地图科普（Map Explainers），全部直接挂在 <strong><span class="term-code">/finn-x-blender-mcp</span></strong> 里统一调度。</li></ul></div><div class="bi-en"><ul><li><strong>4K Blender MCP + 50 shot templates:</strong> x-rays, exploded views, globes, 3d charts, maps, UI widgets, plus the full build manual and triage guide.</li><li><strong><a href="https://www.youtube.com/@ricksclips3000" target="_blank" rel="noopener">Ricks Clips</a> 2.5D/3D Studio (485M views · ricks-clips-studio/):</strong> full Claude + Three.js + Remotion mini-studio with 20 rigged characters, 1930s downtown &amp; grocery store 3d sets, camera grammar, automated framing checks, and Lite/Full lighting tiers.</li><li><strong>Roblox 3D Blender &amp; Minecraft 3D Blender workflows:</strong> the exact $0 Claude Code x Blender story animation workflows behind Roblox story channels pulling 400M+ views and brand-new Minecraft 3D Shorts channels hitting 10M+ views on their first 9 uploads.</li><li><strong>viral full-code animation workflows:</strong> <strong><a href="https://www.youtube.com/@kurzgesagt" target="_blank" rel="noopener">Kurzgesagt</a></strong> (4.0B views), <strong><a href="https://www.youtube.com/@TheInfographicsShow" target="_blank" rel="noopener">The Infographics Show</a></strong> (7.0B views), Stickman code animations, and Map Explainers, all routed straight inside <strong>/finn-x-blender-mcp</strong>.</li></ul></div></div>
+</section>
+<section class="section" id="get-kit">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">免费领取一站式 Skill 与 50 套提示词</h2><span class="section-latin">get the all-in-one skill + 50 prompts (free)</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>点击这里领取 <strong>finn-x-blender-mcp.zip</strong>（全部内容已打包成单个 Claude 插件）以及完整的 50+ 提示词库：</p></div><div class="bi-en"><p>grab <strong>finn-x-blender-mcp.zip</strong> (everything bundled into one Claude plugin) + the full 50+ prompt library here:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><a href="https://finnvault-56v.pages.dev/?vault=2" target="_blank" rel="noopener">finnvault-56v.pages.dev/?vault=2</a></p></div><div class="bi-en"><p><a href="https://finnvault-56v.pages.dev/?vault=2" target="_blank" rel="noopener">finnvault-56v.pages.dev/?vault=2</a></p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Finn（<a href="https://x.com/finnardley/status/2129835160669446371" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
