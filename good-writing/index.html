@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用不用 Agent，好文章都该这么写 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Addy Osmani 写作长文双语精读：AI 可以帮你打磨句式，但好文章的底色永远是「有用、清楚、而且是你的」——从瞄准具体读者、立主张去水词、写具体讲人话、重写搭架子，到亲手落笔与用 Pangram 自检。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#useful"><span class="num">01</span>有用</a>
+  <a href="#clear"><span class="num">02</span>清楚</a>
+  <a href="#yours"><span class="num">03</span>是你的</a>
+  <a href="#making-it"><span class="num">04</span>打磨成篇</a>
+  <a href="#on-the-page"><span class="num">05</span>落到纸面</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>用不用 Agent，好文章都该这么写</h1>
+    <div class="latin">Good writing, with or without an agent &middot; Addy Osmani</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 22 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-08</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/addyosmani/status/2130198795678015606" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. &quot;Good writing, with or without an agent&quot; alongside an eight-card grid where seven identical dark gray pages contrast with a single terracotta-highlighted page of distinct lines, captioned &quot;Something only you can write&quot;.</span><span class="cap-zh">封面图。《用不用 Agent，好文章都该这么写》配八张文稿卡片网格：七张千篇一律的深灰稿纸，衬出唯一一张以赭红点亮、行距长短各异的稿纸，底下写着「只属于你的那一篇（Something only you can write）」。</span></figcaption></figure>
+
+<p class="lede">
+  模型再强，也替你定不了你是写给谁看的、你到底怎么想。好文章归根结底就三条：<strong>有用、清楚、而且是你的</strong>——偏偏最后这一条，永远得靠<strong>你亲手捏成形</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>好文章，是只有你才写得出来的东西：你的视角、你的亲历、你对某件事骨子里的热忱。要是没这几样，Agent 再怎么替你润色，也救不回来。</strong></p></div><div class="bi-en"><p><strong>Good writing is something only you can write: your perspective, your experiences, your passion for something. If you don&#x27;t have these, no amount of polish from agents will save it.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写作，归根结底是人的手艺。</p></div><div class="bi-en"><p>Writing is fundamentally a human endeavor.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们可以借工具和 AI Agent 搭把手，但真正要紧的那部分，永远得是你自己的。刚拿 Agent 帮自己写文章那会儿，我重度靠它头脑风暴、拉提纲；后来又拿它当「挑刺编辑（adversarial editor）」，专指初稿哪儿还能改得更好，顺带兼任技术审稿人。再往后模型变强了，我也试过直接让它通篇代写。效果嘛，凑合能看。可只要你肚子里没有独一份的真东西要说，Agent 根本帮不上忙：</p></div><div class="bi-en"><p>We can use tools and AI agents to help, but the important parts are always yours. When I started using agents for my own writing, I leaned on them heavily for ideation and outlining. Then I used them as an adversarial editor, to tell me where a draft could improve, and as a technical reviewer. Later, when the models got better, I tried them for full generation. It was okay. But unless you have something unique to actually say, agents won&#x27;t help:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是某个下午闲着没事，你大可以让 Claude 写一篇「怎么才算好文章」，它马上能还你一篇干干净净、语法零挑刺的成品。可换另外一个人问同样的问题，拿到的八成也是大同小异的玩意儿。<strong>如果你在这篇文章里唯一的贡献就是那句 prompt，那你写出来的东西跟谁的都没差。</strong> 真正打动人的文章，得是别人替你写不出来的那一种。</p></div><div class="bi-en"><p>If you had an empty afternoon, you could ask Claude to write an essay on what makes good writing, and you would get a clean, grammatically correct response. Someone else who asks the same question would get much the same response. <strong>If all you contribute is the prompt, your content is no different than anyone else&#x27;s.</strong> A compelling article is something only you can write.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在我看来，想让 AI 全自动写出真正像人写的文章，还有好长一段路要走。模型确实一直在进步，文笔也跟着水涨船高（看看 Opus 5.5 和它那一众同代模型就知道了），可今天你一眼还是能揪出里头的 AI 味儿。这不是说它没大踏步前进——它确实进步神速。但只要是人来读，还是能敏锐地察觉出某些用词和句式落得不对劲、差那么一口气。</p></div><div class="bi-en"><p>I think full generation in a way that really feels human is still a way off. The models keep improving and so does their writing (as you&#x27;ve seen with Opus 5.5 and friends), but you still see AI patterns in it today. That doesn&#x27;t mean it hasn&#x27;t gotten significantly better. It has. But a human reader can still pick up certain words or sentence constructions that don&#x27;t quite land the way they ought to.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>今年我也花了不少工夫琢磨怎么把 Agent 调教得更会写（不管是换模型、写 skill、喂上下文还是打磨 prompt），结果最让我意外的是：写作里机械的那部分，反而是最容易搞定的。</p></div><div class="bi-en"><p>This year I&#x27;ve also spent a lot of my time trying to get agents to write better (whether it&#x27;s with models/skills/context/prompts), and what surprised me is that the mechanical part of writing is the easiest.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我随口交代模型一句「把这稿子改得别那么端着」、「按更资深专家的口味重写一遍」，或者「照 ASD-STE100（简化技术英语，Simplified Technical English）来写」，一分钟不到就能拿到一版像模像样的稿子。真正难的，是模型干不了的那些活：把你亲身踩过的体验、亲手测出来的数据、自己搞砸过的烂摊子，还有你愿意站到台面上死磕到底的信念给写进字里行间。少了这些，你的句子再漂亮，也是一堆空壳。</p></div><div class="bi-en"><p>I can tell a model to &quot;make a draft less formal&quot;, &quot;rewrite it for someone who&#x27;s a deeper expert&quot;, or &quot;write in ASD-STE100 (Simplified Technical English)&quot; and I&#x27;ll have a decent version in a minute. The hard part is the stuff a model can&#x27;t do: capture what your personal experience was, the numbers you measured, the things you messed up, the beliefs you&#x27;re willing to defend in public. Without that, your sentences are well written but meaningless.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我到现在依然天天把 AI 当搭档使。它能帮我把自己的观点理出个眉目，搜罗整合资料，把一个宽泛的大题目收拢成一个立得住的论点，再帮我破开冰面，免得干瞪着一张白纸发呆。但兜到底，<strong>最后那把泥，还是得由人亲手捏成形。</strong></p></div><div class="bi-en"><p>I still use AI as a collaborator constantly. It helps me figure out what my perspective is, gather and synthesize research, refine a broad topic into something I can argue, and get started so I&#x27;m not looking at a blank page. But at the end of the day, <strong>you still need a human to shape the final clay.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>AI 替你定不了你是写给谁看的、你到底怎么想、别人凭什么要花时间读你这篇。说到底，我觉得好文章就三条：有用、清楚、而且是你的——偏偏最后这一条，是模型够不着的。</p></div><div class="bi-en"><p>AI can&#x27;t tell you who you&#x27;re writing for, what you think, or why people should read your article. In the end, I think good writing is useful, clear, and yours, and only the last of those is out of reach for a model.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="useful">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">有用</h2><span class="section-latin">Useful</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>心里盯着一个具体的人来写。</strong> 一篇文章，是你写给特定一群读者的：他们正处在人生的某个特定阶段，扛着某个具体的角色。</p></div><div class="bi-en"><p><strong>Write for one person you can picture.</strong> A piece written by you, to a specific audience: a specific set of people, at a specific point in their lives, in a specific set of roles.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这个人，兴许是写了三年代码、眼下正心里打鼓「我跟上 AI 的步子了吗」的工程师；也兴许就是当年的你自己——那会儿你总觉得自己文笔太糙，这辈子都不可能写出让人当回事的文章。</p></div><div class="bi-en"><p>It might be the engineer who&#x27;s been writing software for three years and now wonders if they&#x27;re keeping up well enough with AI. It might be you, back when you thought that you&#x27;d never write well enough for others to take your words seriously.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这可不是什么纸上谈兵的假设：此刻你正提笔在写，每走一步都在做取舍。这事儿怎么讲最明白？该挑什么词？从哪儿起头？这个梗响不响？一旦你企图写给「所有人」看，这些拿捏全都会发软走样。结果就是：顾着分布曲线这头需要把话讲透的新手，却把另一头早就门儿清、就盼着听点微妙门道的老手憋得抓狂。</p></div><div class="bi-en"><p>This is not hypothetical: you are, right now, writing. So you&#x27;re making decisions. What&#x27;s the best way to explain this stuff? What words should I use? Where should I start? Does this joke land? All these decisions get softer when you write to everyone. You end up helping someone at one end of the bell curve who needs clarity while frustrating someone at the other end who knows all that stuff already and is missing something subtler.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>带着明确的方向落笔，既是在帮你自己，也是在帮读者一眼看清该把脚落到哪儿。</p></div><div class="bi-en"><p>Writing with deliberate direction helps you, and it helps your reader, see which part you need to land on.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>一旦想清楚读者是谁，接着就要盘明白他们脑子里原本装着什么。</strong> 读者坐下来点开你文章的时候，脑袋里并不是一张白纸：里头有些认识是对的，有些早就过时该换茬了，还有些干脆就是个误区——而你动笔，恰恰就是为了掰正它。</p></div><div class="bi-en"><p><strong>Once you know who they are, work out what they bring.</strong> The reader has something in their head as they sit down to read. Some of it&#x27;s correct, some of it&#x27;s stale and needs replacing, and some of it&#x27;s a misconception that you&#x27;re writing to correct.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你通篇其实都在答两道题：读者手里已经有什么上下文，更要紧的是，他们还缺什么上下文？</strong></p></div><div class="bi-en"><p><strong>You&#x27;re always answering two questions: what context does the reader already have, and, crucially, what context do they need?</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一篇文章真正站得住脚的地方，就在这两者的落差里。写技术文章的人写初稿，最容易栽在这个坑里：一上来就从自己想回答的问题直奔自己想给的答案，把读者眼下究竟懂到哪一步给跳得一干二净。</p></div><div class="bi-en"><p>The piece lives in the gap between those. This is the main place writers of technical material fail in a first draft. They go straight from the question they want to answer to the answer they want to give, completely skipping what the reader actually knows already.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你的文章应该死扣一件事，用一句话讲透，而且最好一开头就亮出来。</strong></p></div><div class="bi-en"><p><strong>Your piece should center on a single thing, stated in a sentence, ideally somewhere close to the beginning.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>（哪怕写到这儿你心里直痒痒，总想「要不先铺个大背景再聊具体的？」——忍住，还是直接亮出来。）而且得亮成一个别人有理有据能跟你抬杠的说法。这就是「话题（subject）」和「主张（claim）」的区别：话题允许你把自己知道的全倒出来，写着写着就散了架；主张才会逼着你把人说服。</p></div><div class="bi-en"><p>(Even now you may feel an internal twitch that says &quot;I should start with the bigger picture before getting down to specifics.&quot; Stick with it anyway.) And state it in a way someone could reasonably argue with. That&#x27;s the difference between a subject and a claim. A subject lets you talk about everything you know, and you slowly drift. A claim makes you persuade.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>每一篇成功的非虚构文章，都应该给读者留下一颗他先前没想过的、能激起波澜的念头。不是两个，也不是五个，就一个。</p><cite>—— William Zinsser，<em>On Writing Well</em>（《写作法宝》）</cite></blockquote></div><div class="bi-en"><blockquote><p>Every successful piece of nonfiction should leave the reader with one provocative thought that he or she didn&#x27;t have before. Not two thoughts, or five, just one.</p><cite>– William Zinsser, <em>On Writing Well</em></cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而且这个主张，最好是只有你才提得出来的。我平时审自己的段落有把尺子，会反问自己一句：「这一段我要是原封不动复制粘贴到别人写同一个话题的文章里，严丝合缝吗？」要是答案是「行」，那不管它写得多行云流水，都是水词废话（fluff）。狠心削干净，只留下独一份的、原创的、值得花时间读的硬货：你测出来的数、你碰上的真事、你的反方观点、你改过主意的瞬间。</p></div><div class="bi-en"><p>The claim should be one only you could make. I have a rubric for checking my paragraphs. Ask yourself: &quot;could I copy and paste this paragraph into someone else&#x27;s article about the same topic?&quot; If the answer is yes, no matter how well written, it&#x27;s fluff. Trim it down to the unique, original, worth-reading parts: your measurement, your anecdote, your counterargument, your change of mind.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>如果一整篇初稿全是水词，那你犯的不是文笔的毛病，是内容的毛病。每一句话都得自己挣出留在纸上的资格。</strong></p></div><div class="bi-en"><p><strong>If your entire draft is fluff, you have a content problem, not a writing problem. Every sentence needs to earn its place.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大多数时候，灌水并不是因为肚子里没货，而是作者先入为主觉得「文章得写得比核心洞见长一点才像样」，或者照着见过的某种套路画瓢（想想那些不算引入的开头段、不算总结的结尾段）。把水分挤干；写一篇短小精悍的好文章，强过写一篇又臭又长的催眠稿。</p></div><div class="bi-en"><p>Most of the time, fluff isn&#x27;t a matter of too little content; it&#x27;s a matter of the writer deciding the piece needs to be longer than the core insight, or the writer imitating some formula they&#x27;ve seen (think intro paragraphs that aren&#x27;t intros, concluding paragraphs that don&#x27;t conclude). Trim the fluff; you&#x27;re better off writing a short, great piece than a long, boring one.</p></div></div>
+</section>
+<section class="section" id="clear">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">清楚</h2><span class="section-latin">Clear</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>往具体里写。<strong>你可以写错，但不能让人没法查证。</strong></p></div><div class="bi-en"><p>Be specific. <strong>You might be wrong, but you can&#x27;t be unverifiable.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>宁取具体，不取泛泛；宁取确切，不取含糊；宁取具象，不取抽象。</p><cite>—— Strunk &amp; White，<em>The Elements of Style</em>（《风格的要素》）</cite></blockquote></div><div class="bi-en"><blockquote><p>Prefer the specific to the general, the definite to the vague, the concrete to the abstract</p><cite>– Strunk &amp; White, <em>The Elements of Style</em></cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也别动不动拿「研究表明」「专家一致认为」撑场子。一这么写，你等于在逼读者盲信一个他们压根看不着的出处。要么老老实实把具体来源指出来，要么大大方方告诉读者「这就是我个人的看法」。提到事儿里头的人也一样，得落到实处。比方说，「发版延期了」，这只是陈述了一件发生过的事；「发版延期了，因为我低估了数据迁移要花的时间」，这才是一个有来龙去脉、扛得起责任的大活人。</p></div><div class="bi-en"><p>Don&#x27;t lean on &quot;studies show&quot; or &quot;experts agree&quot; either. When you do this, you make the reader trust a source they can&#x27;t really see. You should either be specific and cite a source or tell your reader it&#x27;s what you think personally. Similarly, you should be specific when you&#x27;re referring to humans in situations. For example, &quot;the release slipped&quot; is something that happened. &quot;I slipped the release because I underestimated how much time the migration would take&quot; is a person with reasons and accountability.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是实在指不出某个具体的人，就用「你」。这一个字就能直接把读者拉进对话里。</p></div><div class="bi-en"><p>If there&#x27;s no specific person who can be identified, use the word &quot;you.&quot; It makes you engage the reader directly.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>挑大白话的短词，把长句子拆开。</strong></p></div><div class="bi-en"><p><strong>Use the plain word, and break the long sentence.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>简短的词、一句只说一个意思的短句，永远比生僻长词和塞满好几层意思的长难句好读。朴素的文风，是把问题想透了之后自然长出来的；词藻堆得花里胡哨，多半说明作者自己还没想清楚到底要说什么。</p></div><div class="bi-en"><p>Short words and single-idea sentences read more easily than long words and sentences that express more than one idea. A simple style is the result of thorough thinking. Ornate prose often indicates that the writer still doesn&#x27;t have a clear picture of what they are trying to say.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>能用短词说清的，绝不用长词。</p><cite>—— George Orwell，<em>Politics and the English Language</em>（《政治与英语》）</cite></blockquote></div><div class="bi-en"><blockquote><p>Never use a long word where a short one will do</p><cite>– George Orwell, <em>Politics and the English Language</em></cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也别硬拗什么花哨比喻。什么「系统的结缔组织（the connective tissue of the system）」，什么「承重假设（a load-bearing assumption）」——明明一句话能说清的白话，非要绕三个弯。像「至关重要（crucial）」「举足轻重（pivotal）」「颠覆性（transformative）」这类词，基本约等于白写：它们只是在喊「这玩意儿可重要了」，却没讲明白到底发生了什么。重不重要，留给读者自己掂量。</p></div><div class="bi-en"><p>Don&#x27;t use fancy metaphor either. &quot;The connective tissue of the system.&quot; &quot;A load-bearing assumption.&quot; These are convoluted ways of saying something that can be said simply. &quot;Crucial,&quot; &quot;pivotal,&quot; and &quot;transformative&quot; are close to useless. They say &quot;this thing is important&quot; rather than saying what happens. Let the reader decide how important it is.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>改稿的时候，把每一段你怀疑可能多余的文字都圈出来，然后扪心自问：删掉它，这篇文章还能不能立住？</strong></p></div><div class="bi-en"><p><strong>When editing, flag every passage that you suspect might be superfluous. Then consider whether the piece still works without it.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是照样立得住，直接删。适当留点余地的词（hedges）不是不能用，但得省着用。把文章里所有的「大概」「我觉得」全剃光，读起来倒像是没人写的一样冷冰冰。有些吞吞吐吐的修饰，暴露的是作者自己对论点心里发虚——这种该删；可要是你真心拿不准，那就留着。</p></div><div class="bi-en"><p>If it does, remove it. Hedges are okay, but use them sparingly. Eliminating every &quot;probably&quot; and &quot;I think&quot; makes writing read as though it was written by no one. Some hedging is a sign the writer is uneasy about a claim; eliminate it. If the writer is genuinely unsure, leave it in.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还要提防两句没头没尾的话紧挨着摆在一起，比如：「基准测试已经饱和了。模型在线上照样翻车。」</p></div><div class="bi-en"><p>Watch out for two incomplete sentences sitting next to each other. e.g. &quot;The benchmark is saturated. The model still fails in production.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>扫一眼过去，看着挺像一段论证。可它到底在论证什么？谁是谁的因、谁是谁的果？根本看不出来。试着往两句中间塞个连词：「因为」「尽管」「所以」。要是你不靠脑补就塞不进去，那这两句话压根就没关系。拿刚才的例子来说，塞进「尽管」就通了——一补上，立马变成一条别人能拿去检验的真判断：这套基准测试已经测不出线上真正会出的问题了。</p></div><div class="bi-en"><p>On a fast scan, it reads as an argument. But what is it arguing? What causes what? It&#x27;s impossible to tell. Try to wedge a word between them: &quot;because,&quot; &quot;although,&quot; &quot;so.&quot; If it doesn&#x27;t work without you making up the relationship, there isn&#x27;t a relationship. In this case &quot;although&quot; works. Put it in and you&#x27;ve got something somebody could go and test: the benchmark isn&#x27;t tracking what ships anymore.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在其他 AI 生成的文字里，你也会撞见一模一样的伪推理，想必对「不是 X，而是 Y」、工整的三连排比、还有放之四海而皆准的空泛论断早就见怪不怪了。这些套路摆出一副正在严密论证的架势，实则啥也没证——而读者点开一篇 Agent 写的、人连改都懒得改的稿子时，头一眼扎眼的往往就是这些。</p></div><div class="bi-en"><p>You&#x27;ll see the same fake reasoning in other kinds of AI-written text and are probably used to &quot;It&#x27;s not X, it&#x27;s Y&quot;, lists of three and overly generic claims. These end up having the look of an argument you&#x27;re not actually making and happens to be one of the first things that can catch a reader&#x27;s eye when reading something an agent wrote, but a human didn&#x27;t take time to even edit.</p></div></div>
+</section>
+<section class="section" id="yours">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">是你的</h2><span class="section-latin">Yours</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>读者<strong><em>想</em></strong>看的是观点，尤其是有理有据、吃透了事儿的观点。亮出你的立场。</strong></p></div><div class="bi-en"><p><strong>People</strong> <strong><em>want</em></strong> <strong>to read opinions, especially well informed ones. Take a stance.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>对这些话题，你心里到底是怎么想的？要是你两头讨好、各打五十大板，读者一眼就能看穿，扭头就走。所以痛痛快快把你的立场摆到台面上。把你自己的偏好、拿不准的疑虑、还有没想通的问题一并摊出来，完全没毛病；之后你再去找最硬的反方论据过过招，或者干脆大大方方认下对方有理的地方。</p></div><div class="bi-en"><p>How do you really feel about topics? If you play both sides your audience is going to see through that and shy away. So tell them what your position is. It&#x27;s okay to point out any bias you have as well as any doubts or unresolved questions you have. You can then look for the best counter-argument or cede the point.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么说话就怎么写。把稿子念出声来。要是午饭桌上你绝不会这么跟同行聊天，就别往文章里写。</strong></p></div><div class="bi-en"><p><strong>Write like you speak. Read your writing aloud. If you wouldn&#x27;t say it to your peer over lunch, don&#x27;t write it.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这也是为什么英文里用缩略形式、拿「但是（but）」开头、用第一人称「我」全都顺理成章：写作本来就是两个人面对面的交流。你硬把其中一个人藏起来，等于白白扔掉了它一半的力道。</p></div><div class="bi-en"><p>That&#x27;s why it&#x27;s okay to use contractions, &quot;but&quot; at the beginning of a sentence, first person: writing is a two-person transaction. Hiding one of the people throws away half the potential.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>凡是你平时聊天时说不出口的话，绝不要写到纸上。</p><cite>—— William Zinsser，<em>On Writing Well</em>（《写作法宝》）</cite></blockquote></div><div class="bi-en"><blockquote><p>Never say anything in writing that you wouldn&#x27;t comfortably say in conversation.</p><cite>– William Zinsser, <em>On Writing Well</em></cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>更别端着演戏。别装什么博学多才，别装什么谦逊客套，也别刻意扮糙汉、或者字斟句酌地拿腔拿调。</p></div><div class="bi-en"><p>Don&#x27;t perform, either. No affectation of false erudition, false humility, roughness, or studiedness.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="making-it">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">打磨成篇</h2><span class="section-latin">Making it</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>第一句话的唯一任务，就是勾着读者去读第二句。</strong> 管用的开头，往往是一个出人意料的事实、一段有画面感的场景白描、一个扎眼的数字、一句挑事的主张，或者一个把人拽进去的提问。一上来就给主题下定义、或者交代自己「本文旨在……」，这套肯定行不通。</p></div><div class="bi-en"><p><strong>Use the first sentence to invite the second.</strong> Effective openings are often a startling fact, a scene-setting description, a number, a provocative claim, or a leading question. A definition of the topic or an explanation of your intent will not work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>往下走，每一段都得配得上把下一段引出来。</strong> 它要么接住上一段抛出的问题，要么替下一段埋好引子。有个土办法能自查：拿手盖住下面，看你能不能顺着刚读完的猜出下一步要讲什么。要是整篇文章的骨架全靠小标题硬撑着，那你写出来的是一张清单，不是一篇文章。</p></div><div class="bi-en"><p><strong>From there, each paragraph must justify the next.</strong> It should be the answer to the previous question or the setup for the next. To check, cover your writing and see if you can predict the next step. If all your structure is driven by your headings, you&#x27;ve written a list, not an essay.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>意思讲完了，就果断收笔。</strong> 糟心的结尾，多半是因为作者又兜回去把前文讲过的注意事项、避坑指南像拉清单一样复读一遍；还有些时候，是作者憋着劲想憋出一句机灵的、能让人摘抄的金句。真正利落的结尾，往往只是回到文章里提过的一个具体落点，点出它眼下依然要紧的地方，然后戛然而止。读着兴许有点突然、没给全答案，但总好过灌一碗空洞油腻的鸡汤。</p></div><div class="bi-en"><p><strong>End when the thought is complete.</strong> Often bad endings are because the author is returning to summarize a laundry list of things to avoid, be wary of, or be aware of. Other times, it&#x27;s because the writer is looking for a clever, quotable last line. Good endings often have the author returning to a concrete point from the article, pointing out what remains relevant, and stopping. It might feel abrupt and incomplete, but that&#x27;s better than vague, corny optimism.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>重写（rewriting）是重新搭架子，不是给句子打蜡抛光（smoothing）。</strong> 真正的重写，是把第三段拎到第一段去，狠心砍掉初稿里你最得意的那几句，把埋在废话堆里真正想说的那句话给刨出来。至于「抛光」——把一句粗糙却鲜活的真话磨得四平八稳、无聊透顶，把初稿里最有意思的棱角全磨平——那不叫重写。不过也别光顾着往死里砍：只做减法削出来的文章虽然挑不出毛病，却冷冰冰没人气。砍完之后，别忘了把你可能顺手削掉的那点生气、俏皮话或者画面感，再悄悄放回来。</p></div><div class="bi-en"><p><strong>Rewriting is reorganizing, not smoothing.</strong> Rewriting is moving the third paragraph to the first, deleting the most prideful part of your first draft, and finding the real sentence that&#x27;s buried in your written one. Smoothing, editing a rough, real sentence into a boring one and polishing away the interesting part of your draft, is not rewriting. Don&#x27;t just chop, though. Writing that&#x27;s only been pared down is correct but cold. After you cut, put back the life, the quip, or the picture you might have trimmed.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>重写才是写好文章的精髓：胜负全在这一步定乾坤。</p><cite>—— William Zinsser，<em>On Writing Well</em>（《写作法宝》）</cite></blockquote></div><div class="bi-en"><blockquote><p>Rewriting is the essence of writing well: it&#x27;s where the game is won or lost</p><cite>– William Zinsser, <em>On Writing Well</em></cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>发出去之前，把全文念出声过一遍。耳朵总能揪出眼睛一带而过的毛病：一段拖泥带水的废话、一个念着喘不上气的长从句、连续三句话一模一样的句式。<strong>但凡你念起来磕巴，这句子准有问题。</strong></p></div><div class="bi-en"><p>Read your writing aloud before you post it. My ear catches what my eye skips over: a plodding paragraph, an out-of-breath clause, three sentences in a row that all have the same sentence structure. <strong>If you stumble on reading it, the sentence is wrong.</strong></p></div></div>
+</section>
+<section class="section" id="on-the-page">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">落到纸面上</h2><span class="section-latin">Getting it on the page</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>从脑子里的念头走到一份定稿，路子不止一条，让 Agent 代写充其量只是其中之一。<strong>一旦你自己心里有数到底要说什么了，多半还是亲自提笔写更划算。</strong> 跟让模型吐一版初稿、再花大把力气把里头的 AI 套路一点点往外抠比起来，自己直接写反而省时间。</p></div><div class="bi-en"><p>There&#x27;s more than one way to get from what you think to a finished draft, and asking an agent to write it is only one of them. <strong>Once you know what you want to say, it&#x27;s often better to just write it yourself.</strong> You&#x27;ll spend less time than you would asking a model for a draft and then pulling the AI patterns back out of it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我本人还是语音听写（voice dictation）的死忠粉。张嘴把一整篇顺着说出来，是留住自己语感和腔调的绝佳法子。我好多篇文章都是这么「说」出来的——说完自己再收拾整理一遍，偶尔也会叫 Agent 在整理这一步搭把手。</p></div><div class="bi-en"><p>I&#x27;m also a really big fan of voice dictation. Talking out loud through a piece is a great way to preserve your own voice and style. I&#x27;ve used this approach on a number of articles. I clean it up afterward, and sometimes I&#x27;ll have an agent help with that part.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是你确实让 Agent 写了完整初稿，甚至从头到尾全让它代劳了，那我觉得你多半得花点时间跟 Pangram 打打交道。</p></div><div class="bi-en"><p>If you do have an agent write a full draft, or the whole thing end to end, I think you&#x27;d probably want to spend some time with Pangram.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我对 Pangram 算是又爱又恨：相比打一开始就自己亲手写，拿它把分数调到高分、哪怕只是调到及格线，都可能磨掉你大把时间。一路追着它更新版本下来，这坑我已经踩过好几回了。它并不完美。可单论判断一篇文章整体读上去像人写的还是像 AI 写的，它其实准得很。</p></div><div class="bi-en"><p>I kind of love and hate Pangram, because it can take a lot of time to get to a high or even a reasonable score, compared to just writing the thing yourself from the start. I&#x27;ve learned that a few times while tracking its releases. It&#x27;s not perfect. But it&#x27;s actually pretty good at telling you whether a piece of writing, overall, is likely to read as human or AI.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就我的观察，Pangram 挺吃「独特视角」和「个人经历」这一套，所以拿它当把尺子量自己特别管用——它能提醒我别忘了把这两样写进文章里，哪怕并不是每篇稿子都用得上它们。</p></div><div class="bi-en"><p>What I&#x27;ve seen is that it does pretty well at rewarding a unique perspective and personal stories, so it&#x27;s been a good check on me to make sure those are in my writing, though not everything is going to benefit from them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿 Pangram 当路标，别拿它当终点。</strong> 真正的终点，是写出带着活人温度的文字：里头装着你的价值观、你的故事、你的亲身经历。Pangram 帮我的地方就在于，要是我写着写着把这些忘在脑后，或者分量给得不够，分数立马会把我揪出来。没错，它偶尔也会误判，我这些年就撞见过几回，一般都直接发邮件反馈给他们团队了；但绝大多数时候，我觉得它点出你哪儿还能改得更好，点得都挺准。我推荐你试试看。</p></div><div class="bi-en"><p><strong>Take Pangram as a guide, not the end goal.</strong> The end goal is writing that feels authentically human: your values, your stories, your experience. Pangram helps me with that, because if I&#x27;m forgetting them or not doing a good enough job, the score calls me out. Yes, there are occasional cases where it flags things incorrectly. I&#x27;ve run into some over time and I&#x27;ve generally emailed the team, but for the most part I think it does a pretty decent job of pointing at the places you could be better. I encourage you to try it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我什么都拿 Pangram 测——从我发在 X 上的每一篇长文（所以你在我好多文章末尾都能看见一张 Pangram 得分截图），到我正在暗地里写的一本书。写书那回特别有意思：我手里有两版书稿，一版没过 Pangram，一版过了；结果在 Pangram 上得分高的那一版，恰恰塞进了多得多的个人故事。而那，正好是第一版里最缺的东西。</p></div><div class="bi-en"><p>I&#x27;ve used Pangram on everything from my articles on X, which is why you&#x27;ll see a Pangram score at the end of many of my articles, to at least one book I&#x27;m working on in the background. That one was interesting. I have a version of the book where I didn&#x27;t use Pangram and one where I did, and the one that does well on Pangram happens to have a lot more personal stories in it. That was exactly what the first version was missing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>人亲手写的文字依然分量十足，咱们得守住这份价值。你总不想读者才翻了你文章几段，就回过味来这多半是 AI 拼出来的，心里嘀咕一句：「等等，这家伙是在让我读 AI 泔水（slop）吗？他凭什么让我看这种水货？」</p></div><div class="bi-en"><p>Human writing still has a lot of value, and we need to keep it. You don&#x27;t want a reader a few paragraphs into your article to realize it&#x27;s heavily AI-generated and think, &quot;Wait, is this person asking me to read slop? Why are they asking me to read slop?&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过这事也有让人宽慰的一面。把我那本书的两版草稿摊开一对比，第二版里最抓我眼球的，恰恰是第一版里压根还没写进去的那些亲身故事。AI 模型造句的本事只会越来越溜，你尽可以借它们把句子打磨得更利索。但你文章里剩下的那部分，想往上再提一个台阶，法子跟我改书一模一样：多往里放一点你自己。说到底，当时在场的，只有你一个人。</p></div><div class="bi-en"><p>But there&#x27;s a silver lining. Comparing the two drafts of my book, what stands out to me most in the second version are the stories that weren&#x27;t yet in the first. AI models will keep getting better at constructing sentences, and you can use them to help craft those. The rest of whatever you write will still improve the same way my book did: by adding more of you. After all, only you were there.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>好文章就三条：有用、清楚、而且是你的。</strong></p></div><div class="bi-en"><p><strong>Good writing is useful, clear, and yours.</strong></p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Pangram AI text detection badge at the end of the essay: &quot;Fully Human-Written&quot; — AI 0%, AI-assisted 0%, Human 100% (&quot;Analysis by Pangram suggests that this text was written by a human.&quot;).</span><span class="cap-zh">图 1. 文末附上的 Pangram 文本检测结果截图：判定为「完全由人类撰写（Fully Human-Written）」——AI 0%、AI 辅助 0%、人类 100%（Pangram 分析显示本文由人类撰写）。</span></figcaption></figure>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Addy Osmani（<a href="https://x.com/addyosmani/status/2130198795678015606" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

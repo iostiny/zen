@@ -38,6 +38,7 @@
 - [Claude Code 团队如何思考验证 · 双语精读](./claude-code-verification/) — Addy Osmani 拆解 90% 代码由 Claude 撰写评审背后的验证哲学：端到端 / 属性 / 差分三种核心测试，以及 `verify` skill、39 条 diff 触发清单、观察模式卡口与漏网沉淀成规则的闭环，3 节 + 3 张原图，中英对照
 - [大事正在发生 · 双语精读](./something-big/) — Matt Shumer 写给圈外亲友的警示长文：从 GPT-5.3 Codex 与 Opus 4.6 引发的震感、METR 翻倍曲线、AI 自造下一代，到白领冲击与趁早适应的实操清单，8 节，中英对照
 - [当 Agent 替你干活，如何守住批判性思维 · 双语精读](./critical-thinking/) — Addy Osmani 拆解认知卸载 / 让渡 / 缴械光谱、理解债与意图债、验证习惯、编排税、监督悖论与日常校准练习，8 节 + 2 张原图，中英对照
+- [用不用 Agent，好文章都该这么写 · 双语精读](./good-writing/) — Addy Osmani 谈写作的三条底线（有用 / 清楚 / 是你的）、立主张去水词、重写与朗读、语音听写及 Pangram 自检，5 节 + 2 张原图，中英对照
 
 ## 工程范式
 

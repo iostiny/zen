@@ -1537,6 +1537,28 @@ CONFIGS = [
         },
         "ornament_after": [2, 4, 6],
     },
+    {
+        "slug": "good-writing",
+        "zh_file": "用不用Agent好文章都该这么写-完整中文版.md",
+        "zh_title": "用不用 Agent，好文章都该这么写",
+        "en_title": "Good writing, with or without an agent",
+        "author": "Addy Osmani",
+        "issue_no": "22",
+        "pub_date": "2026-12-08",
+        "source_url": "https://x.com/addyosmani/status/2130198795678015606",
+        "meta_desc": "Addy Osmani 写作长文双语精读：AI 可以帮你打磨句式，但好文章的底色永远是「有用、清楚、而且是你的」——从瞄准具体读者、立主张去水词、写具体讲人话、重写搭架子，到亲手落笔与用 Pangram 自检。",
+        "lede_html": "模型再强，也替你定不了你是写给谁看的、你到底怎么想。好文章归根结底就三条：<strong>有用、清楚、而且是你的</strong>——偏偏最后这一条，永远得靠<strong>你亲手捏成形</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("useful", "01", "有用"),
+            2: ("clear", "02", "清楚"),
+            3: ("yours", "03", "是你的"),
+            4: ("making-it", "04", "打磨成篇"),
+            5: ("on-the-page", "05", "落到纸面"),
+        },
+        "ornament_after": [0, 3],
+    },
 ]
 
 if __name__ == "__main__":
