@@ -1581,6 +1581,28 @@ CONFIGS = [
         },
         "ornament_after": [0, 2, 3],
     },
+    {
+        "slug": "game-of-money",
+        "zh_file": "如何玩转金钱这场游戏-完整中文版.md",
+        "zh_title": "如何玩转金钱这场游戏",
+        "en_title": "How to master the game of money",
+        "author": "Noah",
+        "issue_no": "24",
+        "pub_date": "2026-12-08",
+        "source_url": "https://x.com/antibearthesis/status/2130369758831034744",
+        "meta_desc": "Noah 长文双语精读：不靠预测市场，从自由月数、归零风险、4% 财富集中法则、估值陷阱与波动心理学，落到一年一天的「财富日」与一页纸《操作手册》。",
+        "lede_html": "你猜不到哪几个稀罕时刻会真正让你富有，唯一能做的，是确保当它们敲门时<strong>人还在场</strong>——每年抽出一整天「财富日」，写下属于你的一页纸<strong>操作手册</strong>，把一辈子交给复利。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("no-forecast", "01", "无需预测"),
+            3: ("get-rich-once", "03", "别归零"),
+            4: ("four-percent", "04", "百分之四"),
+            6: ("volatility", "06", "扛过波动"),
+            8: ("wealth-day", "08", "财富日"),
+            9: ("single-life", "◆", "此生一次"),
+        },
+        "ornament_after": [2, 5, 7, 8],
+    },
 ]
 
 if __name__ == "__main__":

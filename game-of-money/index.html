@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何玩转金钱这场游戏 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Noah 长文双语精读：不靠预测市场，从自由月数、归零风险、4% 财富集中法则、估值陷阱与波动心理学，落到一年一天的「财富日」与一页纸《操作手册》。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#no-forecast"><span class="num">01</span>无需预测</a>
+  <a href="#get-rich-once"><span class="num">03</span>别归零</a>
+  <a href="#four-percent"><span class="num">04</span>百分之四</a>
+  <a href="#volatility"><span class="num">06</span>扛过波动</a>
+  <a href="#wealth-day"><span class="num">08</span>财富日</a>
+  <a href="#single-life"><span class="num">◆</span>此生一次</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>如何玩转金钱这场游戏</h1>
+    <div class="latin">How to master the game of money &middot; Noah</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 24 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-08</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/antibearthesis/status/2130369758831034744" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. &quot;You only have to get rich once.&quot; paired with a minimalist geometric hourglass whose dark upper sand drains into a warm terracotta base.</span><span class="cap-zh">封面图。「你只需要富一次（You only have to get rich once.）」配一只极简几何沙漏，上方的墨黑细沙缓缓落入底部的赭红沙堆。</span></figcaption></figure>
+
+<p class="lede">
+  你猜不到哪几个稀罕时刻会真正让你富有，唯一能做的，是确保当它们敲门时<strong>人还在场</strong>——每年抽出一整天「财富日」，写下属于你的一页纸<strong>操作手册</strong>，把一辈子交给复利。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>一页纸，一年抽一天，一辈子吃复利。</em></p></div><div class="bi-en"><p><em>One page, one day a year, and a lifetime to compound.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有这么个瞬间，很多人都再熟悉不过。一个攥着你工资条的人，让你去干件你压根不想干、甚至打心眼里觉得不对劲的活儿。开口之前，你脑子里飞快扒拉了一遍账：我要是说「不」，手头这点钱能撑多久？十有八九，诚实的答案是——撑不了多久。于是你咽下那口气，说了声「好」。</p></div><div class="bi-en"><p>There&#x27;s a moment a lot of people know. Someone with power over your paycheck asks you to do something you don&#x27;t want to do, maybe something you think is wrong, and before you answer you run a quick calculation. How long could I last if I said no? Too often the honest answer is: not long. So you say yes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从没认真学过怎么跟钱打交道，真正的代价就藏在这个瞬间里。它很少表现为某一次惊天动地的大亏，而是藏在你违心点下的那一次头、一份明知该走却硬熬了好几年的工作，以及那些本该自己拍板、最后却拱手让别人替你拿主意的人生选择。</p></div><div class="bi-en"><p>That moment is what never learning about money really costs. It rarely shows up as one dramatic loss. It shows up as a yes you didn&#x27;t mean, a job you stay in a few years too long, a decision about your own life that someone else gets to make.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我从 18 岁开始投资。</p></div><div class="bi-en"><p>I started investing when I was 18.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不是因为想当专业投资人，也不是对着财报能看出花来。我入场，单纯是因为想自己说了算——我这一辈子，到底要把时间花在什么事上。</p></div><div class="bi-en"><p>Not because I wanted to become a professional investor. Not because I was fascinated by financial statements. I started because I wanted to control what I spent my life doing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我当时给自己准备了两套方案。A 方案是自己创业干出点名堂，或者一路干到某家公司的 CEO——但我心里门儿清，这事胜算未必站在我这边。B 方案简单得多：先踏踏实实打普通工，把能攒下的钱尽可能拿去投资，攒出足够多的底气，比大多数人早几十年退休。</p></div><div class="bi-en"><p>I had two plans. Plan A was to build something of my own or eventually become the CEO of a company. I knew the odds weren&#x27;t necessarily in my favor. Plan B was simpler: work ordinary jobs, invest as much of my income as possible, and accumulate enough wealth to retire decades earlier than most people.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>那会儿我哪知道哪个方案能成。但我无比确定一件事：我绝不想往后四十五年都得天天打卡上班，只因为我「不干就活不起」。投资，是我给自己多留的一条退路，多买的一张通往理想生活的门票。</p></div><div class="bi-en"><p>I didn&#x27;t know which plan would work. But I knew I didn&#x27;t want to spend the next 45 years of my life working simply because I couldn&#x27;t afford not to. Investing was my way of giving myself another chance at the life I wanted.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>偏偏这 B 方案，压根没人教。你在学校里读满十六年书，三角形面积算得滚瓜烂熟，却从没人告诉过你，一张工资条到底怎么才能变成人生的自由。于是默认脚本接管了一切：赚多少、差不多花多少，嘴上安慰自己「投资的事，以后再琢磨」。</p></div><div class="bi-en"><p>Plan B is the one nobody teaches. You can finish sixteen years of school able to find the area of a triangle and never once be shown how a paycheck turns into freedom. So the default takes over. You earn, you spend about what you earn, and you tell yourself you&#x27;ll figure out investing later.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>「以后」可不是句客套话，它是真会来的那一天。就是某个夜里，你终于点开计算器，输进自己的年龄和眼下的存款，亲眼看见那些白白溜走的年份本来能滚出多大一笔雪球。走到这一步的人一抓一大把，早早醒过味儿来的，却没几个。</p></div><div class="bi-en"><p>Later is a real place. It&#x27;s the night you finally open a calculator, type in your age and what you&#x27;ve saved, and see what the years you skipped could have done. Plenty of people end up there. Not many get there early.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这篇文章要讲的，就是怎么把你的 B 方案亲手搭起来——不管你眼下是拿 100 美元起步，还是已经管着 100 万美元。文章最后会落在一个叫「财富日（Wealth Day）」的实操日上：花一整天功夫，以后每年重复一次，最终留给你一页纸，叫你的「操作手册（Operating Manual）」。这一页纸会告诉未来的你：市场暴涨时怎么干、崩盘时怎么干、手痒想干蠢事时又该怎么按住自己。全文读完大概三十分钟。</p></div><div class="bi-en"><p>This article is about building that second plan, whether you&#x27;re starting with $100 or managing $1 million. It ends with Wealth Day: one day of work, repeated once a year, that leaves you with a single page called your Operating Manual. That page tells the future you what to do when markets rise, when they crash, and when you&#x27;re tempted to do something dumb. It&#x27;s about a 30-minute read.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我不会跟你扯市场下一步是涨是跌。我预测不了，过去半个世纪最顶尖的投资大师也预测不了。他们手里真正攥着的，是件听起来闷得多、却管用得多的家伙什：一套扛得住自己犯错的运转方式，好让他们在那些十年一遇的大机会降临时，人还在牌桌上站着。而在这套方式底下，压着一条听起来简直像编出来的股市真相。待会儿我们就聊到它。</p></div><div class="bi-en"><p>I&#x27;m not going to tell you what the market does next. I can&#x27;t, and the greatest investors of the last half-century couldn&#x27;t either. What they had instead was duller and far more useful: a way of operating that survived their own mistakes, so they were still standing when the rare big opportunity showed up. Underneath it sits one fact about the stock market that sounds made up. We&#x27;ll get there.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>先把一个概念说清。在这篇文章里，「富有」的意思是拥有你自己的时间——手里有足够多能让你底气十足说「不」的钱，同时心里清楚「多少就算够了」。这里头没有任何东西能打包票让你一定暴富，任何老实靠谱的体系都不敢许这种愿。它真正能帮你的，是挡住那些最常把普通人财富一点点掏空的坑：归零、恐慌、买贵，以及迟迟不肯起步。</p></div><div class="bi-en"><p>One definition first. Wealthy, in this article, means owning your time: enough money to say no, and knowing when you have enough. Nothing here guarantees you&#x27;ll get there, and no honest system can promise it. This one is built to stop the usual things that take wealth away from people: ruin, panic, overpaying and never starting.</p></div></div>
+</section>
+<section class="section" id="no-forecast">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">没人能预测市场，这反而是好事</h2><span class="section-latin">Nobody can predict the market. Good.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>2008 年 10 月，整个金融系统慌成一锅粥，Warren Buffett 却在《纽约时报》（The New York Times）发了篇专栏，明明白白告诉大家他正在抄底美股。就在同一篇文章里，他写道：「至于一个月后——或者一年后——股市是更高还是更低，我连一丁点儿头绪都没有。」</p></div><div class="bi-en"><p>In October 2008, with the financial system in a panic, Warren Buffett wrote an op-ed in The New York Times explaining that he was buying American stocks. In the same piece he wrote: &quot;I haven&#x27;t the faintest idea as to whether stocks will be higher or lower a month — or a year — from now.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就算没做任何预测，他照样出手买了。因为他算明白了：这些生意本身的价值高过眼前的报价，下个月大盘往哪走，压根不在他的考量范围里。</p></div><div class="bi-en"><p>He bought anyway, without a forecast. He had decided the businesses were worth more than their prices, and next month&#x27;s direction didn&#x27;t enter into it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>那些拿高薪专门干预测活儿的人，也没好到哪去。2008 年，Buffett 跟一家对冲基金公司打了个十年之赌：赌一只普普通通的标普 500（S&amp;P 500）指数基金——也就是只管把指数里 500 家美国大公司一网打尽的那种基金——十年下来能跑赢专业人士精挑细选的五组对冲基金组合。到了 2017 年底开奖，指数基金涨了 125.8%，折合年化 8.5%；那五组专业组合的年化收益，只在 0.3% 到 6.5% 之间打转。</p></div><div class="bi-en"><p>The people paid to try don&#x27;t do much better. In 2008 Buffett bet a hedge fund firm that a plain S&amp;P 500 index fund, a single fund that simply owns the 500 big US companies in that index, would beat five portfolios of hedge funds chosen by professionals over ten years. By the end of 2017 the index fund was up 125.8%, or 8.5% a year. The five professional portfolios averaged between 0.3% and 6.5% a year.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当然，Buffett 自己封神的战绩，靠的是挑个股、买生意。预测大盘和看懂一家公司，根本是两码事。前者大概率根本没有靠谱的招数，后者虽然稀缺又难练，但确确实实是真本事。</p></div><div class="bi-en"><p>Buffett himself built his record picking individual businesses. Forecasting the market and understanding a business are different skills. The first may not exist in any reliable form. The second is rare and hard, and it&#x27;s real.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>既然过去半个世纪最顶尖的大师都猜不中下一场崩盘什么时候来，那「提前躲崩盘」压根就不是你的活儿。你一直焦虑自己学不会的，其实是一门这世上谁也没掌握的绝活。</p></div><div class="bi-en"><p>If the best investors of the last half-century couldn&#x27;t call the next crash, calling crashes was never the job. You&#x27;ve been worried about failing at a skill nobody has.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以，先把预测这回事扔到一边。真正的起点小得多，也贴身得多：你攒这笔钱，到底图什么？</p></div><div class="bi-en"><p>So set prediction aside. The real starting point is smaller and more personal: what is the money for?</p></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">财富，是你敢说「不」的月数</h2><span class="section-latin">Wealth is the number of months you can say no.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Kurt Vonnegut 写过一桩轶事：他和《第二十二条军规》（Catch-22）的作者 Joseph Heller 去参加一位亿万富翁家里的派对。Heller 说，他手里有一样东西，是这位富豪主人一辈子也弄不到的——「我知道自己已经够了（The knowledge that I&#x27;ve got enough）。」2005 年，Vonnegut 把这段对话写成一首小诗，登在了《纽约客》（The New Yorker）上。</p></div><div class="bi-en"><p>Kurt Vonnegut once wrote about a party he and Joseph Heller, the author of Catch-22, attended at a billionaire&#x27;s home. Heller said he had something their host could never have: &quot;The knowledge that I&#x27;ve got enough.&quot; Vonnegut published it as a short poem in The New Yorker in 2005.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大多数人转发这段话，是当成一碗讲「知足」的鸡汤。可拿投资人的眼光一读，它其实是一条终点线。心里没有终点线，你总能给下一次豪赌找到借口：再加点杠杆、追一只更烫的热门股、在份把你耗干的工作里再多忍一年。</p></div><div class="bi-en"><p>Most people share it as a thought about gratitude. Read it as an investor and it&#x27;s a finish line. Without one, every bet can be justified: more leverage, a hotter stock, one more year at a job that&#x27;s wearing you down.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>硬币的另一面，是财富真正的用处。Morgan Housel 一直讲，钱能买到最值钱的东西，是对自己时间的掌控权；而那些研究「花钱买回时间」的学术调查，指的也是同一个方向。</p></div><div class="bi-en"><p>The other half is what wealth is for. Morgan Housel has argued that the most valuable thing money buys is control over your own time, and research on people who spend money to buy back time points the same way.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以，别光盯着账户余额，换个单位来量你的财富——<strong>自由月数（months of freedom）</strong>：哪怕从明天起一分钱工资不进账，照你现在的生活过法，能原封不动撑上几个月。</p></div><div class="bi-en"><p>So measure wealth in months of freedom: the number of months you could keep living exactly as you do now without a paycheck.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>自由月数 = 能随时动用的钱 ÷ 你每个月真实花掉的钱</strong></p></div><div class="bi-en"><p><strong>Months of freedom = money you can reach quickly ÷ what you actually spend in a month</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>打个比方，一个虚构的家庭手里攒着 15,000 美元，每月开销 3,000 美元，那他们就手握五个月的自由。这五个月，够他们辞掉一份糟心的工作、扛过一次裁员，或者安心照顾生病的家人，全程不用看任何人的脸色。</p></div><div class="bi-en"><p>A hypothetical household with $15,000 in savings that spends $3,000 a month owns five months. Five months to leave a bad job, ride out a layoff or care for someone, without asking anyone&#x27;s permission.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>算账时一定得拿你<strong>真实花出去的钱</strong>来算，别拿你「希望自己能守住的理想预算」糊弄自己。换上这个单位，有一条门道立马就显形了：把月开销砍到 2,700 美元，同样那 15,000 美元能撑到约 5.6 个月，而且省下来的 300 美元每个月还在继续往池子里蓄水。涨薪给自由月数添砖加瓦是慢功夫，压低生活成本，一刀下去能顶两倍用。</p></div><div class="bi-en"><p>Use what you really spend, not the budget you wish you lived on. The unit then makes one thing obvious. Cut spending to $2,700 and the same $15,000 lasts about 5.6 months, while the $300 no longer spent piles up every month as well. A raise adds months slowly. A lower cost of living adds them twice.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这么一来，「够了（Enough）」的概念也就落地了：它就是你想拥有的自由月数或年数，按今天的购买力折算出来的钱。它不是给你的野心套枷锁，而是划清底线——告诉你哪些险，你从今往后根本没必要再冒。在「财富日」的第 2 块（Block 2），你会亲手把属于你的那句「够了」写下来。</p></div><div class="bi-en"><p>Enough, then, is the months or years of freedom you want to own, priced in today&#x27;s dollars. It doesn&#x27;t cap your ambition. It tells you which risks you no longer need to take. You&#x27;ll write yours down in Block 2 of Wealth Day.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你这一辈子就只有这么多月份用来攒家底，可有一种错，犯一次就能把你攒的月份全数清零。</p></div><div class="bi-en"><p>You only get one lifetime of months to build with, and one kind of mistake can take all of them back.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="get-rich-once">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">你只需要富一次</h2><span class="section-latin">You only have to get rich once.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Buffett 曾把这道算术题掰开了说：不管你前面拉出多漂亮的一串正收益，只要后面乘上一个零，结果全是零。Charlie Munger 的版本更短、更狠：「别指望自己能富两次。」</p></div><div class="bi-en"><p>Buffett once put the arithmetic plainly: any string of gains, however impressive, multiplied by a single zero is zero. Charlie Munger&#x27;s version was shorter: &quot;Don&#x27;t count on getting rich twice.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>「归零」听起来总像是落在别人头上的倒霉事。</p></div><div class="bi-en"><p>A zero sounds like something that happens to other people.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可算数不讲情面。亏掉 50%，你得涨 100% 才能刚好回本；今年赚 50%、明年亏 50%，账面上可不是打平，而是实打实亏了 25%。坑挖得越深，吞掉你有限人生的年头就越狠。</p></div><div class="bi-en"><p>The arithmetic disagrees. Lose 50% and you need a 100% gain just to get back to even. Gain 50% one year and lose 50% the next, and you&#x27;re down 25%, not flat. The deeper the hole, the more of your limited years it eats.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.jpg" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Chapter 3 · Risk — The mathematics of loss: gain required to recover from portfolio drawdowns from −10% (+11.1%) to −90% (+900%), highlighting −60% (+150%) in terracotta.</span><span class="cap-zh">图 1. 第 3 章 · 风险——亏损的数学：从不同回撤幅度回到本金所需的涨幅，从 −10%（需涨 11.1%）一路陡升至 −90%（需涨 900%），其中 −60%（需涨 150%）以赭红色标出。公式：所需涨幅 = 亏损比例 ÷ (1 − 亏损比例)，未计入分红、税费与时间成本。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>深坑在市场上压根不是稀罕事。曾执掌 Fidelity 麦哲伦基金（Magellan Fund）的 Peter Lynch 统计过：美股 95 年里，跌幅达到或超过 10% 的回调足足发生了 53 次，其中 15 次跌得比 25% 还惨。Berkshire Hathaway 从 1965 年到 2025 年滚出了 19.7% 的年化复利（同期含分红的标普 500 是 10.5%），可即便强如它，股价也照样腰斩过三次，外加 1987 年 10 月那回暴跌 37.1%。Buffett 说过，这几次暴跌，就是他一辈子坚决反对借钱炒股最有力的铁证。</p></div><div class="bi-en"><p>Deep holes are normal. Peter Lynch, who ran Fidelity&#x27;s Magellan fund, counted 53 declines of 10% or more in the US market over 95 years, 15 of them 25% or worse. Berkshire Hathaway compounded at 19.7% a year from 1965 to 2025, against 10.5% for the S&amp;P 500 with dividends, and its stock still fell by roughly half or more three times, plus 37.1% in October 1987. Buffett called those drops his strongest argument against ever borrowing money to own stocks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有些坑，一蹲就是好多年。1929 年崩盘后，道琼斯指数从 381.17 点一路砸到 41.22 点，直到 1954 年 11 月才重新站回前高；就算把分红和物价下跌（通缩）全算上，投资人也熬到 1936 年底才算回本——好是好点，那也是整整七年。至于日本的日经指数（Nikkei），爬回 1989 年的山顶整整花了 34 年。</p></div><div class="bi-en"><p>Some holes last a long time. After 1929 the Dow fell from 381.17 to 41.22 and didn&#x27;t regain its old high until November 1954. Counting dividends and falling consumer prices, an investor broke even by late 1936, which is better but still about seven years. Japan&#x27;s Nikkei needed 34 years to climb back above its 1989 peak.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有句老话说得好：一个身高六英尺的汉子，趟一条平均水深五英尺的小河，结果淹死了。平均值描述的是整条河，可真正决定你生死的，是你能不能撑过最深的那道坎。</p></div><div class="bi-en"><p>There&#x27;s an old saying about the six-foot-tall man who drowned crossing a stream that was five feet deep on average. Averages describe the stream. You have to survive the deepest point.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>那种踩进深渊的滋味，我亲身尝过。2025 年 4 月，关税风波引发科技股暴跌，我的投资组合在短短两周内蒸发了差不多 60%。</p></div><div class="bi-en"><p>I know what one of those deep points feels like. In April 2025, during the tariff-driven selloff in technology stocks, my portfolio fell approximately 60% in two weeks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>账户天天创新高的时候，谁都能把「长期信仰」讲得头头是道。可眼睁睁看着一半多的身家在十四天里从屏幕上人间蒸发，那是完全另一码事。</p></div><div class="bi-en"><p>It&#x27;s easy to talk about long-term conviction when your portfolio is making new highs. It&#x27;s an entirely different experience when more than half of your money disappears on a screen in fourteen days.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>疼是真的疼。但我一毛钱没卖，对自己手里的投资也一点没动摇。那次经历给我上的一课，比哪本投资书都管用：<strong>脑子里懂什么是波动，和拿真金白银在火里烤过一遍，根本是两个世界的事。</strong></p></div><div class="bi-en"><p>It was painful. But I never sold, and I never lost conviction in my investments. That experience taught me something no investing book could have taught me quite as effectively: understanding volatility intellectually and experiencing it with your own money are two completely different things.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但这绝不是说，每次大跌硬扛到底就一定对。有时候市场砸盘，是在冲你喊话，提醒你这家公司真出毛病了。明知前提变了还不肯回头，那不叫信念，叫死犟。可如果当初买入的投资逻辑（investment thesis）一根汗毛都没伤着，光凭股价往下掉，不该就把你的逻辑砸穿。</p></div><div class="bi-en"><p>That doesn&#x27;t mean holding through every decline is the right decision. Sometimes the market is telling you something important about a business. Conviction without a willingness to reconsider your assumptions is just stubbornness. But if your investment thesis remains intact, a falling share price alone shouldn&#x27;t be enough to destroy it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我讲这段经历，绝不是鼓动你也去配一个动不动能跌六成的组合。再说了，大跌时能不能选择「拿住」，前提是没人拿枪逼你交筹码——没有融资追缴（margin call），没有等着救命的账单，没有火烧眉毛的死线。要是别人替你定了什么时候必须卖，你的信念再铁也白搭。</p></div><div class="bi-en"><p>That&#x27;s my experience, not a recommendation to run a portfolio that can fall that far. And holding through a drop is only a choice when nothing forces your hand: no margin call, no bill that needs the money, no deadline. Conviction can&#x27;t help you if something else decides when you sell.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>好在，那些最容易把人打回原形的坑，压根用不着预测就能提前绕开：借钱投资；玩自己没吃透的期权或杠杆产品；把身家重仓压在一家公司上，尤其是给你发工资的那家；把两三年内就要用的钱扔进股市；手里不留现金垫子，一裁员就被迫在地板价割肉。避开这些雷，只差你提前立好规矩——第 3 块的「归零排查（Zero Audit）」会带着你一条条过筛子。</p></div><div class="bi-en"><p>The common ways to hit zero don&#x27;t take a forecast to avoid. Borrowing to invest. Options or leveraged products you don&#x27;t fully understand. Too much in one company, especially the one that pays your salary. Money you&#x27;ll need in a couple of years sitting in stocks. No cash cushion, so a layoff forces you to sell at the bottom. Avoiding them only takes deciding in advance, and the Zero Audit in Block 3 walks you through each one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>守住安全底线，还会给你带来第二份大礼。2008 年雷曼兄弟（Lehman Brothers）倒台后那 25 天全市场吓破胆的时候，Berkshire 一口气砸出 156 亿美元扫货——这笔钱之所以拿得出来，全靠它平时忍住没把弓拉满。<strong>防守，是给进攻攒弹药。</strong> 牛市里看起来游手好闲的现金，到了崩盘时，往往是你唯一能拿去抄底的子弹。</p></div><div class="bi-en"><p>Staying safe pays a second time. In the 25 days of panic after Lehman Brothers failed in 2008, Berkshire put $15.6 billion to work, money it had because it had refused to stretch beforehand. Safety is what pays for offense. The cash that looks lazy in a boom is often the only money you can use to buy in a crash.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>活下来，只是让你站上了起跑线。往后真正拉开差距的，藏在金融学最反直觉的一个发现里。</p></div><div class="bi-en"><p>Staying alive gets you to the starting line. What happens after that comes down to one of the strangest findings in finance.</p></div></div>
+</section>
+<section class="section" id="four-percent">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">到底是谁创造了财富</h2><span class="section-latin">Who actually creates the money.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>2018 年，金融学教授 Hendrik Bessembinder 发了一篇论文，题目看着实在基础得有点可笑：《股票跑赢国库券了吗？》（Do stocks outperform Treasury bills?）。他把美国主数据库里从 1926 年到 2016 年的每一只普通股，从头到尾拉出来算了一遍总账。</p></div><div class="bi-en"><p>In 2018 the finance professor Hendrik Bessembinder published a paper with a question that sounds too basic to need asking: &quot;Do stocks outperform Treasury bills?&quot; He checked every common stock in the main US database from 1926 to 2016.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>结果让人跌破眼镜：大多数股票，压根没跑赢。</p></div><div class="bi-en"><p>Mostly, they don&#x27;t.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这批股票里，超过一半从上市到退市的整个生命周期里，赚得还不如一个月期美国国库券——也就是市场上最无聊、最接近现金的玩意儿。拿国库券当基准线一扣，这九十年里整个美股市场创造的全部净财富，全出自表现最顶尖的那 <strong>4%</strong> 公司。</p></div><div class="bi-en"><p>The majority of those stocks returned less over their lifetimes than one-month Treasury bills, the dullest, most cash-like investment there is. Measured against those Treasury bills, all the net wealth the US stock market created over that period came from the best-performing 4% of companies.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. Every common US stock, 1926–2016 — Four percent: a 10×10 grid with 4 terracotta squares illustrating Hendrik Bessembinder&#x27;s 2018 JFE study that all net wealth above one-month Treasury bills came from the top 4% of companies.</span><span class="cap-zh">图 2. 1926–2016 年全部美国普通股——百分之四：10×10 格阵中仅有 4 格亮起赭红，直观呈现 Hendrik Bessembinder（2018 年《Journal of Financial Economics》）的发现：美股相对一个月期国库券创造的全部净财富，都来自最头部的 4% 公司。底部提示：「这项研究描述的是过去，并不证明谁能提前挑出下一个 4%。」</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>就 4%。闭着眼睛随便抓一只股票，从头拿到尾，历史数据告诉你，大概率连躺平吃现金利息都跑不过。</p></div><div class="bi-en"><p>Four percent. Pick a stock at random, hold it for its whole life on the market, and history says you were more likely than not to trail cash.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>乍一听，这简直像是在劝你别碰股市。可凑近了细品，它恰恰给投资界吵了半个世纪的老架画上了句号——因为它一语道破了为什么争论双方其实都对。</p></div><div class="bi-en"><p>It sounds like an argument against stocks. Look closer and it settles the oldest fight in investing, because it shows why both sides are right.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>既然全部财富都浓缩在极少数巨头手里，而你又没法提前稳稳认出哪几家是真龙，最理性的招数就是「我全都要」。买一只覆盖面广、费率低廉的指数基金，管它最后哪家杀出重围，只要在指数里，它就跑不出你的掌心。Vanguard 创始人 Jack Bogle 一辈子都在帮普通投资人讲透这个道理。</p></div><div class="bi-en"><p>If a tiny minority of companies creates all the wealth, and you can&#x27;t reliably tell which ones in advance, the rational move is to own all of them. A broad, low-cost index fund makes sure you hold the giants among the stocks it tracks, whoever they turn out to be. Jack Bogle, the founder of Vanguard, spent his career making that case for ordinary investors.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可恰恰是同一条事实，也成了「精选个股」最有分量的论据。既然财富高度集中，你根本不需要次次猜对，只要逮住寥寥几家出类拔萃的好生意，然后拿得够久，就够改变命运。Lynch 就爱挂在嘴边：一辈子抓到那么几只十倍股（ten-bagger），就足够吃喝不愁了。Buffett 在 2022 年致股东信里回望自己近六十年的投资生涯，也说真正起决定作用的「大概也就十二个真正漂亮的决定——算下来差不多每五年才碰上一个」。</p></div><div class="bi-en"><p>The same fact is the best argument for careful stock picking. If wealth is that concentrated, you don&#x27;t need to be right very often. You need to find a few exceptional businesses and hold them long enough to matter. Lynch liked to point out that a handful of stocks rising tenfold is enough for a lifetime. Buffett, looking back over nearly six decades in his 2022 letter, counted &quot;about a dozen truly good decisions – that would be about one every five years.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而且这绝不是美股独一份的怪脾气。2023 年，Bessembinder 和三位合著者又把账本扩到全球，扫了 1990 年到 2020 年间超过 64,000 只股票，画出来的形状一模一样：全球股市创造的全部净财富，大概就集中在 <strong>2.4%</strong> 的公司手里。</p></div><div class="bi-en"><p>This isn&#x27;t an American quirk, either. A 2023 follow-up by Bessembinder and three co-authors, covering more than 64,000 stocks around the world from 1990 to 2020, found the same shape: about 2.4% of companies accounted for all the net wealth created.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过得先泼盆冷水，因为很多人听到这儿就开始上头了。这项研究扒的是后视镜，它可没证明谁能提前一眼相中下一个 4%；第 1 章那场对冲基金十年赌局，就足以提醒你，哪怕是拿高薪的专业机构，想干这活儿有多难。高度集中只能说明「为什么大赢家这么值钱」，可没告诉你「谁会是下一个赢家」。</p></div><div class="bi-en"><p>One caution, because this is where people get carried away. The study describes the past. It doesn&#x27;t show that anyone can spot the next 4% in advance, and the hedge fund bet from Chapter 1 is a reminder of how hard that is even for professionals. Concentration explains why the winners matter. It doesn&#x27;t tell you who they&#x27;ll be.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就连日历上的日子，也是歪到一边去的。J.P. Morgan 算过一笔账：2006 年到 2025 年间，往标普 500 里放 10,000 美元一路不动，最后能滚成 80,619 美元；可要是你偏偏错过了这二十年里涨得最猛的那 10 天，到手就只剩 35,866 美元——更要命的是，这 10 个大涨日里，有 6 天就紧挨着跌得最惨的那 10 天前后两周之内。当然，要是能精准躲掉最惨的那几天，收益会更炸裂；前提是这世上真有人能提前分清哪天是坑、哪天是肉。</p></div><div class="bi-en"><p>Even the calendar is lopsided. J.P. Morgan calculated that $10,000 in the S&amp;P 500 from 2006 through 2025 grew to $80,619, but only $35,866 if you missed the 10 best days, and six of those days came within two weeks of the 10 worst. Dodging the worst days would help even more, which would be great advice if anyone could tell the two apart in advance.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>整个市场的财富，是极少数公司撑起来的；而你的财富，大概率也系在寥寥几个关键决定上。对指数投资人来说，就是早点开始、持续往里投、别中途下车；对选股人来说，则是早早认出那几门好生意、仓位配得合理，以及拿得住、别赚了点小钱就急着下牌桌。第 4 块会帮你搞清楚，你到底属于哪一种人。</p></div><div class="bi-en"><p>A few companies built the market&#x27;s wealth. Yours will most likely come down to a few decisions. For an index investor, those are starting, contributing and staying in. For a stock picker, they&#x27;re the handful of businesses you recognize early, size sensibly and refuse to sell too soon. Block 4 will help you work out which one you are.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只是，想早早认出它们，远比听起来难得多。</p></div><div class="bi-en"><p>And recognizing them early is harder than it looks.</p></div></div>
+</section>
+<section class="section" id="sec-05">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">看对未来，照样可能亏钱</h2><span class="section-latin">You can be right about the future and still lose money.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>1999 年互联网泡沫烧得最旺的时候，Buffett 做了场演讲，后来登在《财富》（Fortune）杂志上。当时台下人人坚信互联网会改变世界，而且他们确实猜对了。可 Buffett 却把大伙儿拉回去看了两项同样改变过世界的技术：汽车重塑了整个美国人的生活，可成百上千家车企最后尸骨无存；从 1919 年算起的二十年间，冒出来大概 300 家飞机制造商，活到最后的屈指可数；至于全美所有航空公司截至 1992 年合计替股东赚了多少钱？用他的原话来说：「零。彻底的零。」</p></div><div class="bi-en"><p>In 1999, at the height of the internet boom, Buffett gave a talk that Fortune later published. Everyone in the room believed the internet would change the world, and they were right. He pointed them to two earlier technologies that had changed it too. Cars remade American life, yet hundreds of car makers disappeared. Of roughly 300 aircraft makers in the two decades from 1919, only a handful survived. And the money made by all US airlines as of 1992 was, in his words, &quot;zero. Absolutely zero.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他想点透的道理很简单：<strong>改变世界，和替股东赚钱，根本是两码事。</strong> 真正作数的，是某一家具体公司到底有没有护城河（competitive advantage），以及这条护城河能守多久。</p></div><div class="bi-en"><p>His point was that changing the world and paying shareholders are different achievements. What matters is whether a particular company has a competitive advantage, and how long it can keep it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>光有增长，口袋里并不会自动进钱。只有公司每新投出去一块钱，都能赚回漂漂亮亮的回报，增长才算数。</p></div><div class="bi-en"><p>Growth by itself doesn&#x27;t pay you. It helps only when each new dollar a company invests earns a good return.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接下来，就是你掏的买价。1964 年 12 月 31 日，道琼斯指数收在 874.12 点；到了 1981 年 12 月 31 日，收在 875.00 点。这整整 17 年里，美国名义经济总量暴涨了 370%，企业卖出去的东西翻了几番，可股票价格愣是在原地踏步——很大程度上，就是因为长期国债收益率从大约 4% 一路飙过了 15%。</p></div><div class="bi-en"><p>Then there&#x27;s the price you pay. On December 31, 1964, the Dow closed at 874.12. On December 31, 1981, it closed at 875.00. Over those 17 years the economy&#x27;s nominal output grew 370%. Businesses sold far more, and stockholders went nowhere on price, largely because long-term government bond yields climbed from about 4% to more than 15%.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>1999 年大顶那会儿，一项调查问投资经验不到五年的新手，未来十年指望股市年化赚多少，大家张口就是 22.6%。Buffett 泼了盆冷水，估算出未来 17 年大概也就年化 6%。结果呢？从 1999 年 11 月算到 2016 年，道琼斯扣除费用前的年化回报大约是 5.9%——算是严丝合缝。真正值得刻在脑门上的，不是他算得有多准，而是那 22.6% 的幻想和冷冰冰的现实之间，隔着多深一条沟。</p></div><div class="bi-en"><p>At the 1999 peak, investors with less than five years of experience told a survey they expected 22.6% a year for the next decade. Buffett forecast about 6% a year for the next 17 years. By 2016 the Dow had returned about 5.9% a year since November 1999, before costs, so the match is approximate. The gap between 22.6% and reality is the part worth remembering.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>X 公司：好公司遇上坏价格（一个虚构案例）</strong></p></div><div class="bi-en"><p><strong>Company X: a great company at the wrong price (a made-up example)</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>假设 X 公司眼下市值 2,000 亿美元，一年净利润 40 亿美元，市盈率（P/E）整整 50 倍。假定你未来 10 年想拿到 10% 的年化回报；为了算账利索，先不管分红和股本变动。下面所有数字都是为讲清道理设的假设，不构成任何预测。</p></div><div class="bi-en"><p>Company X is worth $200 billion and earns $4 billion a year, a price of 50 times earnings. Assume you want 10% a year for 10 years, and, to keep it simple, ignore dividends and changes in share count. Every number here is an assumption picked for illustration, not a forecast.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>要兑现 10% 的年化回报，10 年后 X 公司的市值必须站上大约 5,187 亿美元（2,000 亿 × 1.1^10）。</li><li>假定 10 年后市场冷静下来，只愿给它更寻常的 20 倍市盈率，那它届时得赚到约 259 亿美元净利润——差不多是今天利润的 6.5 倍。</li><li>这意味着，它的利润必须连续十年每年狂奔约 20.6%。</li><li>现在假设你眼光毒辣，押中了它真是家好公司，利润以非常扎实健康的 12% 年增速一路涨到约 124 亿美元。可只要估值倍数回落到 20 倍，公司市值也就值约 2,485 亿美元。算下来，你拿了整整十年的年化回报，只有区区 2.2%。</li></ul></div><div class="bi-en"><ul><li>To deliver that, Company X must be worth about $518.7 billion in 10 years ($200 billion × 1.1^10).</li><li>Assume that in 10 years investors pay a more ordinary 20 times earnings. Then it has to earn about $25.9 billion, roughly 6.5 times today&#x27;s profit.</li><li>That takes earnings growth of about 20.6% a year for a decade.</li><li>Now suppose you&#x27;re right that it&#x27;s a great company, and earnings grow a very healthy 12% a year to about $12.4 billion. If the multiple drifts down to 20, the company is worth about $248.5 billion. Your return: about 2.2% a year.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大势你看对了，这笔投资却栽了。</p></div><div class="bi-en"><p>The prediction was right. The investment wasn&#x27;t.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.png" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Chapter 5 · Valuation — A great company. A terrible price: a 10-year hypothetical chart (starting index = 100) showing 12%/yr earnings growth yielding only 2.2%/yr investment return as the P/E compresses from 50× to 20×, well below the 10%/yr target.</span><span class="cap-zh">图 3. 第 5 章 · 估值——好公司，坏价格：10 年模拟走势图（起始指数 = 100）。即便公司盈利以 12%/年稳健增长（灰黑实线），在市盈率从 50 倍逐步压缩到 20 倍的过程中，投资者的实际回报仅剩 2.2%/年（赭红实线），远低于 10%/年的目标线（浅褐虚线）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>这正是顶尖选股高手拉开身位的地方。Buffett 1989 年总结过自己的转折：用合理价格买一家了不起的公司，远胜过用便宜价格买一家平庸的公司。真本事在于把三件事放一块儿掂量：竞争优势能不能长久、增长赚回来的钱是不是盖过投入成本，以及眼下的股价是不是早就把好消息透支干净了。一个人一辈子哪怕把这三关啃透那么几回，手里攥着的都是真金白银。到第 6 块，你会把自己持有的每一只股票都拉来过一遍这道考题。</p></div><div class="bi-en"><p>This is where skilled stock pickers earn their edge. Buffett summed up his own shift in 1989: a wonderful company at a fair price beats a fair company at a wonderful price. The skill is judging three things together: whether the advantage will last, whether growth earns more than it costs, and whether the price already assumes all of it. Someone who can do that well, even a few times in a lifetime, has something valuable. In Block 6 you&#x27;ll run every stock you own through the same test.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你看对了未来，照样可能亏钱——因为股价早就抢在你前面，把赌注压上去了。</p></div><div class="bi-en"><p>You can be right about the future and still lose. The price bet on it first.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而且，就算你用公道价买进了一门顶好的生意，还得熬得住拿在手里——偏偏市场隔三岔五就来一阵狂风，像专门冲着把你晃下车来的。</p></div><div class="bi-en"><p>And even a great business bought at a fair price still has to be held, through stretches that seem designed to shake you loose.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="volatility">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">股价跌了，先问到底变了什么</h2><span class="section-latin">When the price falls, ask what changed.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>橡树资本（Oaktree Capital）联合创始人 Howard Marks 反复强调：投资人真正该怕的，是<strong>永久性本金损失（permanent loss）</strong>，而不是账面上蹿下跳的起伏。一只股票跌掉 40% 后来又涨回来，只要你没割肉，赔进去的只是时间，不是本金。可话说回来，不是每一回下跌都能爬起来。有时候股价往下砸，是市场嗅到了真不对劲：客户在跑、毛利在薄、护城河在一点点塌方。这时候下跌本身就是信号，你决策卡上写的那条「改主意条款（change-my-mind clause）」，就是为这一刻备着的。</p></div><div class="bi-en"><p>What investors should actually fear is permanent loss, not the ups and downs, as Howard Marks, the co-founder of Oaktree Capital, has long argued. A stock that falls 40% and later recovers has cost you time, not capital, as long as you didn&#x27;t sell. But not every drop recovers. Sometimes a falling price is the market noticing something real: customers leaving, margins shrinking, a competitive edge wearing away. Then the drop is information, and the change-my-mind clause on your decision card exists for that moment.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而只要公司本身好端端的，真正的风险就从企业身上，转移到了拿股票的人身上。</p></div><div class="bi-en"><p>When the business is fine, the risk moves to the person holding it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>晨星（Morningstar）常年做一项对比：把基金自己跑出来的收益率，和买这只基金的投资人真正落袋的收益率（受买卖时点影响）摆在一块儿看。截至 2025 年的十年里，基金整体年化回报是 9.9%，可投进去的每一块钱平均只赚到 8.7%。晨星估算，这道因择时进出漏掉的缺口，合计高达约 3.8 万亿美元。这里头确实有一部分来自完全合理的正常操作，比如每月发工资定投或者再平衡，晨星自己也提醒别把它一棍子打成「散户太傻」。可你仔细看缺口是在哪儿撑大的：在波动最剧烈的那五分之一基金里，基金年化 8.0%，投资人只到手 5.8%；而在走势最平稳的那五分之一里，基金 11.6%，投资人拿到 11.2%。</p></div><div class="bi-en"><p>Morningstar regularly compares the returns funds earn with the returns their own investors get, which depend on when people buy and sell. In the 10 years through 2025, funds in aggregate returned 9.9% a year. The average dollar invested in them earned 8.7%. Morningstar estimates the timing effects behind that gap at about $3.8 trillion. Some of it comes from perfectly sensible habits, like investing part of every paycheck or rebalancing, and Morningstar warns against reading it as a story about &quot;dumb money.&quot; But watch where it grows. In the most volatile fifth of funds, investors earned 5.8% a year while the funds returned 8.0%. In the calmest fifth: 11.2% against 11.6%.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.png" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Chapter 6 · Investor behavior — The hidden cost of volatility: Morningstar Mind the Gap 2026 (10 years ended Dec 31, 2025) comparing Fund return vs. Investor return across Most volatile fifth (8.0% vs. 5.8%, 2.2 pp gap), All funds (9.9% vs. 8.7%, 1.2 pp gap), and Least volatile fifth (11.6% vs. 11.2%, 0.4 pp gap).</span><span class="cap-zh">图 4. 第 6 章 · 投资者行为——波动的隐性代价：援引晨星《Mind the Gap 2026》（截至 2025 年底的十年数据），对比基金回报与投资者实际回报。波动最大的前五分之一基金缺口达 2.2 个百分点（8.0% vs 5.8%），全部基金为 1.2 个百分点（9.9% vs 8.7%），而最平稳的后五分之一仅有 0.4 个百分点（11.6% vs 11.2%）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>波动本身不是风险，它只是扳机。</strong> 永久性亏损，发生在「暂时的下跌」撞上了「坐不住的人」的那一秒。</p></div><div class="bi-en"><p>Volatility isn&#x27;t the risk. It&#x27;s the trigger. The permanent loss happens when a temporary drop meets a person who can&#x27;t sit still.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>暗暗发誓「下次我一定硬气点」，是最不顶用的计划——因为真正到了崩盘那天拍板的，可不是此刻心平气和读文章的你。真正管用的办法，是干脆把临场拍板的权力从那个人手里收走。Brigitte Madrian 和 Dennis Shea 研究过一家大公司：公司把 401(k) 养老计划从「员工主动申请加入」改成了「默认自动加入」，新员工参与率一口气从 37.4% 蹿到了 85.9%。谁也没突然变自律，只是<strong>默认选项</strong>换了。</p></div><div class="bi-en"><p>Resolving to be braver next time is a weak plan, because the person deciding in a crash isn&#x27;t the calm one reading this. What works is taking the decision away from them. Brigitte Madrian and Dennis Shea studied a large company that switched its 401(k) plan from opt-in to automatic enrollment. Participation among newer employees jumped from 37.4% to 85.9%. Nobody became more disciplined. The default changed.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>更深一层的缘由，藏在 2013 年《科学》（Science）杂志发表的一篇研究里。研究者调查了 19,000 多名 18 岁到 68 岁的人，发现大家都很爽快地承认自己过去十年变化特别大，却偏偏觉得未来十年自己不会怎么变。学者给这毛病起了个名字，叫「历史终结错觉（end of history illusion）」。未来的你，会有不一样的恐惧、不一样的诱惑，看同一条新闻也会读出完全不一样的味儿。</p></div><div class="bi-en"><p>The deeper reason is in a 2013 study in Science of more than 19,000 people aged 18 to 68. It found that people readily admit they changed a lot over the past decade, yet expect to change very little over the next one. The researchers called it the end of history illusion. The future you will have different fears, different temptations and a different read of the news.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>把规矩写给一个陌生人看。到了崩盘那天，那个陌生人就是你自己。</strong> 第 7 块的「崩盘家书（Crash Letter）」，就是专门写给那个人的。</p></div><div class="bi-en"><p>Write your rules for a stranger. In a crash, the stranger is you. The Crash Letter in Block 7 is written for exactly that person.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可问题是，该照谁的规矩立？那些投资界的传奇大师，给出来的建议南辕北辙，偏偏个个都说得在理。</p></div><div class="bi-en"><p>Whose rules, though? The legends of investing gave very different advice, and they were all right.</p></div></div>
+</section>
+<section class="section" id="sec-07">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">大师们意见相左，是因为听众根本不是同一批人</h2><span class="section-latin">The legends disagreed because they were talking to different people.</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Buffett 早年师从 Benjamin Graham，专捡便宜到离谱的烟蒂股，后来却转向了重仓少数几家「了不起的公司」。可他几十年如一日，劝绝大多数普通人去买低费率指数基金，甚至在 2013 年股东信里直接晒出了给妻子信托留的遗嘱：「10% 的现金买短期政府债券，90% 买一只费率极低的标普 500 指数基金。」</p></div><div class="bi-en"><p>Buffett moved away from his teacher Benjamin Graham&#x27;s statistical bargains toward concentrated stakes in what he called wonderful companies. Yet he spent decades telling most people to buy low-cost index funds, and in his 2013 letter he shared the instructions he had written for a trust for his wife: &quot;Put 10% of the cash in short-term government bonds and 90% in a very low-cost S&amp;P 500 index fund.&quot;</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这看似拧巴的矛盾，他在 1993 年股东信里早就一口气解开了。他认为，没能力评估企业价值的投资人，只要老老实实定期定投指数基金，就能跑赢大多数专业机构——「当『笨钱』认清了自己的局限，它就不再笨了。」反过来，要是你真能找出五到十家自己吃得透、价格又公道的好公司，那压根不需要按教科书那样到处分散。</p></div><div class="bi-en"><p>He resolved the apparent contradiction in his 1993 letter. Investors who can&#x27;t evaluate businesses, he argued, can beat most professionals simply by buying an index fund regularly: &quot;when &#x27;dumb&#x27; money acknowledges its limitations, it ceases to be dumb.&quot; Investors who can find five to ten sensibly priced companies they understand have no need for conventional diversification.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>建议好不好使，全看是说给谁听的；而摸清自己到底站在哪条线上，连顶尖高手都免不了看走眼。Lynch 后来就坦承，1997 年他明明一眼看懂了 Amazon 的生意，却还是错过了，因为自己脑子不够活络，没能认出新形态里藏着的大机会。Buffett 在 1992 年信里定下的考题，正是你能不能实打实地划清「自己不懂的那一块」在哪儿。</p></div><div class="bi-en"><p>The advice depends on who&#x27;s receiving it, and where you stand can be hard to see, even for the best. Lynch later admitted that he passed on Amazon in 1997 although the business was easy to understand, because he wasn&#x27;t flexible enough to see the opportunity in its new form. Buffett&#x27;s test, from his 1992 letter, was how realistically you define what you don&#x27;t know.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以，这篇文章既不逼你去选股，也不摁着你只买指数。老实说，靠谱的投资路子至少有三条，每一条对合适的人来说都是理性之选：</p></div><div class="bi-en"><p>So this article won&#x27;t tell you to pick stocks or to index. There are at least three honest ways to invest, and each is a rational answer for a particular person:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>指数筑基型（The Index Builder）</strong>：借低费率指数基金把整个市场打包买下来，把精力全放在提收入、攒本金和稳稳留在牌桌上。这就是那类认清边界、绝不装懂的「懂分寸」投资人。</p></div><div class="bi-en"><p><strong>The Index Builder</strong> owns the whole market through low-cost funds and puts their energy into income, savings and staying the course. This is the &quot;know-nothing&quot; investor who refuses to be dumb about it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>核心加信念型（The Core-and-Conviction investor）</strong>：大头资金稳稳放进指数核心仓（index core），再留出一小块设了上限的卫星仓（sleeve），专门拿来投几家自己下苦功研究透的公司——仓位控死，哪怕看走眼也能毫发无损地活下来。</p></div><div class="bi-en"><p><strong>The Core-and-Conviction investor</strong> keeps most of their money in that index core, plus a limited sleeve for a few businesses they&#x27;ve studied seriously, sized so that being wrong is survivable.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>企业分析型（The Business Analyst）</strong>：手里每只股票的赚钱门道和护城河都能讲得清清楚楚，而且拿得出连续好几年扛得住指数考验的实盘战绩。这就是真懂行的投资人，有意只重仓五到十家公司。</p></div><div class="bi-en"><p><strong>The Business Analyst</strong> can explain each holding&#x27;s economics and competitive advantage, and has a record that holds up against an index over several years. This is the know-something investor, who might own five to ten businesses on purpose.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这三种类型没有高低贵贱之分。真正花大价钱买教训的，是明明是这一型，却错把自己当成了另一型。第 4 块的自测镜子，就是帮你照清楚自己今天站在哪一格。</p></div><div class="bi-en"><p>None of these is a ranking. The expensive mistake is being one type while believing you&#x27;re another. Block 4&#x27;s self-test helps you think through which you are today.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不管你归哪一类，都躲不开同一场大考：你周围的人个个听起来都笃定得不行。Howard Marks 在备忘录里反复讲过，跟着大流走，绝不可能赚到超额回报；而特立独行的入场券，就是你得忍受在别人眼里「显得很蠢」，有时候一显得就是好几年。这代价，只有仓位控得住的人扛得起。</p></div><div class="bi-en"><p>Whichever type you are, you&#x27;ll face the same test: everyone around you will sound sure. You can&#x27;t earn unusual results while behaving like everyone else, a point Howard Marks has made in his memos, and the price of being different is looking wrong, sometimes for years. That&#x27;s survivable only if you&#x27;re sized for it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Buffett 那句名言「别人贪婪我恐惧，别人恐惧我贪婪」，当成一份白纸黑字的计划来执行，比指望临场靠心情硬撑强一百倍。市场历来比新闻早转弯得多。就像他 2008 年说的那句：「等你真看见知更鸟飞回来，春天早就过完了。」想在那个节骨眼上稳稳扣动扳机，唯一靠谱的办法，是早就提前定好：买什么、买多少、跌到什么价出手。</p></div><div class="bi-en"><p>Buffett&#x27;s famous line about being fearful when others are greedy works far better as a plan than as a mood. Markets have tended to turn well before the news does. As he put it in 2008, &quot;if you wait for the robins, spring will be over.&quot; The only reliable way to act in that moment is to have decided earlier what you&#x27;d buy, how much and at what price.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>独立思考的另一半，是为了<strong>对的理由</strong>果断认错改口。2020 年 Berkshire 一口气清仓了美国四大航空公司，理由直白：航空业的世界变了，变到连它自己都看不清以后会怎样。这笔卖出到底明不明智，至今还有人吵翻天；但人家给出的依据，是生意本身变了天，而不是股价跌了。</p></div><div class="bi-en"><p>Independence also means changing your mind for the right reason. In 2020 Berkshire sold its entire stakes in four major US airlines, explaining that the world had changed for airlines in ways it couldn&#x27;t yet see. People still argue about whether the sale was smart. The reason given was a change in the business, not a falling stock price.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这两半合起来，全指向同一件事——<strong>提前做决定</strong>：大家都吓疯了的时候你怎么出手，以及公司出现哪些硬事实会证明你看错了。这些活儿，都得趁风平浪静的日子落在纸面上，赶在用得着之前备好。「财富日」，就是干这事的那一天。</p></div><div class="bi-en"><p>Both halves come down to deciding in advance: what you&#x27;ll do when everyone panics, and which facts about a business would prove you wrong. That work happens on paper, on a quiet day, before you need it. Wealth Day is that day.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="wealth-day">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">财富日</h2><span class="section-latin">Wealth Day</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>「财富日（Wealth Day）」大概是六小时实打实的活儿（中间含休息），现在先做一次，以后往后余生每年做一次。干完这一天，你会带走一样东西：属于你的「操作手册（Operating Manual）」——就一页纸，让未来的你不用咬牙硬装勇敢，照着念就能执行。这一节建议单独收藏，以后你每年都会翻回来用。</p></div><div class="bi-en"><p>Wealth Day is about six hours of actual work, with breaks, done once now and then once a year for the rest of your life. You walk away with one thing: your Operating Manual, a single page your future self can follow without needing to feel brave. Save this section on its own. It&#x27;s the part you&#x27;ll come back to.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. The day at a glance — Wealth Day: vertical schedule from Block 0 (Gather everything, 15 min) through Block 8 (Operating Manual, 20 min, highlighted in terracotta), totaling 350 minutes (&quot;about six hours of actual work, with breaks&quot;).</span><span class="cap-zh">图 5. 全日日程一览——财富日（Wealth Day）：从 Block 0（汇总家底，15 分钟）到以赭红标出的 Block 8（操作手册，20 分钟）的九段纵向时间轴，总计 350 分钟（「含休息约六小时实操」）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">全日一览（The day at a glance）</h3></div><div class="bi-en"><h3 class="sub-heading">The day at a glance</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>Block 0 · 汇总家底（15 分钟）</strong> → 把所有账户余额、负债和账单收拢到一处</li><li><strong>Block 1 · 资产负债表与现金跑道（45 分钟）</strong> → 算出净资产、现金跑道、储蓄率</li><li><strong>Block 2 · 「够了」与自由月数（45 分钟）</strong> → 写下你的那句「够了宣言」</li><li><strong>Block 3 · 归零排查（45 分钟）</strong> → 揪出能把你打回原形的风险，定好补漏方案</li><li><strong>Block 4 · 收益缺口审计与诚实镜子（60 分钟）</strong> → 照出你属于哪种投资人</li><li><strong>Block 5 · 组合蓝图（45 分钟）</strong> → 定好资金分层、仓位上限与自动定投</li><li><strong>Block 6 · 决策卡（45 分钟）</strong> → 每只个股一张卡，立下「无卡不买」铁律</li><li><strong>Block 7 · 崩盘家书与铁律（30 分钟）</strong> → 写好跌到心理线才拆封的那封信</li><li><strong>Block 8 · 操作手册（20 分钟）</strong> → 浓缩成最终那一页纸</li></ul></div><div class="bi-en"><ul><li>Block 0. Gather everything (15 min) → every balance, debt and bill in one place</li><li>Block 1. Balance sheet and runway (45 min) → net worth, runway, savings rate</li><li>Block 2. Enough and months of freedom (45 min) → your Enough sentence</li><li>Block 3. Zero Audit (45 min) → the risks that could reset you, and their fixes</li><li>Block 4. Gap audit and honest mirror (60 min) → your investor type</li><li>Block 5. Portfolio blueprint (45 min) → your layers, limits and automatic contributions</li><li>Block 6. Decision cards (45 min) → a card for every stock, and &quot;No card, no buy&quot;</li><li>Block 7. Crash Letter and rules (30 min) → the letter you open at your chosen drawdown</li><li>Block 8. Operating Manual (20 min) → the one page</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>先把日子定下来。挑一个本来就会让你琢磨「时间」的日子特别顺手，比如你的生日。动手之前，先把明年的那一天写进日历里。</p></div><div class="bi-en"><p>Pick the date first. A day that already makes you think about time works well, like your birthday. Put next year&#x27;s date in your calendar before you start.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>三条基本规矩：全程只用一个笔记本或一份文档；对自己绝对说真话，反正这东西除了你谁也看不见；<strong>当天严禁交易</strong>——哪怕你今天拿定主意要买、要卖、要挪钱，先记在纸上，等明天心跳平稳了再动手。</p></div><div class="bi-en"><p>Three ground rules. Use one notebook or one document. Be honest, because nobody else will see it. And don&#x27;t trade today: if you decide to buy, sell or move money, write it down and do it tomorrow, with a calmer pulse.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面每一块，拿 100 美元起步的新手都能照着做，大多数模块末尾还附了给老手看的几句提醒。文里出现的所有数字（现金垫子留几个月、仓位上限、冷静期几天、自测分数线）全都只是<strong>参考值</strong>，不是死法律，也没谁能替你定死。每个参考值后面都给了背后的道理，方便你按自家情况调。不管最后定了什么数，把你的选择和理由一并写下来。</p></div><div class="bi-en"><p>Every block works for someone starting with $100, and most end with a short note for experienced investors. Every number below (the cash cushion, the limits, the waiting periods, the test cutoffs) is an example setting, not a law and not a rule anyone can set for you. Each comes with its reasoning so you can change it. Write down the setting you choose and why.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>为了让全套流程看得见摸得着，咱们全程跟着一位虚构的投资人 <strong>Alex</strong> 走一遍。Alex 今年 32 岁，每月税后到手 4,200 美元；房租、车贷、买菜、外卖、各种订阅全算进去，月均开销 3,000 美元。名下有：活期和储蓄账户现金 9,000 美元；401(k) 养老账户的目标日期基金（target-date fund）42,000 美元；普通券商账户 6,500 美元，买了三只个股，最大一只占了 4,000 美元。欠债有两笔：信用卡欠着 3,200 美元，年利率 24%；车贷还剩 11,000 美元。车本身眼下二手能卖大约 13,000 美元，咱们按这个假定转售价算进资产。</p></div><div class="bi-en"><p>To make it concrete, we&#x27;ll follow Alex, a hypothetical investor invented for this example. Alex is 32 and takes home $4,200 a month. Everything Alex spends, from rent and the car payment to groceries, takeout and subscriptions, averages $3,000 a month. Alex has $9,000 in checking and savings, $42,000 in a 401(k) target-date fund and $6,500 in a brokerage account across three stocks, the largest worth $4,000. Alex owes $3,200 on a credit card at 24% interest and $11,000 on a car loan. The car itself would sell for about $13,000, an assumed resale value that we&#x27;ll count as an asset.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 0：汇总家底（15 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 0: Gather everything (15 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把名下所有账户余额、每一笔负债及其利率、最近三个月的真实花销，以及眼下已经在自动跑着的定投，一股脑全摊在桌上。如果你刚起步，一张便利贴可能就写完了——眼下要紧的是把习惯立起来，不是数字有多大。</p></div><div class="bi-en"><p>Collect every balance, every debt with its interest rate, your last three months of spending and any automatic investments already running. If you&#x27;re new, it may fit on a sticky note. The habit matters more than the size.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 1：资产负债表与现金跑道（45 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 1: Balance sheet and runway (45 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写下三个数字。</p></div><div class="bi-en"><p>Write three numbers.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>净资产（Net worth）= 你拥有的一切 − 你欠下的一切</strong>。车子按今天卖出去能值多少钱算，别按当年买车时的原价算。Alex 的账：9,000 + 42,000 + 6,500 + 13,000（车子按假定转售价算） − 3,200 − 11,000 = 56,300 美元。</p></div><div class="bi-en"><p>Net worth = everything you own − everything you owe. Count the car at what it would sell for today, not what you paid. Alex: $9,000 + $42,000 + $6,500 + $13,000 (car, assumed resale value) − $3,200 − $11,000 = $56,300.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>现金跑道（Runway）= 一周内能拿到手的现金 ÷ 你每月真实花掉的钱</strong>。Alex 的账：9,000 ÷ 3,000 = 3.0 个月。</p></div><div class="bi-en"><p>Runway = cash you can reach within a week ÷ what you actually spend in a month. Alex: $9,000 ÷ $3,000 = 3.0 months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>储蓄率（Savings rate）= (税后到手收入 − 实际全部开销) ÷ 税后到手收入</strong>。Alex 的账：(4,200 − 3,000) ÷ 4,200 ≈ 28.6%，也就是每月攒下 1,200 美元。只要流出去了的每一块钱都要算进开销，别只算固定账单。税后到手收入是扣掉 401(k) 或其他税前供款之后的钱，所以那些税前养老储蓄算额外加成，没算在 Alex 这 28.6% 里。</p></div><div class="bi-en"><p>Savings rate = (take-home pay − everything you actually spent) ÷ take-home pay. Alex: ($4,200 − $3,000) ÷ $4,200 ≈ 28.6%, or $1,200 a month. Count every dollar that left, not just the bills. Take-home pay is after any 401(k) or other pre-tax contributions, so those are extra savings on top; Alex&#x27;s aren&#x27;t in the 28.6%.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>算完拿笔回答两个问题：哪一个数字最让你心里咯噔一下？如果明天收入突然断流，你最先被迫卖掉的会是哪一样资产？</p></div><div class="bi-en"><p>Then answer two questions in writing. Which number caught you off guard? If your income stopped tomorrow, what would you have to sell first?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：把你的资产拆成「干活的钱（working）」「锁死的钱（locked）」和「过日子的钱（lifestyle）」三份，再算清楚这里头有多大一块，押在单一收入来源、单一雇主或单一资产上。</p></div><div class="bi-en"><p>Veteran note: split your capital into working, locked and lifestyle money, and write down how much of it depends on one income, one employer or one asset.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 2：「够了」与自由月数（45 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 2: Enough and months of freedom (45 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>自由月数 = (现金 + 几天内能变现的应税投资) ÷ 月度开销</strong>。Alex 的账：(9,000 + 6,500) ÷ 3,000 ≈ 5.2 个月；外加锁在 401(k) 里的差不多 14 个月——那笔钱要想提前取出来，得交所得税，大多数情况下还得挨一刀 10% 的罚金（当然也有例外，比如伤残、特定医疗支出，或者在年满 55 岁当年及之后离职的「55 岁条款（Rule of 55）」，美国国税局 IRS 官网列了完整清单）。把投资算进自由月数时心里得打个折扣：真要用钱那天市场可能正跌着，卖了还可能触发税单。所以 Block 1 算「现金跑道」时，只认纯现金。</p></div><div class="bi-en"><p>Months of freedom = (cash plus taxable investments you could sell within days) ÷ monthly spending. Alex: ($9,000 + $6,500) ÷ $3,000 ≈ 5.2 months, plus about 14 months locked in the 401(k), reachable early only with income tax and, in most cases, a 10% penalty. Exceptions exist, including disability, certain medical expenses and leaving your employer in or after the year you turn 55 (the &quot;Rule of 55&quot;); the IRS lists them here. Count investments with care: they may be down on the day you need them, and selling can trigger taxes. That&#x27;s why the runway in Block 1 counts cash only.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.png" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. Block 2: Enough and months of freedom — visual formula for Months of freedom = (cash plus taxable investments you could sell within days) ÷ monthly spending, illustrated with Alex&#x27;s ($9,000 + $6,500) ÷ $3,000 ≈ 5.2 months as five $3,000 terracotta blocks plus a partial sliver.</span><span class="cap-zh">图 6. Block 2：「够了」与自由月数——自由月数公式图解，以虚构投资人 Alex 为例：($9,000 + $6,500) ÷ $3,000 ≈ 5.2 个月，画成五整块 $3,000 赭红方砖加一小条余量。底部提示：计入投资资产需谨慎，急用钱时可能正逢下跌，卖出还会触发税费。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>「够了（Enough）」= 年度开销 × 你想拥有的自由年数</strong>。Alex 选了十年：36,000 × 10 = 按今天购买力算的 360,000 美元。注意这只是一个目标标尺，不是退休提款公式，也完全没涉及以后每年能安全取出多少。</p></div><div class="bi-en"><p>Enough = annual spending × the years of freedom you want. Alex picks ten years: $36,000 × 10 = $360,000 in today&#x27;s dollars. This is a target, not a retirement formula, and it says nothing about how much you could safely withdraw each year.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>回答三个问题：一旦攒够了你的「够了」，你会立刻停下什么事，又会开始做什么事？眼下你的开销里，哪些是在花钱买时间，哪些主要是在花钱买面子？多大一笔钱会诱惑你去押一把可能让你直接归零的豪赌？最后一个答案，指出来的正是你最该把护栏钉死的地方。</p></div><div class="bi-en"><p>Answer three questions. What would you stop or start doing with your enough? Which expenses buy you time, and which mostly buy status? How much money would tempt you into a bet that could reset you to zero? That last answer shows where your guardrails need to be strongest.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接着，把你的「够了宣言」落到纸上：</p></div><div class="bi-en"><p>Then write your Enough sentence:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><em>对我来说，「够了」意味着 ___ 个月（或年）的自由，按今天的购买力大约需要 ___ 美元，好让我能够 ___。</em></p></blockquote></div><div class="bi-en"><blockquote><p><em>Enough for me is ___ months or years of freedom, which costs about $___ in today&#x27;s dollars, so that I can ___.</em></p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：如果你眼下身家已经越过了「够了」那条线，你的核心任务就已经从「做大」切换成了「别丢」。写清楚这对你现在还愿意冒多大风险，到底意味着什么。</p></div><div class="bi-en"><p>Veteran note: if you&#x27;re already past your enough, the job has changed from growing to not losing. Write down what that means for the risk you still take.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 3：归零排查（45 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 3: The Zero Audit (45 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面每一条，老老实实打「是」或「否」。每一条为什么致命，第 3 章已经讲透了。</p></div><div class="bi-en"><p>Mark each line yes or no. Chapter 3 explains why each one matters.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>杠杆或自己没吃透的产品</strong>：融资融券、期权、杠杆基金。连 Berkshire 自己都腰斩过三次，借来的钱最擅长的，就是把本来能熬过去的浮亏，一锤砸成永不翻身的实亏。</p></div><div class="bi-en"><p>Leverage or products you don&#x27;t fully understand: margin, options, leveraged funds. Berkshire itself fell by roughly half or more three times; borrowed money can turn a drop like that into a permanent one.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>高息负债</strong>。参考标准：任何利率远远高出股市合理预期回报的债务，信用卡几乎百发百中。还清一张年利率 24% 的信用卡，等于稳稳当当锁定了 24% 的年回报——而且在美国，个人信用卡利息通常不能抵税（商业用途例外情况见 IRS Topic 505），这还是实打实的<strong>税后</strong> 24%。1900 年到 2025 年，美股扣通胀和税前的年化回报是 9.8%，那只是历史平均数，谁也不能打包票。稳拿的 24%，吊打悬而未决的个位数。</p></div><div class="bi-en"><p>High-interest debt. Example setting: any debt whose rate is well above what you could reasonably expect from stocks. Credit cards almost always qualify. Paying off a 24% card saves 24% a year for certain, and because interest on personal credit cards generally isn&#x27;t tax-deductible in the US (business-use exceptions can differ; see IRS Topic 505), that&#x27;s 24% after tax. US stocks returned 9.8% a year from 1900 to 2025, before inflation and taxes: a historical average, not a promise. A certain 24% beats an uncertain single digit.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>现金跑道不够长</strong>。参考标准：收入稳定的留够 3 个月开销，收入起伏大或者全家指着一个人挣钱的留够 6 个月。这层垫子必须扛得过一段像模像样的找工作周期，别让一次裁员逼着你在股市谷底割肉。</p></div><div class="bi-en"><p>Runway below target. Example setting: 3 months of spending if your income is stable, 6 if it&#x27;s variable or your household depends on one earner. The cushion should outlast a realistic job search, so a layoff never forces you to sell.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>五年内要用的钱放进了股市</strong>。五年只是个参考数，第 3 章你已经见识过熊市爬坑能拖多久。如果这笔钱的用钱日期卡得死死的，宁可保守一点，千万别赌一把。</p></div><div class="bi-en"><p>Money you&#x27;ll need within about 5 years in stocks. Five years is an example; Chapter 3 showed how long recoveries can take. If your deadline is firm, be more conservative, not less.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>单只股票或单一资产超过可投资金的约 10%，或者重仓压在自家雇主和所在行业上</strong>。控在 10% 以内，就算哪天真归零了，杀伤力也差不多只相当于一场普通的大盘回调。确实有老手会有意压得更重——如果你要破这个例，把理由白纸黑字写下来，而且先确认：就算它真清零，你照样活得下去。</p></div><div class="bi-en"><p>Any single stock or asset above about 10% of your investable money, or a big stake in your own employer or industry. At 10%, even a total loss costs about what an ordinary market correction does. Going higher is a choice some experienced investors make on purpose. If you do, write down why and make sure you&#x27;d survive that holding going to zero.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>能逼你在底部割肉的单一事件</strong>：失业、一笔突发大账单、一笔到期的贷款。把它具体的名字写出来。</p></div><div class="bi-en"><p>One event that would force a sale at the bottom: a job loss, a big bill, a loan coming due. Name it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>然后，做一次 <strong>50% 压力测试</strong>：把你投在市场里的总金额乘以 0.5。Alex 的账：48,500 × 0.5 = 24,250 美元。摸着良心问自己：眼睁睁看着账户腰斩成这个数，你扛得住不卖吗？把这当成一次压力测试，不是预言。如果诚实的答案是「扛不住」，<strong>赶紧改配置</strong>（加厚现金跑道、降股票仓位、削减重仓赌注），千万别拍胸脯发誓「到时候我会更勇敢」。</p></div><div class="bi-en"><p>Then take the 50% test: multiply what you have invested by 0.5. Alex: $48,500 × 0.5 = $24,250. Could you watch that happen without selling? Treat it as a stress test, not a forecast. If the honest answer is no, change the setup (more runway, less in stocks, fewer concentrated bets) instead of promising yourself more courage.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Alex 排查下来揪出两个窟窿：那张 24% 利率的信用卡，还有偏薄的现金跑道。先拿现金一次性还掉 3,200 美元卡债，手头现金剩 5,800 美元，大概够撑 1.9 个月。Alex 把跑道目标定在 4 个月（12,000 美元，比 3 个月参考线多留了点余量），接下来每月攒下的 1,200 美元全往现金里存，大概五个月就能补满。</p></div><div class="bi-en"><p>Alex&#x27;s audit finds two problems: the 24% card and a thin runway. Paying the $3,200 card from cash leaves $5,800, about 1.9 months. Alex sets a 4-month target ($12,000), a little above the 3-month example for extra margin, and sends the $1,200 of monthly savings to cash until it gets there, which takes about five months.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>新手路线</strong>：身上没高息债、有一小份正在长大的现金垫子、不碰杠杆。哪怕起步只有 100 美元，守住这三条，就已经是一份过硬的归零排查。</p></div><div class="bi-en"><p>First-timer path: no high-interest debt, a small cash cushion that&#x27;s growing, and no leverage. With $100, that alone is a strong Zero Audit.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：把每一种可能逼你被动平仓的渠道全列出来——融资追缴、大额税单、公司经营义务——再定清楚你手里打算常备多少「干火药（dry powder）」留着大跌时抄底。</p></div><div class="bi-en"><p>Veteran note: list every way you could become a forced seller, including margin calls, tax bills and business obligations, and decide how much dry powder you want on hand for a crash.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 4：收益缺口审计与诚实镜子（60 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 4: Gap audit and the honest mirror (60 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这是一整天里最煎熬的一个小时，也是最值钱的一个小时。</p></div><div class="bi-en"><p>This is the hardest hour of the day and the most valuable.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>收益缺口（The gap）</strong>。真正公平的算法，必须按你自己的真实资金进出算。把过去三到五年里每一笔转入、转出连同日期全拉出来，问一个扎心的问题：如果当初在完全相同的日子里，把完全相同的钱扔进一只宽基指数基金，今天能值多少钱？你这边看券商给的「个人资金加权收益率（dollar-weighted return）」；指数那边用支持基准对比的持仓追踪工具，或者拿电子表格里的 <span class="term-code">XIRR</span> 函数套进同一串现金流一算就出数。拿自己账户直接去碰指数公布的年度涨幅是不公平的——指数可没在你追高的时候加仓、也没在你恐慌的时候抽钱。</p></div><div class="bi-en"><p>The gap. A fair comparison uses your own cash flows. List every deposit and withdrawal from the last three to five years, with dates, and ask: if exactly that money had gone into a broad index fund on exactly those days, what would it be worth now? Your brokerage&#x27;s personal (dollar-weighted) return measures your side. For the index side, a portfolio tracker that supports benchmarks, or a spreadsheet with the XIRR function, can run the same cash flows. Comparing your result with the index&#x27;s published return isn&#x27;t a fair fight, because the index never added or pulled money when you did.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>拿 Alex 虚构的账本作示范：Alex 的账户年化赚了 6.1%，可如果同样的钱在同样的日期买进宽基指数基金，年化能拿到 9.4%。这中间隔着 3.3 个百分点的缺口，放在 48,500 美元的盘子上，相当于每年白白漏掉约 1,600 美元。拉长到几十年，复利会把这道口子撕得触目惊心：按每年稳赚 9.4% 算，10,000 美元三十年能滚成约 148,000 美元；按 6.1% 算，就只剩约 59,000 美元（现实收益当然不会每年笔直不变，这里也没扣税和手续费）。晨星实测出来的市场平均缺口是每年 1.2 个百分点，没 3.3 这么夸张；你自己的缺口可能更小、为零，甚至跑赢指数。做这次审计，就是为了亲眼看看真相。</p></div><div class="bi-en"><p>Alex&#x27;s invented numbers: Alex&#x27;s accounts earned 6.1% a year, while the same deposits, made on the same dates into a broad index fund, would have earned 9.4%. That&#x27;s a 3.3-point gap, or about $1,600 a year on $48,500. Over decades it compounds: at a steady 9.4%, $10,000 grows to about $148,000 in 30 years; at a steady 6.1%, to about $59,000. (Real returns are never steady, and this ignores taxes and fees.) Morningstar&#x27;s measured average gap was 1.2 points a year, not 3.3. Your own gap may be smaller, zero or even positive. The audit is there to find out.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>诚实镜子（The mirror）</strong>。把下面当成一次坦诚自省，别当成什么经过科学检验的能力考试。这六个问题只是逼着自己说真话的引子，打分也只是帮着把答案理顺。每题按 0、1、2 分打分：</p></div><div class="bi-en"><p>The mirror. Treat this as a reflection exercise, not a validated test of investing ability. The six questions are prompts for an honest conversation with yourself, not a scientific instrument, and the score is only a way to organize your answers. Score each question 0, 1 or 2.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ol><li>扣除成本后，你自选的股票在至少三年里，跑赢过「同日期同金额定投对标指数」吗？（没跑赢或不知道 = 0，差不多打平 = 1，明确跑赢 = 2）</li><li>上一次市场大跌时，你干了什么？（吓得割肉 = 0，僵在原地或当时还没入场 = 1，照计划执行或趁低加仓 = 2）</li><li>每周花多少小时研究公司生意本身（而不是盯股价）？（不到 1 小时 = 0，1–4 小时 = 1，5 小时及以上 = 2）</li><li>你能为手里每一只持仓，用一句话写清楚「什么情况下卖掉它」吗？（一只也写不出 = 0，能写出一部分 = 1，全部都能写清 = 2）</li><li>你能讲明白手里每家公司怎么赚钱、靠什么护城河防竞争对手吗？（不能 = 0，讲得清一部分 = 1，全部都讲得透 = 2）</li><li>你多久刷一次行情看股价？（一天看好几次 = 0，每天看 = 1，每周看一次或更少 = 2）</li></ol></div><div class="bi-en"><ol><li>Have your own picks beaten the same deposits in a comparable index over at least three years, after costs? (No or don&#x27;t know = 0, about even = 1, clearly yes = 2)</li><li>What did you do in the last big market drop? (Sold in fear = 0, froze or wasn&#x27;t invested = 1, followed a plan or bought = 2)</li><li>Hours a week spent studying businesses, not prices? (Under 1 = 0, 1–4 = 1, 5 or more = 2)</li><li>Can you write a one-sentence reason to sell for every holding? (None = 0, some = 1, all = 2)</li><li>Can you explain how each company you own makes money and what protects it? (No = 0, some = 1, all = 2)</li><li>How often do you check prices? (Several times a day = 0, daily = 1, weekly or less = 2)</li></ol></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>参考分数线：0–5 分归入<strong>指数筑基型</strong>，6–9 分归入<strong>核心加信念型</strong>，10–12 分归入<strong>企业分析型</strong>。这只是起点，不是终审判决。哪怕你打了 9 分，但心里清楚上次大跌自己吓得一键清了仓，那就先按更稳妥的那一档来，直到你的真实行为证明自己过关。随着战绩攒起来，你的分数自然会跟着涨。</p></div><div class="bi-en"><p>Example cutoffs: 0–5 Index Builder, 6–9 Core-and-Conviction, 10–12 Business Analyst. They&#x27;re a starting point, not a verdict. If you scored 9 but know you sold everything in the last crash, be the more cautious type until your behavior says otherwise. Your score can rise as your record does.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：把自己账户的资金加权收益率（dollar-weighted）和时间加权收益率（time-weighted）拉出来比一比，看看你的择时到底是在帮倒忙还是真赚了钱；算算你这辈子赚到的钱里，有多大比例来自最漂亮的那三个决定；再把最惨的三个失误写下来，记清楚每一个花了你多久才爬出坑。</p></div><div class="bi-en"><p>Veteran note: compare dollar-weighted and time-weighted returns to see whether your timing helped or hurt, work out how much of your lifetime gains came from your three best decisions, and write down your three biggest mistakes and how long each took to fix.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 5：组合蓝图（45 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 5: Portfolio blueprint (45 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>按先后顺序，把资产填进四个层级：</p></div><div class="bi-en"><p>Fill four layers, in order:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>现金跑道（Runway）</strong>：你在 Block 3 定下来的几个月纯现金。</li><li><strong>核心仓（Core）</strong>：一只低费率、覆盖面广的宽基指数基金——靠它兜底，确保无论最后哪几家巨头跑出来，你都在车上。</li><li><strong>信念卫星仓（Conviction sleeve）</strong>：你踏踏实实研究过的个股，前提是诚实镜子的分数撑得起这一块。</li><li><strong>弹药备用金（Dry powder）</strong>：可选项，专门留出来等市场大跌时抄底的现金或短期国债。</li></ul></div><div class="bi-en"><ul><li>Runway: cash for the months you chose in Block 3.</li><li>Core: a low-cost, broadly diversified index fund, the part that makes sure you own whichever of its holdings end up mattering.</li><li>Conviction sleeve: individual businesses you&#x27;ve researched, if your mirror score supports it.</li><li>Dry powder: optional cash or short-term bonds set aside for big declines.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>卫星仓的参考配法：<strong>指数筑基型</strong>压根不配；<strong>核心加信念型</strong>可以把上限卡在可投资金的 10%–20%，单只个股不超过约 5%——这样就算整块卫星仓全军覆没归了零，账面上也只像挨了一年寻常的熊市，绝不会伤筋动骨；<strong>企业分析型</strong>在守住归零排查底线的前提下，自己定上限，并把理由写在旁边。</p></div><div class="bi-en"><p>Example settings for the sleeve: an Index Builder holds none. A Core-and-Conviction investor might cap it at 10–20% of investable money, with no single pick above about 5%, so that even a sleeve that goes entirely to zero looks like a bad market year rather than a life-changing loss. A Business Analyst writes their own maximum, with the reason next to it, inside the Zero Audit limits.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>定好之后，给核心仓设上「发薪日自动定投」。如果要做仓位再平衡（rebalance），只在每年财富日动手，绝不在新闻把你吓得心慌时乱调。</p></div><div class="bi-en"><p>Then automate a contribution to the core on payday. If you rebalance, do it on Wealth Day, not when the news makes you nervous.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Alex 自测拿了 7 分，归入「核心加信念型」，给卫星仓定了 15% 上限：48,500 美元里的 7,275 美元。手里现有的 6,500 美元个股没超总量，但按单股 5% 上限（2,425 美元）一卡，那只 4,000 美元的持仓超标了。Alex 决定不再往里加仓，准备等到明年财富日减掉超额部分——除非它的决策卡能拿出硬核到说服自己的理由来放宽上限。等现金跑道攒满 4 个月之后，每月 1,200 美元自动拆账：1,000 美元进指数核心仓，200 美元进卫星仓。</p></div><div class="bi-en"><p>Alex scored 7, so Alex is Core-and-Conviction and picks a 15% sleeve: $7,275 of $48,500. The $6,500 in stocks fits. But at a 5% per-pick limit of $2,425, the $4,000 holding is over. Alex stops adding to it and plans to trim it next Wealth Day unless its decision card makes a strong case for a higher limit. Once the runway hits four months, the $1,200 a month splits automatically: $1,000 to the index core, $200 to the sleeve.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>新手路线</strong>：一份正在增厚的现金垫子，加上一笔每月自动定投宽基指数的钱——哪怕每次只有 25 或 50 美元也照样算数。拿不准怎么搭，回头看看第 7 章 Buffett 那套 90/10 方案当参考——不用照搬，它只是告诉你，一套顶真靠谱的计划可以有多简洁。</p></div><div class="bi-en"><p>First-timer path: a growing cash cushion plus an automatic monthly contribution to a broad index fund, even $25 or $50 at a time. For a reference point, recall the 90/10 split from Chapter 7. You don&#x27;t have to copy it. It shows how simple a serious plan can be.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 6：决策卡（45 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 6: Decision cards (45 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>手里拿着的、或者心里长草想买的每一只个股，都必须用大白话写一张决策卡：</p></div><div class="bi-en"><p>Every individual stock you own, or want to own, gets a card in plain words:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>故事（Story）</strong>：为什么是这家公司，两句话讲完。</li><li><strong>世界前提（World）</strong>：外面的世界必须往哪儿走，这门生意才跑得通。</li><li><strong>生意本质（Business）</strong>：它创造的价值最后进了谁的口袋、护城河是什么、它的增长赚回来的钱是不是大于投入成本。</li><li><strong>价格（Price）</strong>：眼下的股价已经提前押注了多乐观的未来——拿第 5 章「X 公司」的算法倒推一遍。</li><li><strong>盈亏不对称（Skew）</strong>：看对了能赚多少，看错了会亏多少。</li><li><strong>改主意条款（Change-my-mind clause）</strong>：一条关于<strong>公司生意本身</strong>（而不是股价涨跌）的硬事实——只要它出现，你就卖。</li><li><strong>仓位（Size）</strong>：买多少，以及为什么正好是这个数。</li></ul></div><div class="bi-en"><ul><li>Story: why this business, in two sentences.</li><li>World: what has to be true about the world for it to work.</li><li>Business: who keeps the value it creates, what protects it, and whether its growth earns more than it costs.</li><li>Price: what the current price already assumes. Use the Company X method from Chapter 5.</li><li>Skew: what happens if you&#x27;re right, and if you&#x27;re wrong.</li><li>Change-my-mind clause: a fact about the business, not a move in the stock price, that would make you sell.</li><li>Size: how much, and why that amount.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想想看：如果一只 50 倍市盈率买进来的股票，按 20 倍市盈率退出算，得连续十年每年利润狂涨约 20%，才能给你赚到年化 10%（就是前面 X 公司那组数字）——那不管这家公司有多牛，你掏的钱都是在替一份极其乐观的预言买单。</p></div><div class="bi-en"><p>If a stock bought at 50 times earnings needs about 20% earnings growth for a decade to give you 10% a year at a 20× exit multiple (Company X&#x27;s numbers), you&#x27;re paying for a very optimistic forecast, however good the company is.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>让决策卡真正管用的铁律就四个字：<strong>无卡不买（No card, no buy）</strong>。如果一只股票你用大白话连一张卡都填不满，那就老老实实把钱扔进核心仓。</p></div><div class="bi-en"><p>The rule that makes the cards work: No card, no buy. If you can&#x27;t fill one in plain words, the money goes to the core.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>新手路线</strong>：挑一家你平时天天用它产品的公司，一分钱不掏，写一张练手卡。连最常被贴上「买你熟悉的品牌」标签的 Peter Lynch 都警告过：喜欢逛一家店，只是你去研究这家公司的理由，绝不是你直接买它股票的理由。</p></div><div class="bi-en"><p>First-timer path: write one practice card on a company whose product you use, with $0 at stake. Even Lynch, the investor most linked with &quot;buy what you know,&quot; warned that liking a store is a reason to research the company, not a reason to own the stock.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：跑一遍反向现金流折现（reverse DCF），扒出眼下股价暗含了多高的增长预期；拿基准概率（base rates）校准自己的假设；再把去年写好的决策卡翻出来打分——你赚到的钱，真是因为你当初写下来的那些理由吗？</p></div><div class="bi-en"><p>Veteran note: run a reverse discounted cash flow to see what growth each price implies, check your assumptions against base rates, and grade last year&#x27;s cards. Were you right for the reasons you wrote down?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 7：崩盘家书与铁律（30 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 7: The Crash Letter and your rules (30 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>给自己写一封信，约定只有当组合暴跌 30% 时才能拆封。30% 只是个参考线，挑那个真能把你吓出冷汗的跌幅。<strong>趁现在脑子清醒赶紧写，因为将来拆信的那个人，心里正慌着呢。</strong> 照这几条引子往下写：</p></div><div class="bi-en"><p>Write a letter to yourself, to be opened when your portfolio is down 30%. That trigger is an example; pick the level that would genuinely scare you. Write it now, while you&#x27;re calm, because the person reading it won&#x27;t be. Prompts:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>「你现在吓坏了。可当年你头脑清醒的时候，你心里明白这几件事：___」</p><p>「这就是我当初买下手里这些资产的理由。」（把决策卡附在后面。）</p><p>「你手头还有 ___ 个月的现金跑道。」</p><p>「你早就知道这一天会来。Berkshire 自己都腰斩过三次；20 年里哪怕只错过涨得最猛的 10 天，最终收益就会被砍掉一半多——而且那 10 天里大半就贴着跌得最惨的日子前后两周。」</p><p>「如果价格跌掉 30%，我要做的动作是：___」</p><p>「在卖掉任何东西之前，我必须先给 ___ 打个电话，并且硬等满 ___ 天。」（七天是个参考值，图的是拉出一段足够让恐慌退潮、让你重新读一遍决策卡的缓冲期。但把例外情况也写死：出现财务造假或会计丑闻的证据、确实火烧眉毛的刚性用钱需求，或者公司基本面发生实质巨变、彻底砸穿你的逻辑。遇上这三种，该出手就立刻出手，别傻等。）</p><p>「我唯一会卖出的理由是：___」</p></blockquote></div><div class="bi-en"><blockquote><p>&quot;Right now you&#x27;re scared. When you were calm, you knew this: ___&quot;</p><p>&quot;This is why I own what I own.&quot; Attach your decision cards.</p><p>&quot;You have ___ months of runway.&quot;</p><p>&quot;You already knew this could happen. Berkshire fell by roughly half or more three times. Missing the 10 best days cut a 20-year result by more than half, and most of them came within two weeks of the worst ones.&quot;</p><p>&quot;If prices fall 30%, I will ___&quot;</p><p>&quot;Before selling anything, I&#x27;ll call ___ and wait ___ days.&quot; Seven days is an example. The point is a gap long enough for the panic to fade and for you to reread your cards. Write the exceptions down too: evidence of fraud or accounting problems, a genuine and urgent need for the cash, or a material change in the business that breaks your thesis. Those are reasons to act now, not to wait.</p><p>&quot;The only reasons I&#x27;ll sell are: ___&quot;</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>信的下面，写下你的交易铁律。比如：下跌期间，除非触及上面几条例外，否则没走完冷静期、没重读家书，绝不卖核心仓；卫星仓之外绝不开新仓，没写决策卡绝不下单；按固定周期看行情，平时不乱刷。</p></div><div class="bi-en"><p>Under it, write your rules. For example: no selling core holdings in a decline without the waiting period and a reread of the letter, except for the reasons above; no new position outside the sleeve, and none without a card; prices checked on a fixed schedule.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老手提醒</strong>：把「别人恐惧我贪婪」落成一张现成的<strong>挂单清单（order sheet）</strong>——心仪已久的好公司名单、你愿意出手的价位、分别准备买多少。等大风大浪真拍过来，你只需要照单执行，不需要临场纠结。</p></div><div class="bi-en"><p>Veteran note: turn &quot;greedy when others are fearful&quot; into an order sheet: the businesses you&#x27;d love to own, the prices you&#x27;d pay and how much. When the moment comes, you&#x27;re executing, not deciding.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Block 8：你的操作手册（20 分钟）</h3></div><div class="bi-en"><h3 class="sub-heading">Block 8: Your Operating Manual (20 minutes)</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把一整天的心血，全浓缩进一页纸。下面先是 Alex 的示范版，紧跟着是留给你自己填的空白版。</p></div><div class="bi-en"><p>Put it all on one page. Here is Alex&#x27;s, then a blank one for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>操作手册（示范：Alex，虚构案例）</strong></p><p><strong>「够了」宣言：</strong>对我来说，「够了」意味着 10 年的自由，按今天的购买力大约需要 360,000 美元，好让我能够自由选择做什么工作。</p><p><strong>储蓄率：</strong>税后到手收入的 28.6%，计入全部真实开销（每月 1,200 美元），外加 401(k) 税前供款。</p><p><strong>现金跑道：</strong>目标 4 个月（12,000 美元）。还清卡债后目前为 1.9 个月。在达标前，每月储蓄全部补进现金。</p><p><strong>归零排查铁律：</strong>不碰融资、期权或杠杆基金。不背高息负债。单只个股不超过可投资金的 10%。五年内要用的钱不进股市。</p><p><strong>投资人类型：</strong>核心加信念型（诚实镜子得分 7 分）。</p><p><strong>资金分层：</strong>先现金跑道，再指数核心仓（401(k) 目标日期基金 + 宽基指数基金），再配最高 15% 的卫星仓。暂不留弹药备用金。</p><p><strong>自动执行：</strong>现金跑道满额后，每月发薪日自动划转 1,000 美元进核心仓、200 美元进卫星仓。</p><p><strong>仓位上限：</strong>卫星仓总额 15%（目前 7,275 美元）；单只个股 5%（目前 2,425 美元）。明年财富日削减那只 4,000 美元的超标持仓，除非其决策卡能给出更强理由。</p><p><strong>无卡不买。</strong></p><p><strong>崩盘家书：</strong>回撤达到 −30% 时拆封。存放在书桌抽屉里。卖出任何持仓前先给一位信得过的朋友打电话，并冷静等待 7 天——除非出现造假、紧急用钱需求或核心逻辑破裂。</p><p><strong>下一个财富日：</strong>明年的今天。</p></blockquote></div><div class="bi-en"><blockquote><p><strong>OPERATING MANUAL (EXAMPLE: Alex, hypothetical)</strong></p><p><strong>Enough sentence:</strong> Enough for me is 10 years of freedom, which costs about $360,000 in today&#x27;s dollars, so that I can choose my work.</p><p><strong>Savings rate:</strong> 28.6% of take-home, all spending counted ($1,200 a month), with 401(k) contributions on top.</p><p><strong>Runway:</strong> target 4 months ($12,000). Today 1.9 months after paying off the card. Savings go to cash until the target is hit.</p><p><strong>Zero Audit rules:</strong> no margin, options or leveraged funds. No high-interest debt. No single stock above 10% of investable money. Money needed within 5 years stays out of stocks.</p><p><strong>Investor type:</strong> Core-and-Conviction (mirror score 7).</p><p><strong>Layers:</strong> runway, then index core (401(k) target-date fund plus a broad index fund), then a sleeve of up to 15%. No dry powder yet.</p><p><strong>Automatic:</strong> once runway is full, $1,000 a month to the core and $200 to the sleeve, on payday.</p><p><strong>Limits:</strong> sleeve 15% ($7,275 today); any single pick 5% ($2,425 today). Trim the $4,000 position next Wealth Day unless its card justifies more.</p><p><strong>No card, no buy.</strong></p><p><strong>Crash Letter:</strong> opens at −30%. Kept in the desk drawer. Call a trusted friend, then wait 7 days before any sale, unless there&#x27;s fraud, an urgent cash need or a broken thesis.</p><p><strong>Next Wealth Day:</strong> the same date next year.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>我的操作手册（MY OPERATING MANUAL）</strong></p><p><strong>「够了」宣言：</strong>对我来说，「够了」意味着 ___ 个月（或年）的自由，按今天的购买力大约需要 ___ 美元，好让我能够 ___。</p><p><strong>储蓄率：</strong>税后到手收入的 ___%，计入全部真实开销。</p><p><strong>现金跑道：</strong>目标 ___ 个月（___ 美元）。目前 ___ 个月。</p><p><strong>归零排查铁律：</strong>___</p><p><strong>投资人类型：</strong>___（诚实镜子得分 ___）</p><p><strong>资金分层：</strong>现金跑道 ___ / 核心仓 ___ / 卫星仓最高 ___% / 弹药备用金 ___</p><p><strong>自动执行：</strong>每月 ___ 美元投入 ___，日期为 ___</p><p><strong>仓位上限：</strong>卫星仓 ___%；单只个股 ___%</p><p><strong>无卡不买。</strong></p><p><strong>崩盘家书：</strong>回撤达到 −___% 时拆封。存放在 ___。先致电 ___，再等待 ___ 天。例外条款：___</p><p><strong>下一个财富日：</strong>___</p></blockquote></div><div class="bi-en"><blockquote><p><strong>MY OPERATING MANUAL</strong></p><p><strong>Enough sentence:</strong> Enough for me is ___ months or years of freedom, which costs about $___ in today&#x27;s dollars, so that I can ___.</p><p><strong>Savings rate:</strong> ___% of take-home, all spending counted.</p><p><strong>Runway:</strong> target ___ months ($___). Today ___ months.</p><p><strong>Zero Audit rules:</strong> ___</p><p><strong>Investor type:</strong> ___ (mirror score ___)</p><p><strong>Layers:</strong> runway ___ / core ___ / sleeve up to ___% / dry powder ___</p><p><strong>Automatic:</strong> $___ a month to ___, on ___</p><p><strong>Limits:</strong> sleeve ___%; any single pick ___%</p><p><strong>No card, no buy.</strong></p><p><strong>Crash Letter:</strong> opens at −___%. Kept in ___. Call ___, then wait ___ days. Exceptions: ___</p><p><strong>Next Wealth Day:</strong> ___</p></blockquote></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.jpg" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. Block 8: Your Operating Manual — clean one-page printable blank worksheet covering Enough sentence, Savings rate, Runway, Zero Audit rules, Investor type, Layers, Automatic, Limits, italicized terracotta &quot;No card, no buy.&quot;, Crash Letter, and Next Wealth Day.</span><span class="cap-zh">图 7. Block 8：你的操作手册——单页可打印空白模板，依次囊括「够了」宣言、储蓄率、现金跑道、归零排查铁律、投资人类型、资金分层、自动定投、仓位上限、赭红斜体醒目印制的「无卡不买（No card, no buy.）」、崩盘家书与下一个财富日。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><a href="https://drive.google.com/file/d/1xnMDotHGxksiY8oJuTWr65xC1KRR8RPf/view" target="_blank" rel="noopener">免费下载可打印版《操作手册》（PDF）。</a></p></div><div class="bi-en"><p><a href="https://drive.google.com/file/d/1xnMDotHGxksiY8oJuTWr65xC1KRR8RPf/view" target="_blank" rel="noopener">Download the free printable Operating Manual (PDF).</a></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>把它打印出来，或者钉在你抬头就能看见的地方。等明年财富日再翻开，先给今年打个分：这一年你到底做了哪几个真决定，结果怎么样？（别忘了第 4 章说的「一辈子也就十二个好决定」，风平浪静的一年再正常不过。）你改掉了哪些毛病、改得快不快？收益缺口缩窄了没有？有没有哪条「改主意条款」触发了，触发之后你动手了没有？还有——你这个人本身有什么变化？你的「够了」、你的工作、你的家庭、你的风险承受力都会慢慢漂移，你的操作手册也该跟着一起调。</p></div><div class="bi-en"><p>Print it or pin it where you&#x27;ll see it. Next year, start by grading this year: which real decisions did you make, and how did they turn out? (Remember the dozen good decisions from Chapter 4. A quiet year is normal.) Which mistakes did you fix, and how fast? Did the gap shrink? Which change-my-mind clauses were triggered, and did you act? And how have you changed? Your enough, your work, your family and your tolerance for risk will drift, and the Manual should drift with them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>刚才这一天，你亲手搭出了大多数投资人一辈子都没落到纸面上的东西。放手让它跑起来，一年后再见。</p></div><div class="bi-en"><p>You just built what most investors never write down. Let it run, and come back in a year.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="single-life">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">只有这一辈子</h2><span class="section-latin">A single lifetime</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>回到文章开头那个瞬间：开口之前脑子里飞快扒拉的那笔账，以及它留给你的那点逼仄退路。</p></div><div class="bi-en"><p>Go back to that moment at the start: the quick calculation before you answer, and how little room it leaves.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每当我想到「富有」这两个字，浮现在眼前的从来不是券商账户里的一串数字。</p></div><div class="bi-en"><p>When I think about being wealthy, I don&#x27;t think about a number on a brokerage account.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想到的，是走进超市不用盯着价签犯嘀咕；是哪天心血来潮，随时能订一张飞往世界任何角落的机票；是早上睁开眼，今天想干什么，全由我自己说了算。</p></div><div class="bi-en"><p>I think about walking into a grocery store without worrying about what things cost. I think about being able to book a flight anywhere in the world whenever I want. I think about waking up and deciding for myself what to do with the day ahead.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想把这辈子活透、活得尽兴，不想时时刻刻由银行卡余额来替我批条子——哪儿能去、哪儿不能去。我更不想把一整个人生都耗在攒钱上，到头来反倒忘了当初拼命攒钱到底是为了什么。</p></div><div class="bi-en"><p>I want to experience life to the fullest, without money constantly deciding what I can and cannot do. I don&#x27;t want to spend my entire life accumulating money and forget why I started accumulating it in the first place.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>对我来说，积累财富的终极目的，是<strong>把人生的所有权拿回自己手里</strong>。</p></div><div class="bi-en"><p>To me, the ultimate purpose of building wealth is to take ownership of my life.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这，才是那页《操作手册》存在的全部意义。你刚刚干完的，是大多数人一拖就是几十年的功课。「够了」有了具体的数字；那几个能把你一键归零的雷区有了名字、也有了拆弹方案；你对着镜子诚实认清了今天的自己；而将来那个被吓破胆的自己，抽屉里也已经备好了救命的家书。</p></div><div class="bi-en"><p>That&#x27;s what the Operating Manual is for. You&#x27;ve now done the work most people put off for decades. Enough has a number. The few things that could reset you to zero have names and fixes. You&#x27;ve been honest about what kind of investor you are today, and the scared version of you has a letter waiting.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这里头没有一笔是在预测未来，也根本用不着预测。你猜不到哪几个稀罕时刻会真正让你富有——你唯一能做的，就是确保当它们敲门的时候，<strong>人还在场</strong>。</p></div><div class="bi-en"><p>None of it predicts anything, and it doesn&#x27;t have to. You can&#x27;t predict the few moments that will make you wealthy. You can only make sure you&#x27;re still there when they arrive.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你只有一辈子来吃复利。每年，分给它一天。</p></div><div class="bi-en"><p>You get one lifetime to compound. Give it one day a year.</p></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">参考资料</h2><span class="section-latin">Sources</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>以下是文中主要研究与数据的原始出处。Alex 和 X 公司为虚构案例，个人经历部分来自作者亲身体验。</p></div><div class="bi-en"><p>Primary sources for the main studies and figures. Alex and Company X are made-up examples, and the personal passages are my own experience.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">研究与数据（Studies and data）</h3></div><div class="bi-en"><h3 class="sub-heading">Studies and data</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>Hendrik Bessembinder, &quot;Do stocks outperform Treasury bills?&quot;, Journal of Financial Economics, <a href="https://doi.org/10.1016/j.jfineco.2018.05.003" target="_blank" rel="noopener">2018</a></li><li>Bessembinder, Chen, Choi and Wei, global follow-up, Financial Analysts Journal, <a href="https://doi.org/10.1080/0015198X.2023.2188870" target="_blank" rel="noopener">2023</a></li><li>Morningstar, Mind the Gap 2026 (Jeffrey Ptak): <a href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/blt852a4301adc2f5db/US_Mind_the_Gap_2026.pdf" target="_blank" rel="noopener">PDF</a></li><li>J.P. Morgan Asset Management, Guide to Retirement, the cost of missing the best days: <a href="https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/retirement-insights/guide-to-retirement-us.pdf" target="_blank" rel="noopener">PDF</a></li><li>UBS, Global Investment Returns Yearbook 2026, the 9.8% long-run US return: <a href="https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf" target="_blank" rel="noopener">summary</a></li><li>Quoidbach, Gilbert and Wilson, &quot;The End of History Illusion,&quot; <a href="https://www.science.org/doi/10.1126/science.1229294" target="_blank" rel="noopener">Science, 2013</a></li><li>Whillans and co-authors, &quot;Buying time promotes happiness,&quot; <a href="https://www.pnas.org/doi/10.1073/pnas.1706541114" target="_blank" rel="noopener">PNAS, 2017</a></li></ul></div><div class="bi-en"><ul><li>Hendrik Bessembinder, &quot;Do stocks outperform Treasury bills?&quot;, Journal of Financial Economics, <a href="https://doi.org/10.1016/j.jfineco.2018.05.003" target="_blank" rel="noopener">2018</a></li><li>Bessembinder, Chen, Choi and Wei, global follow-up, Financial Analysts Journal, <a href="https://doi.org/10.1080/0015198X.2023.2188870" target="_blank" rel="noopener">2023</a></li><li>Morningstar, Mind the Gap 2026 (Jeffrey Ptak): <a href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/blt852a4301adc2f5db/US_Mind_the_Gap_2026.pdf" target="_blank" rel="noopener">PDF</a></li><li>J.P. Morgan Asset Management, Guide to Retirement, the cost of missing the best days: <a href="https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/retirement-insights/guide-to-retirement-us.pdf" target="_blank" rel="noopener">PDF</a></li><li>UBS, Global Investment Returns Yearbook 2026, the 9.8% long-run US return: <a href="https://www.ubs.com/content/dam/assets/wm/static/cio/documents/giry2026-summary-public.pdf" target="_blank" rel="noopener">summary</a></li><li>Quoidbach, Gilbert and Wilson, &quot;The End of History Illusion,&quot; <a href="https://www.science.org/doi/10.1126/science.1229294" target="_blank" rel="noopener">Science, 2013</a></li><li>Whillans and co-authors, &quot;Buying time promotes happiness,&quot; <a href="https://www.pnas.org/doi/10.1073/pnas.1706541114" target="_blank" rel="noopener">PNAS, 2017</a></li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Berkshire Hathaway 致股东信（Berkshire Hathaway shareholder letters）</h3></div><div class="bi-en"><h3 class="sub-heading">Berkshire Hathaway shareholder letters</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><a href="https://www.berkshirehathaway.com/letters/1986.html" target="_blank" rel="noopener">1986</a>, <a href="https://www.berkshirehathaway.com/letters/1989.html" target="_blank" rel="noopener">1989</a>, <a href="https://www.berkshirehathaway.com/letters/1992.html" target="_blank" rel="noopener">1992</a>, <a href="https://www.berkshirehathaway.com/letters/1993.html" target="_blank" rel="noopener">1993</a></li><li><a href="https://www.berkshirehathaway.com/letters/2010ltr.pdf" target="_blank" rel="noopener">2010</a> (the &quot;single zero&quot;), <a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf" target="_blank" rel="noopener">2013</a> (the 90/10 instruction), <a href="https://www.berkshirehathaway.com/letters/2017ltr.pdf" target="_blank" rel="noopener">2017</a> (the hedge fund bet and the drawdown table), <a href="https://www.berkshirehathaway.com/letters/2022ltr.pdf" target="_blank" rel="noopener">2022</a>, <a href="https://www.berkshirehathaway.com/letters/2025ltr.pdf" target="_blank" rel="noopener">2025</a> (19.7% vs 10.5%)</li></ul></div><div class="bi-en"><ul><li><a href="https://www.berkshirehathaway.com/letters/1986.html" target="_blank" rel="noopener">1986</a>, <a href="https://www.berkshirehathaway.com/letters/1989.html" target="_blank" rel="noopener">1989</a>, <a href="https://www.berkshirehathaway.com/letters/1992.html" target="_blank" rel="noopener">1992</a>, <a href="https://www.berkshirehathaway.com/letters/1993.html" target="_blank" rel="noopener">1993</a></li><li><a href="https://www.berkshirehathaway.com/letters/2010ltr.pdf" target="_blank" rel="noopener">2010</a> (the &quot;single zero&quot;), <a href="https://www.berkshirehathaway.com/letters/2013ltr.pdf" target="_blank" rel="noopener">2013</a> (the 90/10 instruction), <a href="https://www.berkshirehathaway.com/letters/2017ltr.pdf" target="_blank" rel="noopener">2017</a> (the hedge fund bet and the drawdown table), <a href="https://www.berkshirehathaway.com/letters/2022ltr.pdf" target="_blank" rel="noopener">2022</a>, <a href="https://www.berkshirehathaway.com/letters/2025ltr.pdf" target="_blank" rel="noopener">2025</a> (19.7% vs 10.5%)</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">Buffett、Lynch 与 Marks 原文（Buffett, Lynch and Marks, in their own words）</h3></div><div class="bi-en"><h3 class="sub-heading">Buffett, Lynch and Marks, in their own words</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>Buffett, &quot;Buy American. I Am.&quot;, The New York Times, Oct. 17, 2008: <a href="https://www.nytimes.com/2008/10/17/opinion/17buffett.html" target="_blank" rel="noopener">article</a></li><li>Buffett&#x27;s 1999 talk, published by Fortune: <a href="https://fortune.com/article/warren-buffett-on-stock-market/" target="_blank" rel="noopener">article</a></li><li>and the follow-up on the 22.6% expectation and bond yields: <a href="https://fortune.com/article/surprise-warren-buffett-turns-out-to-be-more-prescient-about-stocks-than-politics/" target="_blank" rel="noopener">article</a></li><li>Peter Lynch, Frontline interview: <a href="https://www.pbs.org/wgbh/pages/frontline/shows/betting/pros/lynch.html" target="_blank" rel="noopener">PBS</a>; One Up on Wall Street, Millennium Edition introduction: <a href="https://catdir.loc.gov/catdir/enhancements/fy0641/00025839-s.html" target="_blank" rel="noopener">Library of Congress</a></li><li>Howard Marks, <a href="https://www.oaktreecapital.com/docs/default-source/memos/2014-09-03-risk-revisited.pdf" target="_blank" rel="noopener">Risk Revisited</a> and <a href="https://www.oaktreecapital.com/docs/default-source/memos/2014-04-08-dare-to-be-great-ii.pdf" target="_blank" rel="noopener">Dare to Be Great II</a></li></ul></div><div class="bi-en"><ul><li>Buffett, &quot;Buy American. I Am.&quot;, The New York Times, Oct. 17, 2008: <a href="https://www.nytimes.com/2008/10/17/opinion/17buffett.html" target="_blank" rel="noopener">article</a></li><li>Buffett&#x27;s 1999 talk, published by Fortune: <a href="https://fortune.com/article/warren-buffett-on-stock-market/" target="_blank" rel="noopener">article</a></li><li>and the follow-up on the 22.6% expectation and bond yields: <a href="https://fortune.com/article/surprise-warren-buffett-turns-out-to-be-more-prescient-about-stocks-than-politics/" target="_blank" rel="noopener">article</a></li><li>Peter Lynch, Frontline interview: <a href="https://www.pbs.org/wgbh/pages/frontline/shows/betting/pros/lynch.html" target="_blank" rel="noopener">PBS</a>; One Up on Wall Street, Millennium Edition introduction: <a href="https://catdir.loc.gov/catdir/enhancements/fy0641/00025839-s.html" target="_blank" rel="noopener">Library of Congress</a></li><li>Howard Marks, <a href="https://www.oaktreecapital.com/docs/default-source/memos/2014-09-03-risk-revisited.pdf" target="_blank" rel="noopener">Risk Revisited</a> and <a href="https://www.oaktreecapital.com/docs/default-source/memos/2014-04-08-dare-to-be-great-ii.pdf" target="_blank" rel="noopener">Dare to Be Great II</a></li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">美国税务规则（US tax rules）</h3></div><div class="bi-en"><h3 class="sub-heading">US tax rules</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><a href="https://www.irs.gov/taxtopics/tc505" target="_blank" rel="noopener">IRS Topic 505, Interest expense</a></li><li><a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions" target="_blank" rel="noopener">IRS, Exceptions to tax on early distributions</a></li></ul></div><div class="bi-en"><ul><li><a href="https://www.irs.gov/taxtopics/tc505" target="_blank" rel="noopener">IRS Topic 505, Interest expense</a></li><li><a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions" target="_blank" rel="noopener">IRS, Exceptions to tax on early distributions</a></li></ul></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Noah（<a href="https://x.com/antibearthesis/status/2130369758831034744" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
