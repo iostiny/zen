@@ -1167,6 +1167,25 @@ def build_article(cfg):
         toc_links.append(f'  <a href="#{anchor}"><span class="num">{num}</span>{label}</a>')
     toc_html = '<nav class="toc" aria-label="章节导航">\n' + "\n".join(toc_links) + "\n</nav>"
 
+    if cfg.get("source_url"):
+        bar_source_html = (
+            '\n    <span class="sep">&middot;</span>\n'
+            f'    <a href="{cfg["source_url"]}" target="_blank" rel="noopener">'
+            f'{html.escape(cfg.get("source_bar_label", "X 原文"))} &nearr;</a>'
+        )
+        colophon_source_html = (
+            f'原文作者：{html.escape(cfg["author"])}（'
+            f'<a href="{cfg["source_url"]}" target="_blank" rel="noopener">'
+            f'{html.escape(cfg.get("source_colophon_label", "X Article 原文"))}</a>）'
+        )
+    else:
+        bar_source_html = ""
+        src_note = cfg.get("source_colophon_label", "")
+        if src_note:
+            colophon_source_html = f'原文作者：{html.escape(cfg["author"])}（{html.escape(src_note)}）'
+        else:
+            colophon_source_html = f'原文作者：{html.escape(cfg["author"])}'
+
     page = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1208,9 +1227,7 @@ def build_article(cfg):
     <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
   </div>
   <div class="bar-links">
-    <a href="../">&larr; 返回 zen</a>
-    <span class="sep">&middot;</span>
-    <a href="{cfg["source_url"]}" target="_blank" rel="noopener">{html.escape(cfg.get("source_bar_label", "X 原文"))} &nearr;</a>
+    <a href="../">&larr; 返回 zen</a>{bar_source_html}
   </div>
 </div>
 
@@ -1229,7 +1246,7 @@ def build_article(cfg):
 
 <!-- ============== Colophon ============== -->
 <footer class="colophon">
-  原文作者：{html.escape(cfg["author"])}（<a href="{cfg["source_url"]}" target="_blank" rel="noopener">{html.escape(cfg.get("source_colophon_label", "X Article 原文"))}</a>）
+  {colophon_source_html}
   <span class="sep">&middot;</span>
   双语精读整理于 <a href="../">iostiny / zen</a>
   <br>
@@ -1580,6 +1597,27 @@ CONFIGS = [
             9: ("single-life", "◆", "此生一次"),
         },
         "ornament_after": [2, 5, 7, 8],
+    },
+    {
+        "slug": "tesla-productivity-letter",
+        "zh_file": "致Tesla全体员工七条效率建议-完整中文版.md",
+        "zh_title": "致 Tesla 全体员工：七条效率建议",
+        "en_title": "Productivity Recommendations to All Tesla Employees",
+        "author": "Elon Musk",
+        "issue_no": "25",
+        "pub_date": "2018-04-17",
+        "source_url": "",
+        "source_colophon_label": "Tesla 内部全员信 · 2018-04-17",
+        "meta_desc": "Elon Musk 2018 年 4 月 17 日致 Tesla 全体员工的内部效率信双语精读：砍掉大型与高频会议、无价值即离场、禁用缩写黑话、打破指挥链、跨部门直连、以常识取代荒谬规章。",
+        "lede_html": "砍掉多余会议、禁用缩写黑话、打破层级指挥链、<strong>永远拿常识当指南</strong>——Elon Musk 写给 Tesla 全员的七条效率铁律，字字冲着<strong>大公司病</strong>开火。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("header", "00", "函头"),
+            1: ("recommendations", "01", "七条建议"),
+            2: ("closing", "02", "落款寄语"),
+            3: ("original", "03", "原信影印"),
+        },
+        "ornament_after": [1, 2],
     },
 ]
 

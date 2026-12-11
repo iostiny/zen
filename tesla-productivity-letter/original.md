@@ -1,0 +1,41 @@
+# Productivity Recommendations to All Tesla Employees
+
+**By Elon Musk**
+Published: 2018-04-17
+Source: Internal email to all Tesla employees
+
+---
+
+> **From:** Elon Musk
+> **To:** All Tesla employees
+> April 17, 2018
+
+**Btw, here are a few productivity recommendations:**
+
+## Seven Productivity Recommendations
+
+- Excessive meetings are the blight of big companies and almost always get worse over time. Please get rid of all large meetings, unless you're certain they are providing value to the whole audience, in which case keep them very short.
+
+- Also get rid of frequent meetings, unless you are dealing with an extremely urgent matter. Meeting frequency should drop rapidly once the urgent matter is resolved.
+
+- Walk out of a meeting or drop off a call as soon as it is obvious you aren't adding value. It is not rude to leave, it is rude to make someone stay and waste their time.
+
+- Don't use acronyms or nonsense words for objects, software, or processes at Tesla. In general, anything that requires an explanation inhibits communication. We don't want people to have to memorize a glossary just to function at Tesla.
+
+- Communication should travel via the shortest path necessary to get the job done, not through the "chain of command." Any manager who attempts to enforce chain of command communication will soon find themselves working elsewhere.
+
+- A major source of issues is poor communication between departments. The way to solve this is to allow the free flow of information between all levels. If, in order to get something done between departments, an individual contributor has to talk to their manager, who talks to a director, who talks to a VP, who talks to another VP, who talks to a director, who talks to a manager, who talks to someone doing the actual work, then super dumb things will happen. It must be ok for people to talk directly and just make the right thing happen.
+
+- In general, always pick common sense as your guide. If following a "company rule" is obviously ridiculous in a particular situation, such that it would make for a great Dilbert cartoon, then the rule should change.
+
+## Closing & Sign-off
+
+If there is something you think should be done to make Tesla execute better or allow you to look forward to coming to work more (same thing in the long term), please send a note to [redacted].
+
+Thanks for being such a kickass team and accomplishing miracles every day. It matters. We are burning the midnight oil to burn the midnight oil.
+
+**Elon**
+
+## Original Letter
+
+![Figure 1](zh/figures/fig-01.jpg)
