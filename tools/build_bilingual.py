@@ -1052,9 +1052,10 @@ def build_article(cfg):
     )
 
     # Extract cover block from zh_secs_raw[0]
+    cover_re = re.compile(r"cover\.(?:jpg|jpeg|png|webp)\b")
     cover_block = None
     for b in zh_secs_raw[0]["blocks"]:
-        if b[0] == "img" and "cover.jpg" in b[1]:
+        if b[0] == "img" and cover_re.search(b[1]):
             cover_block = b[1]
             break
 
@@ -1069,7 +1070,7 @@ def build_article(cfg):
     en_secs[0]["blocks"] = [
         b
         for b in en_secs[0]["blocks"]
-        if not (isinstance(b[1], str) and (b[1].startswith("**By ") or "cover.jpg" in b[1]))
+        if not (isinstance(b[1], str) and (b[1].startswith("**By ") or cover_re.search(b[1])))
     ]
 
     cfg["normalize"](en_secs, zh_secs)
@@ -1616,6 +1617,26 @@ CONFIGS = [
             1: ("recommendations", "01", "七条建议"),
             2: ("closing", "02", "落款寄语"),
             3: ("original", "03", "原信影印"),
+        },
+        "ornament_after": [1, 2],
+    },
+    {
+        "slug": "new-engineering-problems",
+        "zh_file": "留给工程师的新考题-完整中文版.md",
+        "zh_title": "留给工程师的新考题",
+        "en_title": "The new set of problems for engineers to solve",
+        "author": "Katelyn Lesse",
+        "issue_no": "26",
+        "pub_date": "2026-10-26",
+        "source_url": "https://x.com/katelyn_lesse/status/2114542280535318557",
+        "meta_desc": "Katelyn Lesse 短文双语精读：当成千上万个常驻 Agent 协同攻关世界级难题，软件工程师面前的四大硬考题——新一代基础设施、身份认证与权限治理、核心软件加固与沙箱隔离、跨 Agent 追踪与紧急熔断。",
+        "lede_html": "如果软件工程师不把底层的一批<strong>硬骨头</strong>啃下来，AI 根本兑现不了它本该做出的惊人成果——基础设施、身份授权、安全隔离与<strong>紧急熔断</strong>，这片新战场正敞开着等你上场。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("multiagent", "01", "多体浪潮"),
+            2: ("problems", "02", "四大难题"),
+            3: ("excited", "03", "正该兴奋"),
         },
         "ornament_after": [1, 2],
     },
