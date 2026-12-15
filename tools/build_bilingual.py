@@ -1640,6 +1640,26 @@ CONFIGS = [
         },
         "ornament_after": [1, 2],
     },
+    {
+        "slug": "lost-in-twenties",
+        "zh_file": "我三十岁了如果你在二十多岁感到迷茫请读完这篇-完整中文版.md",
+        "zh_title": "我三十岁了：如果你在二十多岁感到迷茫，请读完这篇",
+        "en_title": "I'm 30. If you feel lost in your 20s, read this",
+        "author": "DAN KOE",
+        "issue_no": "27",
+        "pub_date": "2026-12-13",
+        "source_url": "https://x.com/thedankoe/status/2132159151375876178",
+        "meta_desc": "Dan Koe 写给二十多岁迷茫者的长文双语精读：拆解为什么“先学后造”从根上就反了、James Marcia 身份认同四象限、心流与创业掌控感、分化与整合四象限，以及一套 30 分钟找到起步方向的无限游戏练习。",
+        "lede_html": "「对的那件事」从来不是坐那儿挑出来的，而是<strong>一次次选错、动手去造</strong>撞出来的——在人人不安的变局里，先造点属于自己的东西，才是跳出迷茫、进入<strong>无限游戏</strong>的唯一入口。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("build", "I", "先动手造"),
+            2: ("flow", "II", "心流意义"),
+            3: ("infinite-game", "III", "无限游戏"),
+        },
+        "ornament_after": [0, 1, 2],
+    },
 ]
 
 if __name__ == "__main__":

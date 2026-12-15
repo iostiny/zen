@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我三十岁了：如果你在二十多岁感到迷茫，请读完这篇 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Dan Koe 写给二十多岁迷茫者的长文双语精读：拆解为什么“先学后造”从根上就反了、James Marcia 身份认同四象限、心流与创业掌控感、分化与整合四象限，以及一套 30 分钟找到起步方向的无限游戏练习。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#build"><span class="num">I</span>先动手造</a>
+  <a href="#flow"><span class="num">II</span>心流意义</a>
+  <a href="#infinite-game"><span class="num">III</span>无限游戏</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>我三十岁了：如果你在二十多岁感到迷茫，请读完这篇</h1>
+    <div class="latin">I&#x27;m 30. If you feel lost in your 20s, read this &middot; DAN KOE</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 27 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-13</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/thedankoe/status/2132159151375876178" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Adrift in the vast unknown — an astronaut floating between jagged rocks and deep space, mirroring the weightless uncertainty of your 20s.</span><span class="cap-zh">封面图。漂浮在未知的深空之中——宇航员悬停于漆黑星海与嶙峋岩壁之间，一如二十多岁里那种脚不着地的迷茫与不确定感。</span></figcaption></figure>
+
+<p class="lede">
+  「对的那件事」从来不是坐那儿挑出来的，而是<strong>一次次选错、动手去造</strong>撞出来的——在人人不安的变局里，先造点属于自己的东西，才是跳出迷茫、进入<strong>无限游戏</strong>的唯一入口。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>就在不远的将来……</p></div><div class="bi-en"><p>In the near future...</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不会再有什么「铁饭碗」一样的稳定职业。</p></div><div class="bi-en"><p>There will be no stable career.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不会再有什么稳赚不赔的岗位。</p></div><div class="bi-en"><p>There will be no guaranteed job.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不会再有哪一门学完就能一劳永逸的「赚钱技能」。</p></div><div class="bi-en"><p>There will be no one “profitable skill” you can learn.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也不会再有哪种板上钉钉的商业模式、产品或服务，能保你一直端着吃下去。</p></div><div class="bi-en"><p>There will be no certain business model, product, or service you can offer.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不对……我收回刚才的话。现实<strong>本来</strong>就已经是这样了，而且从来都是这样。</p></div><div class="bi-en"><p>Actually... I take that back. That’s already how it is. That’s always how it has been.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们从小就被灌了一套假话，以为人生本该四平八稳——只要乖乖念书、找份工作，往后一切都会顺风顺水。而我们居然全盘照单全收了。</p></div><div class="bi-en"><p>We were sold a lie that things were supposed to be certain. That we were just supposed to go to school, get a job, and everything would turn out just fine. And we ate it up.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>人生最大的陷阱，就是以为总有那么一天你会「功成名就」，从此可以鸣金收兵、躺平吃老本，顺顺当当滑完后半辈子。只要你懂一点<strong>熵增（entropy）</strong>——世间万物只要你不持续往里注入能量，就会自己走向瓦解——你就会明白，「停滞即死亡」绝不是幸运饼干里糊弄人的鸡汤。它是赤裸裸的现实：你停下脚步、停止学习、不再下场试错的那一刻，你的脑子和人生就已经开始滑向混乱了。</p></div><div class="bi-en"><p>The greatest trap is to believe that you will ever reach a point where you’ve made it, where you can call it quits and coast for the rest of your life. Because if you understand entropy - that everything falls apart unless you keep putting energy into it - you understand that “stagnation equals death” isn’t just a fortune cookie quote. It is the reality that the moment you stop moving, learning, and engaging in the process of trial and error, your mind and life start to fall into chaos.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但这事儿压根不新鲜。只不过 AI 正在逼着人类彻底改变在世界上的活法，把这件事急剧放大了而已。</p></div><div class="bi-en"><p>But this isn’t anything new. It’s simply exaggerated because AI is forcing a change in the way humans act in the world.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在二十多岁这个年纪（其实现在不管多大年纪都一样，因为这世界正把每个人都晃得跟二十多岁一样没底），你脑子里反复打转的问题，无非就围绕着一件事：这辈子到底要干点什么？</p></div><div class="bi-en"><p>In your 20s (or at any age, because the world is making everyone feel as uncertain as they were in their 20s), the main questions on your mind revolve around what you plan to do for the rest of your life.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>该学什么技能？</p></div><div class="bi-en"><p>What skills do you learn?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>该靠什么活儿赚钱？</p></div><div class="bi-en"><p>What work do you do for money?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>现在既没了父母兜底，也没了学校当进入真实世界前的缓冲带，自己的时间到底该怎么花？</p></div><div class="bi-en"><p>How do you spend your time, now that you don’t have parents to support you or school as a buffer period before you enter the real world?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我觉得，这算得上我写过最重要的一封信。</p></div><div class="bi-en"><p>I believe this is one of my most important letters.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过，你们当中很多人读的时候可能不这么觉得——因为到文章后半段真正动笔练习时，你的大脑会拼命跟你对着干。</p></div><div class="bi-en"><p>But many of you won’t feel that way, because your mind will fight against you in the practice we run through near the end.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我只求你一件事：专门腾出一块时间，把我下面说的话吃透；等我们一起动手梳理你未来该干什么、那种深不见底的不确定感涌上来的时候，别逃，硬着头皮撑过去。</p></div><div class="bi-en"><p>All I ask is that you set aside time to internalize what I’m saying here, and stick through the deep uncertainty you will face when we attempt to figure out what you should do with your future.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>推广插播：</p></div><div class="bi-en"><p>Promo:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你正在做个人品牌，或者一直想起步，却卡在下面这几件事上：</p></div><div class="bi-en"><p>If you have a personal brand, or have been thinking about starting one but:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>不知道聊什么才能让人愿意关注你</li><li>总觉得自己讲的东西跟满大街的人大同小异</li><li>拿不出源源不断的选题，更别提靠输出建立行业话语权</li></ul></div><div class="bi-en"><ul><li>Don’t know what to talk about that gets people to follow you</li><li>Feel like you’re saying the same thing as everyone else</li><li>Don’t have unlimited ideas to post about - that help you become an authority</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>两天后，我会和 Paul Musso 一起办一场工作坊——他靠分享自己的兴趣从零涨到 2.6 万粉丝，最近刚辞掉工作。他会在课上把这套增长打法拆透，<a href="https://eden.so/workshop" target="_blank" rel="noopener">感兴趣的话抓紧在这之前报名。</a></p></div><div class="bi-en"><p>I’m doing a workshop with Paul Musso who grew from zero to 26,000 by talking about his interests, and recently quit his job. He’s going to teach the method behind his growth in 2 days. <a href="https://eden.so/workshop" target="_blank" rel="noopener">Enroll before then if interested.</a></p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="build">
+  <div class="section-header"><span class="section-num">№ I</span><h2 class="section-name">感到迷茫，就先动手造点东西——就算它不是你的「热爱」</h2><span class="section-latin">If you feel lost, build something. Even if it’s not your “passion.”</span></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.jpg" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Quote card: &quot;If you feel lost, build something. A business. Your body. A skill set. Anything that gives you a reason to learn and focus. Don&#x27;t worry about choosing the right thing, because the right thing isn&#x27;t chosen, it&#x27;s discovered by choosing the wrong thing, over and over, until you find the one thing you can&#x27;t pull yourself away from.&quot;</span><span class="cap-zh">图 1. 金句卡：「感到迷茫，就先动手造点东西——一门生意、一副好身体、一套本事，什么都行，只要它能给你一个学习和专注的理由。别总操心选没选对，因为『对的那件事』从来不是挑出来的，而是一次次选错、撞墙之后，撞出那件让你再也挪不开眼的事。」</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>大多数人学新东西的顺序，从根上就是反的。</p></div><div class="bi-en"><p>The way people learn something new is backwards.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>拿 Photoshop 举个有点过时的例子。</p></div><div class="bi-en"><p>Let’s take Photoshop, as an outdated example.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>「正常人」的学法是：先买套课，或者去 YouTube 刷视频，甚至在大学里花三个月上完一整门设计课——还没动手做过哪怕一张图，就先把 Photoshop 里每一个按钮、每一项工具、每一种功能全学了个遍。</p></div><div class="bi-en"><p>The “normal” way to learn would be to buy a course, or go to YouTube, or take an entire college design course for 3 months, and proceed to learn every single feature, tool, and functionality inside of Photoshop before you even create an image.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>结果真轮到自己动手做图时，脑子一片空白，压根不知道从哪下手。其实，<strong>这时候你才算真正开始学习</strong>。手里有了一个要做的项目，碰上卡壳的地方，再专门去搜一篇<em>对症下药</em>的教程跨过去，或者直接问 AI 怎么弄，甚至让 AI 替你干了。</p></div><div class="bi-en"><p>Then, when it’s time to create something, you have no idea what to do. This is when you actually start learning. You have a project you are building, you hit a roadblock, then you look up a <em>specific</em> tutorial on how to overcome it, or you ask AI to tell you how to do it, or to just do it for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可要是你一开始就先动手做东西、先造作品，学起来会快得多。</p></div><div class="bi-en"><p>But if you were to start building or creating first, you would learn much faster.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>学吉他也是同一个道理。</p></div><div class="bi-en"><p>Like learning the guitar.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你可以先死啃乐理，把每个音符、每个和弦背得滚瓜烂熟；也可以直接挑一首你想弹的歌，摸索怎么按出第一个音、再按第二个音，一路往下啃。等前一种人花了一个月才搞明白 A 和弦是什么鬼的时候，你早就把它弹进歌里了。</p></div><div class="bi-en"><p>You can study music theory and learn every note or chord, or you can choose a song you want to play, then figure out how to play the first note, then the second and so on. By the time person A has spent a month learning what an A chord is, you’ve already used it in a song.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>最好的学习方式，就是先挑个东西去造，需要什么再现学什么。这是你在任何动荡变局里活下来的唯一本事。</p></blockquote></div><div class="bi-en"><blockquote><p>The best way to learn is by choosing something to build, then learning whatever is necessary to build it. That is how you survive any uncertain landscape.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>放眼未来，你具体学了哪项技能根本不重要。真正要命的是：<strong>你能不能飞快学会任何一项新技能</strong>，再结合当下的技术、文化与机会，造出一个别人认账、觉得值钱的东西。</p></div><div class="bi-en"><p>In the future, it doesn’t matter what skill you learn. It matters if you can learn any skill, fast, and build something that is perceived as valuable considering the state of technology, culture, and present opportunities.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>找工作、谋生计，也是一模一样的道理。</p></div><div class="bi-en"><p>The same goes for jobs or how you plan to survive.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可大多数人照样把顺序搞反了。人这辈子最蠢的活法，就是被<em>驯化</em>进一个<em>由别人定好框、方向盘也攥在别人手里的岗位</em>。只要对方一决定掉头转型——而他们<strong>一定会</strong>转，因为他们也得活命，人在求生本能面前可顾不上当老好人——你的饭碗瞬间就悬了。</p></div><div class="bi-en"><p>Most people still have it backwards. The worst thing you can do is be <em>trained</em> into a position <em>set by another person who is in control of the direction of what is being built.</em> The second they decide to pivot, which they will, because they also need to survive, and the survival state of consciousness trumps being a good person, your livelihood is at stake.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就算有一天 <a href="https://eden.so/" target="_blank" rel="noopener">Eden</a> 突然被市场淘汰，我肯定会极不爽，但我们能掉头转得飞快，而且我笃定，大概一两个月之内，我们就能把年营收重新干回几百万美元。当然，我有过往经验托底才能这么说；可这种经验，只有靠亲手造东西、搞砸、调头、死磕才能攒出来，所以你最好<strong>现在就动手</strong>。面对这话最爱找借口的反应，就是假装别的大佬当初都不是从零起步的。</p></div><div class="bi-en"><p>If <a href="https://eden.so/" target="_blank" rel="noopener">Eden</a> were to somehow be made irrelevant, I’d be very unhappy, but we would pivot fast, and I have a firm belief that we’d get to a few million a year in the span of a month or so. Of course, I have the experience that allows this, but you can only gain that experience by building something, failing, pivoting, and persisting, so you might want to start building something now. The cop-out reaction to this is to assume that everyone else also didn’t start from zero.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺便提一句，我把做一家千万美元「一人公司」攒下来的全部心得，都写进了<a href="https://eden.so/10m" target="_blank" rel="noopener">这份 PDF</a> 里。尽管拿去看，只一条——边看一定要边动手造点什么。</p></div><div class="bi-en"><p>As an aside, I put everything I’ve learned from building a $10m one-person business into <a href="https://eden.so/10m" target="_blank" rel="noopener">this PDF</a>. You can take it, just make sure you build something as you learn.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你在二十多岁感到迷茫，是有根源的。</strong></p></div><div class="bi-en"><p><strong>In your 20s, there’s a reason you feel lost.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>二十世纪六十年代，心理学家 James Marcia 访谈了一批大学生，聊他们的职业选择和人生信念。他发现，<em>你最终会活成什么样的人，全看两件事：探索（exploration，敢试错、敢质疑别人塞给你的既定路线）和投入（commitment，认准一件事、一头扎进去）。</em></p></div><div class="bi-en"><p>In the 1960s, a psychologist named James Marcia interviewed college students about their careers and beliefs. He found that <em>who you become comes down to exploration (trying things, questioning the path you were handed) and commitment (choosing something and going all in).</em></p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.jpg" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. James Marcia&#x27;s four identity statuses mapped across Exploration and Commitment: Diffusion (neither), Foreclosure (commitment without exploration), Moratorium (exploration without commitment), and Achievement (explored, then committed).</span><span class="cap-zh">图 2. James Marcia 身份认同四象限：按「探索（Exploration）」与「投入（Commitment）」两列划分——身份弥散（Diffusion，两项皆无）、早闭（Foreclosure，未探索先投入）、延缓（Moratorium，只看不选）、达成（Achievement，先探索再投入）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>你之所以迷茫，就是因为一脚踩进了前三个坑里的某一个。</p></div><div class="bi-en"><p>You feel lost because you fall into one of the first 3 buckets.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>身份弥散（Diffusion）</strong>——既没探索过，也没真正投入过。所谓「感到迷茫」，说的就是这种飘着没着落的状态。</p></div><div class="bi-en"><p><strong>Diffusion</strong> - you haven’t explored, and you haven’t committed. This is what feeling lost actually is.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>早闭（Foreclosure）</strong>——压根没探索过，就草草定了终身。父母、学校或公司给你指哪条路，你就老老实实走哪条路。这就是前面说的那种被驯化进别人岗位里的人。</p></div><div class="bi-en"><p><strong>Foreclosure</strong> - you committed without exploring. You took the path your parents, school, or a company handed you. This is the person trained into a position.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>延缓（Moratorium）</strong>——一直在探索，就是不肯拍板投入。这种人天天逢人就问「现在学什么技能最吃香」，一门课接一门课地报，一个视频接一个视频地刷，一头扎进<strong>教程地狱（tutorial hell）</strong>出不来。</p></div><div class="bi-en"><p><strong>Moratorium</strong> - you’re exploring, but you won’t commit. This is the person asking what skill to learn. Course after course. Video after video. Tutorial hell.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>达成（Achievement）</strong>——先放开手脚探索，再认准方向全力投入。挑定一件事，把它真刀真枪造出来。</p></div><div class="bi-en"><p><strong>Achievement</strong> - you explored, then committed. You chose something and built it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>亲手造点属于自己的东西——而不是一门心思去追父母或社会指派给你的文凭和饭碗——正是把「探索」与「投入」合二为一的办法。你先一头扎进一个项目，项目本身就会逼着你去折腾各种你以前压根想不到的事。哪怕最后做砸了，又有什么大不了？不然你那点时间还能拿来干嘛？</p></div><div class="bi-en"><p>Building something of your own - not chasing the degree or job your parents or society expect you to chase - is how you explore and commit at the same time. You commit to a project, and the project forces you to try things you never would have thought to try otherwise. If it fails, it doesn’t really matter, because what else would you be doing with your time?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>说到底，别再纠结「学哪门技能才能一招保住后半生」了。这世道从来就不是这么运转的。把心思全放在造出一个<strong>真正值钱</strong>的东西上，为了把它做出来、推到别人眼前、让人真正在乎，需要什么技能就去学什么技能。</p></div><div class="bi-en"><p>To the point, stop worrying about what skill to learn that will magically secure your future. That’s never how any of this worked. Focus on building something that is <em>valuable,</em> and learn the skills necessary to make it real, get it in front of people, and get them to care.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可紧接着问题又来了：什么东西才算<em>值钱</em>，这件事永远在变。五年前还能拿高薪的手艺，今天可能 AI 免费就给干完了。</p></div><div class="bi-en"><p>The problem then is that what is considered <em>valuable</em> always changes. A skill that paid well five years ago might be something AI does for free today.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="flow">
+  <div class="section-header"><span class="section-num">№ II</span><h2 class="section-name">如果不造点属于自己的东西，人生默认会滑向虚无</h2><span class="section-latin">If you don’t build your own thing, life defaults to meaninglessness.</span></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>首先，这种体验通常出现在我们面对一件有机会完成的任务之时。其次，我们必须能够全神贯注于正在做的事。第三与第四点在于，这种专注之所以成为可能，是因为手头的任务目标清晰，且能给出即时反馈。第五，人会进入一种深沉却毫不费力的投入状态，把日常生活里的忧虑与挫败感统统挡在意识之外。第六，愉悦的体验让人对自己的行动拥有掌控感。第七，对「自我」的顾虑会暂时消隐，可吊诡的是，体验结束之后，自我意识反而变得更强。最后，对时间流逝的感觉也会发生改变：几个小时恍如几分钟般飞逝，而几分钟又能拉长到仿佛过了几个小时。</p><cite>——Mihaly Csikszentmihalyi</cite></blockquote></div><div class="bi-en"><blockquote><p>First, the experience usually occurs when we confront tasks we have a chance of completing. Second, we must be able to concentrate on what we are doing. Third and fourth, the concentration is usually possible because the task undertaken has clear goals and provides immediate feedback. Fifth, one acts with a deep but effortless involvement that removes from awareness the worries and frustrations of everyday life. Sixth, enjoyable experiences allow people to exercise a sense of control over their actions. Seventh, concern for the self disappears, yet paradoxically the sense of self emerges stronger after the flow experience is over. Finally, the sense of the duration of time is altered; hours pass by in minutes, and minutes can stretch out to seem like hours.</p><cite>– Mihaly Csikszentmihalyi</cite></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>混乱，本就是人类大脑的出厂设置。</p></div><div class="bi-en"><p>Chaos is the mind’s natural state.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>手里一旦没了任务、没了要干的正经事，注意力立马就会自己溜号，一头扎进焦虑和胡思乱想里。</p></div><div class="bi-en"><p>With no task, or nothing to work on, attention starts to wander in the direction of stress and worry.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大脑是故意这么干的。进化给它写进骨子里的程序，就是不停扫描周围有没有威胁，免得你歇太久掉以轻心。而且仔细想想，坏结果的数量比好结果多出无数倍，所以一颗放任自流的脑袋，转来转去八成都会撞到坏结果上去。</p></div><div class="bi-en"><p>The brain does this on purpose. It evolved to scan for threats to keep you from resting too long. And when you think about it, bad outcomes vastly outnumber good ones, so a wandering mind tends to find its way to bad outcomes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>拿健康来说，坏结果能列一长串：心脏病、吃什么才不会致癌（照社交媒体现在的说法，连健康食物都快全致癌了）、老了以后浑身孱弱。可另一头的好结果，说白了就一条：身体健康。做生意也一样：脑子里能瞎想出千百种死法，而好结果说穿了就一个：赚到钱、做成事。</p></div><div class="bi-en"><p>When you think about your health, the bad outcomes include heart disease, what foods aren’t going to cause cancer (because according to social media, every food, even the healthy ones, causes cancer now), or becoming frail in your old age. The good outcomes, on the other end, are mostly just: good health. The same goes for business. Your mind can wander to all possible bad outcomes, but the main good outcome is: financial success.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>专治这种散乱跑偏注意力的解药，叫<strong>心流（flow）</strong>。</p></div><div class="bi-en"><p>The antidote to this scattered, wandering attention is <em>flow</em>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>在 Mihaly Csikszentmihalyi 看来，心流状态代表的是内心秩序。此刻，你散落的注意力被拧成一股绳，想法、情绪与意图全朝同一个目标发力。脑子里腾不出半点空当去胡思乱想，连「我」这个念头都仿佛隐身了。心流就算不是最极致、也绝对是最令人享受的意识状态之一。</p></blockquote></div><div class="bi-en"><blockquote><p>The flow state, according to Mihaly Csikszentmihalyi, represents order in the mind. It’s when attention gets pulled together and thoughts, feelings, and intentions all point at one goal. No attention is left over for worry, and your concept of self seems to disappear. The flow state is regarded as one of, if not the most enjoyable state of consciousness.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这么一算，过好这一生有条明路：想办法拉长心流的时长、提高心流的频率，同时砍掉无所事事、空耗发呆的时间。而<em>手里有件东西可造</em>，恰恰是一条行得通的路子——因为它靠的是<strong>自己长出来的目标</strong>，而不是别人派下来的活儿。</p></div><div class="bi-en"><p>One path to a good life, in that case, is to increase both the length and frequency of flow in your life, and decrease time spent doing nothing. Therefore, <em>having something to build</em> is one viable route to achieving that, because it requires self-generated goals, not assigned goals.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>千万别把「无所事事」跟「休息」混为一谈。休息才不是什么都不干。休息本身<em>就是</em>一个值得全心投入的目标，也是平衡工作的必要砝码，尤其是在今天这个把「拼命加班」当荣誉勋章的时代。真正把你拖进无边内耗的，不是休息，而是你不给人生选一个对自己有利的方向，任由自己和日子一起烂在原地。</p></div><div class="bi-en"><p>Please do not confuse “doing nothing” with “rest.” Rest is not doing nothing. Rest <em>is</em> a goal that can be focused on, and is a useful counterbalance to work, especially in today’s world where overwork is worn as a badge of honor. Letting yourself and your life go by not choosing an advantageous life direction is what leads to an overwhelming amount of internal chaos.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>那么，想进入心流这种意识状态，到底需要什么条件？</p></div><div class="bi-en"><p>Now, what are the requirements for reaching the flow state of consciousness?</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. The Flow channel model across Challenge (vertical) and Skill (horizontal), mapping eight mental states — Anxiety, Arousal, Flow (&quot;locked. in. / enjoyment&quot;), Control, Relaxation, Boredom, Apathy, and Worry.</span><span class="cap-zh">图 3. 心流模型坐标图：纵轴为挑战难度（Challenge），横轴为技能水平（Skill），划分出焦虑、唤醒、心流（全情投入、高度愉悦）、掌控、放松、无聊、冷漠与担忧八种心理状态。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>当目标的挑战难度远高于你的技能水平，人就会焦虑。</strong>这会滑向<strong>失范（anomie）</strong>——说白了，就是彻底不知道什么事值得自己花力气。</p></div><div class="bi-en"><p><strong>When a goal’s level of challenge is too high for your skill level, you get anxious.</strong> This leads to anomie, or that you don’t know what’s worth your energy.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这正是前面说的那种「先学完再说」的人天天待的地方。</p></div><div class="bi-en"><p>This is where the “learn first” person lives as we talked about above.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们不知道该瞄准哪儿，所以看哪个目标都大得吓人，根本不敢起手。</p></div><div class="bi-en"><p>They don’t know what’s worth aiming at, so every goal feels too big to start.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>当目标的挑战难度远低于你的技能水平，人就会无聊。</strong>这会滑向<strong>异化（alienation）</strong>——心里清楚自己想要什么，却怎么也提不起半点干劲。</p></div><div class="bi-en"><p><strong>When a goal’s level of challenge is too low for your skill level, you get bored.</strong> This leads to alienation, or that you know what you want but can’t put energy into it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>「痛恨上班」这件事，根子就在这儿。因为干一份打工的活儿，干到某个节点，每天那一套重复流程对你来说就太小儿科了，再也刺激不到你的技能了。于是你开始泡在无聊里，手里又没有自己定下的目标，脑子再次滑进一片混乱——偏偏你还觉得自己动弹不得，因为你得靠这份薪水糊口，又觉得自己压根挤不出时间学新本事，更没精力另起炉灶造点属于自己的东西。</p></div><div class="bi-en"><p>This is where the notion of hating your job comes into play. Because at a job, there comes a point where the repetitive string of tasks you perform every day becomes too easy for you. It no longer challenges your skill set. So you begin to live in this state of boredom, with no self-generated goal, and again, your mind begins to fall into chaos - and you think you can’t do anything about it, because your survival depends on your ability to make an income, and you believe you don’t have enough time on your hands to acquire new skills and create your own work through building something of your own.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Csikszentmihalyi 曾做过一项著名的「传呼机（beeper）」实验：让受试者随身带着寻呼机，一天里随机响铃。每次一响，受试者就记下自己当下在干什么、心里是什么感受。</p></div><div class="bi-en"><p>In Csikszentmihalyi’s “beeper” studies, people carried pagers that went off at random times throughout the day. Each time it went off, they wrote down what they were doing and how they felt.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>结果发现，人们进入心流的频率，<em>在工作时竟然比在休闲时还要高</em>。闲下来反而给了大脑胡思乱想、放大焦虑的空子。可讽刺的是，待在工位上时，<em>他们心里还是巴不得去干点别的</em>——因为手里这份活儿，在他们眼里压根没什么意义。</p></div><div class="bi-en"><p>The results found that people were in flow <em>more when they were at work than when they were at leisure</em>. Leisure gave their mind time to wander, worry, and stress about negative outcomes. However, at work, <em>they still wished they were doing something else</em>, because they were not doing work they found meaningful.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>破局的秘诀其实简单到近乎废话：去造一件你发自内心觉得有意义的东西，再想办法把它变成你的全职事业——这样一来，干什么、干多久、什么时候干，全由你自己说了算。</p></blockquote></div><div class="bi-en"><blockquote><p>The secret, and it almost seems too obvious to say, is to build something you find meaningful, and find a way to turn it into your full-time work, so that you control what you work on, how long you work, and when you work.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>换句直白的话说：想从迷茫和绝望里爬出来，唯一的出路就是下定决心<strong>走创业这条路</strong>。只有这条路能让你把「技能与挑战的匹配度」攥回自己手里，从而真正在很大程度上掌控自己人生里心流与愉悦的浓度。当然，人生远不止这么简单，但拉远了看大局，我坚信就是这么回事。</p></div><div class="bi-en"><p>Put differently, the only way out of feeling lost and hopeless is by committing to entrepreneurship. It is the only path that gives you control of this skill to challenge match, allowing you to seemingly control the amount of flow or enjoyment in your life. Of course, life is more complex than that, but from a broad lens, I believe this is the case.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过，这绝不意味着创业就不乱套，也不意味着你天天都会爽翻天。根本不可能。打工和创业真正的差别在于：<strong>面对这摊混乱，创业者真能动手去治它。</strong>这才是创业的全部意义。创业本来就是解决问题的手艺——如果你连自己生活里的混乱都不当成一个「能被解决的问题」去看，那你的路子打一开始就走歪了。</p></div><div class="bi-en"><p>But that doesn’t mean entrepreneurship isn’t chaotic, or that you will always feel incredible. You won’t. The difference between a job and entrepreneurship is that you can actually do something about the chaos. That’s the entire point of it. Entrepreneurship is the art of solving problems, and if you don’t perceive the chaos in your life as a problem that can be solved, then you aren’t doing it right.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可问题还悬在半空：咱们到底该怎么决定去造什么？</p></div><div class="bi-en"><p>That still leaves the question, how in the world do we decide what to build?</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="infinite-game">
+  <div class="section-header"><span class="section-num">№ III</span><h2 class="section-name">如何想清楚这辈子要干什么——那种感觉永远不会彻底消失</h2><span class="section-latin">How to figure out what to do with your life (the feeling never goes away)</span></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.png" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Quote card: &quot;Your life is determined by the amount of uncertainty you’re willing to embrace.&quot;</span><span class="cap-zh">图 4. 金句卡：「你的人生能走多远，取决于你愿意拥抱多少不确定性。」</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我这辈子最怕的事，就是余生一直原地踏步、一成不变。</p></div><div class="bi-en"><p>My worst fear is staying the same for the rest of my life.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>怕的是到了四十岁突然惊醒（环顾四周，其实满大街的人都在梦游，你只要比大家多醒着那么一点点，就足够赢了），却完全搞不清这些年到底跑哪去了。</p></div><div class="bi-en"><p>Waking up (because if you look around, everyone is asleep, all you have to be is a little awake to be successful) at 40 and not knowing where the time went.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>怕的是每天早上一睁眼，还没来得及自己动脑子想点什么，就立马把屏幕蓝光和网上几百个陌生人的碎嘴观点一股脑灌进眼睛里。</p></div><div class="bi-en"><p>Opening my eyes in the morning and immediately blasting them with blue light and hundreds of opinions from random strangers on the internet before you even have time to think for yourself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可我们每个人，又都偏偏那么容易滑进这种日子里。</p></div><div class="bi-en"><p>Yet we all fall into it so easily.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我认为，人类骨子里藏着两股底层的驱动力，推着我们去触碰自己的潜能。</p></div><div class="bi-en"><p>I believe that humans have two fundamental drives that lead to reaching their potential.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>大多数人要么把这两股劲儿硬生生压了下去，要么压根没察觉它们的存在。</p></div><div class="bi-en"><p>Most people suppress these drives, or don’t even notice them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而那些对它们起了好奇心、忍不住想探探自己到底有多少斤两的人，心里就再也放不下了——甚至翻来覆去睡不着觉。这也是为什么他们总魔怔似的四处打听「到底该学哪门最牛的技能」。</p></div><div class="bi-en"><p>The ones who are curious about them, curious about their potential, can’t stop thinking about it. It keeps them up at night. That’s why they’re obsessed with finding out what “the best skill to learn” is.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一股驱动力叫<strong>分化（differentiation）</strong>——活出独一无二的自己。</p></div><div class="bi-en"><p>The first drive is <em>differentiation</em>, or becoming unique.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二股驱动力叫<strong>整合（integration）</strong>——融入并贡献于比自己更宏大的东西。</p></div><div class="bi-en"><p>The second drive is <em>integration</em>, or contributing to something greater than yourself.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. The Integration vs. Differentiation quadrant: Spectator (low both — consumes, builds nothing), Cog (high integration, low differentiation — a job or copycat business), Hermit (high differentiation, low integration — private art nobody sees), and Builder (high both — a life&#x27;s work).</span><span class="cap-zh">图 5. 整合度（Integration）与分化度（Differentiation）四象限：旁观者（Spectator，光消费不创造）、螺丝钉（Cog，一份工作或照抄别人的生意）、隐士（Hermit，无人问津的自嗨艺术）与建造者（Builder，一生的事业）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>大自然和人体生物学里，早就写着同一套规律。你最初只是一颗受精卵，先分裂成许多一模一样的细胞，随后继续分裂、<em>分化</em>成各具特长的心肌细胞、肺细胞、神经细胞、骨细胞和皮肤细胞；与此同时，这些细胞又彼此<em>整合</em>成器官与系统，靠神经、血液和激素互通有无。</p></div><div class="bi-en"><p>It’s reflected in our biology and nature. You started as one cell that split into many identical cells, but then went on to split further and <em>differentiate</em> into unique heart, lung, nerve, bone, and skin cells. At the same moment, those cells <em>integrate</em> into organs and systems that talk to each other through nerves, blood, and hormones.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>只有分化和整合同时发生，你才算一个真正活着的生命</em>——可如今大街上走着的，一大半都活得像行尸走肉。</p></div><div class="bi-en"><p><em>You only become a living being if both happen</em>, and many people today resemble walking corpses.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>再回头看看上面那张图。</p></div><div class="bi-en"><p>Look at the graphic again.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>旁观者（The Spectator）</strong>两头都不占。整天光顾着刷、光顾着消费，什么也不造。这是最糟糕的坑。</p></div><div class="bi-en"><p><strong>The Spectator</strong> does neither. They consume all day and build nothing. This is the worst place to be.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>螺丝钉（The Cog）</strong>只整合、不分化。身处一台庞大机器里，却随时能被任何人换掉。市面上绝大多数工作都是这样。</p></div><div class="bi-en"><p><strong>The Cog</strong> integrates without differentiating. They’re part of something bigger, but anyone could replace them. That’s most jobs.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>隐士（The Hermit）</strong>只分化、不整合。憋出了挺独特的东西，却压根没人看得到。这就是穷困潦倒的艺术家。</p></div><div class="bi-en"><p><strong>The Hermit</strong> differentiates without integrating. They make something unique, but nobody ever sees it. This is the starving artist.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>建造者（The Builder）</strong>两样全占。他们造出只有自己才造得出来的东西，再把它稳稳递到真正需要它的人手里。</p></div><div class="bi-en"><p><strong>The Builder</strong> does both. They make something only they could make, and they put it in front of the people who need it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这就是为什么「我该学什么技能」压根是个烂问题。光有一身技能，顶多让你当一颗更顺手的螺丝钉，或者当一个更有才华的隐士。</p></div><div class="bi-en"><p>This is why “what skill should I learn” is a poor question to ask. A skill alone makes you a better Cog or a more talented Hermit.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>唯有<strong>动手建造（building）</strong>，才能一口气把两股驱动力全喂饱。</p></div><div class="bi-en"><p>Building is the one activity that feeds both drives at once.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你亲手做的每一个创作项目——无论是 YouTube 频道、Newsletter，还是一款数字产品——都在把你磨得越来越像你自己。</p></div><div class="bi-en"><p>Every creative project (a YouTube channel, a newsletter, a digital product) makes you more you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而每一个从中拿到价值的人——无论是读者、学员，还是付费客户——都在把你连进一个比你自己更大的世界。</p></div><div class="bi-en"><p>Every person who gets value from it (a reader, a student, a customer) makes you part of something greater than yourself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这也是为什么电子游戏让人那么上头。你轻轻松松就能花掉几周、几个月甚至几年，就为了给游戏角色练级——因为心流的全部条件它全配齐了：有赌注（输赢关乎利害）、有清晰目标、有即时反馈，还有<em>刚好跟着你的本事水涨船高的挑战难度</em>。</p></div><div class="bi-en"><p>This is why we find games so immersive. You can easily lose weeks, months, or even years leveling up your character in a game, because the requirements for flow are all there. A game has stakes (what’s on the line), a clear goal, immediate feedback, and a <em>challenge that rises right as your skill does.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以，你的毛病压根不是缺自律、缺专注——这两样你多得是。真正的毛病在于，你没把现实当成一场游戏来打，因为你一直甘心在社会替你搭好的剧本里，当一个毫无存在感的 NPC。</p></div><div class="bi-en"><p>So, the problem isn’t that you lack discipline or focus. You have plenty. The problem is that you don’t see reality as a game, because you’ve been a non-player character in the game society laid out for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我就跟你直说透了吧。</p></div><div class="bi-en"><p>I’ll just be plain with you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>你得开一家自己的生意。</strong>我才不管你是不是觉得「做生意」这词听着铜臭、觉得那全是推销，也不管你脑子里还有多少没审视过的偏见。说句实在话，哪怕 AI 再怎么狂飙、把价值版图搅得天翻地覆，世上永远都有人类觉得值钱、愿意掏腰包的东西。只要你自己掌着一门生意，风向怎么变，你都能跟着调头转身。<em>可如果你只是在一家正在转型掉头的公司里打工，一旦你的那套旧技能不再值钱，你要么被逼着再去找下一份工，要么终究还是得下定决心，亲手造一份自己的事业。</em></p></div><div class="bi-en"><p>You need to start a business. I do not care if you think business is an icky word, or that it’s all about selling, or whatever other unexamined belief you have about it. And frankly, there will always be something that humans find valuable and worth paying for, even as AI continues to advance and change the value landscape rapidly. If you run a business, you can adapt and pivot with any change. <em>If you have a job at a business that is adapting and pivoting, because your skill set is no longer valuable, you will then be forced to find another job or finally commit to creating your own.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺便说一句，开自己的生意，压根不是让你去干一家十亿美元的独角兽。差远了。你的小生意可以一年赚一万、两万、六位数美元，或者你想做多大就做多大——因为你有权把目标往上再抬一格，再去攒够对应的资源、学下对应的本事。这就是今天这个时代最迷人的地方：<strong>哪怕单枪匹马一个人，也能走得惊人地远。</strong></p></div><div class="bi-en"><p>By the way, starting a business does not mean starting a $1 billion dollar company. Not even close. Your business could make ten thousand, twenty thousand, six figures, or as far as you want to take it - because you have the ability to set a higher goal, then acquire the resources and learn the skills necessary to reach that goal. That’s the beautiful thing about today’s world. As one person, you can go incredibly far.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>一门生意 = 谁认识你 + 你为他们造什么、做什么 + 他们为什么选你而不选别人。</p></blockquote></div><div class="bi-en"><blockquote><p>Business = who knows you + what you make or do for them + why they choose you over someone else.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>谁认识你 = 内容（content）= 整合。</strong>把你的想法公开发出去，就是你融入比自己更大世界的方式。</li><li><strong>为什么选你 = 品牌（brand）= 分化。</strong>你的经历、你的品味、你的立场——那是谁都抄不走的东西。</li><li><strong>为他们造什么或做什么 = 产品（product）= 让你能把这事当主业一直干下去的底气。</strong>把你最能帮人脱胎换骨的认知，打磨成一款产品或服务。这是你赚到钱的通道，好让你把生活质量的主动权牢牢攥在自己手里。</li></ul></div><div class="bi-en"><ul><li><strong>Who knows you = content = integration</strong>. Sharing your ideas is how you become part of something bigger than yourself.</li><li><strong>Why they choose you = brand = differentiation</strong>. Your story, your taste, your point of view. The part no one can copy.</li><li><strong>What you make or do for them = product = a way to continue doing it as your main focus</strong>. Your most transformational knowledge turned into a product or service. This is how you get paid, so you can maximize and have a sense of control over your quality of life.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>别把这事想复杂了，真就这么简单。现在都 2026 年了，眼瞅着就要进 2027 年。你心里门儿清：干这事不需要启动资金，没有什么入行门槛，靠社交媒体聚人也是免费的（除了花点时间、再给自我教育投点资），做数字产品同样零成本。至于喊什么「赛道卷死了」「干同样事的人太多了」——你连半个站得住脚的理由都没有，因为<em>品牌</em>的全部意义，本来就是<em>把你跟所有人区分开来</em>。</p></div><div class="bi-en"><p>You don’t need to complicate it more than that. We live in 2026. Almost 2027. You know you don’t need startup capital. You know there’s no barrier to entry. You know that social media to attract people is free (outside of time and an investment in self-education). You know that digital products are also free to make. And you have no justifiable reason to say “it’s saturated” or “there’s too many people doing the same thing” when the entire point of <em>brand</em> is to <em>differentiate yourself.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>哲学家 James Carse 写过两种游戏。</p></div><div class="bi-en"><p>James Carse wrote about two kinds of games.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>有限游戏（finite game）</strong>是为了赢而玩；<strong>无限游戏（infinite game）</strong>是为了把游戏一直玩下去。</p></div><div class="bi-en"><p>A finite game is played to win. An infinite game is played to keep playing.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>打工就是一场有限游戏：有个头衔等着你挣，有次涨薪等着你抢，还有一个握在别人手里的散场日期。</p></div><div class="bi-en"><p>A job is a finite game. There’s a title to earn, a raise to win, and an end date someone else controls.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>创业，则是能把「打工」装进去的那盘更大的棋。你完全可以先打一份工，借它学门手艺、攒第一笔项目启动钱，或者结识对的人。</p></div><div class="bi-en"><p>Entrepreneurship is the bigger game a job can sit inside. You can take a job to learn a skill, fund your first project, or meet the right people.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>真正出事的时候，是你错把打工当成了整盘游戏。</p></div><div class="bi-en"><p>The problem occurs when the job becomes the whole game.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>好了，现在掏出一个笔记本，手机定个 30 分钟倒计时。</p></div><div class="bi-en"><p>Now, I want you to pull out a notebook. Set a timer for 30 minutes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写到这里，你的大脑肯定要开始跟你拧着干，不停在耳边嘀咕「我现在懂的还不够多」。别上当，那是「延缓期」的毛病在作祟——不管它，照写不误。</p></div><div class="bi-en"><p>Your mind will fight you here. It will tell you that you don’t know enough yet. That’s the moratorium talking. Write anyway.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>第一部分——他们为什么会选你（品牌 / Brand）</strong></p></div><div class="bi-en"><p><strong>Part 1 – Why they’d choose you (brand)</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>有什么事是你迷了好多年、哪怕没人给一分钱也照样津津有味折腾的？</li><li>你曾替自己解决过什么难题，而现在还有一大帮人正被它卡得死死的？</li><li>两年前的你是什么状态？那时候的你最需要什么？</li></ul></div><div class="bi-en"><ul><li>What have you been obsessed with for years, even when nobody paid you for it?</li><li>What problem have you solved for yourself that other people still struggle with?</li><li>Who were you 2 years ago, and what did that person need?</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>第二部分——谁会认识你（内容 / Content）</strong></p></div><div class="bi-en"><p><strong>Part 2 – Who would know you (content)</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>在同一条路上，谁正走在你身后几步远的地方？</li><li>这群人平时在网上都泡在哪些地方？</li><li>一年之后，你希望他们提起你的时候怎么评价你？</li></ul></div><div class="bi-en"><ul><li>Who is a few steps behind you on the same path?</li><li>Where do those people spend their time online?</li><li>What would you want them to say about you a year from now?</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>第三部分——你能为他们造点什么（产品 / Product）</strong></p></div><div class="bi-en"><p><strong>Part 3 – What you’d make for them (product)</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>你现在能做出来的最小一件东西是什么，只要能推着他们往前挪一小步就行？一篇帖子、一份指南、一套模板、一个小工具，什么都可以。</li><li>为了把它做出来，你得先补上哪些知识或技能？</li><li>怎么给它加一点点难度，才不至于让你做着做着就腻了？</li></ul></div><div class="bi-en"><ul><li>What’s the smallest thing you could make that moves them one step forward? A post, a guide, a template, a tool, etc.</li><li>What would you have to learn to make it?</li><li>What would make it hard enough to keep you interested?</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我之前在另一封信里送过<a href="https://app.eden.so/w/dan-s-workspace/notes/bd8c9594-8ce6-4ae5-95a3-86fed3da148b?via=eden-f136db14df6d" target="_blank" rel="noopener">这套提示词（prompt）</a>，大家反响好极了。它能帮你画出一张完整的个人品牌与内容地图，指明怎么跟别人拉开差异，甚至帮你写出头几篇内容（而且写得比绝大多数创作者都强）。另外还有我整理的那份<a href="https://eden.so/10m" target="_blank" rel="noopener">PDF 指南</a>，里面把我的全套商业打法都摊开了。</p></div><div class="bi-en"><p>I gave out <a href="https://app.eden.so/w/dan-s-workspace/notes/bd8c9594-8ce6-4ae5-95a3-86fed3da148b?via=eden-f136db14df6d" target="_blank" rel="noopener">this prompt</a> in a previous letter that people loved. It helps you create a comprehensive map of your own brand and content. It will show you how to differentiate yourself, and even help you write your first posts (better than most other creators). There’s also <a href="https://eden.so/10m" target="_blank" rel="noopener">the PDF</a> I made that gives all my strategies for the business.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>做完这三步，你手里怎么也该摸出至少一个起步的点子了。</p></div><div class="bi-en"><p>That should give you at least one idea of where to start.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果还是拿不定主意、得逼自己一把，那就直接把三部分里的<strong>第一个答案</strong>各圈一个出来。搞定——那就是你这门生意的起点。把你痴迷的事摊开来，在社交媒体上发内容，教给那些走在你身后几步的人；再动手做一份指南、一套模板或一个小工具，让他们心甘情愿掏钱买单。</p></div><div class="bi-en"><p>If you need to force it, circle the first answer from each part. Boom, that’s the starting point of your business. You take your obsession, teach it to those a few steps behind you by posting content on social media, and build a guide, template, or tool that they can pay for.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这么一来，一路往前拱的过程中，你自然会练出一身<strong>扛得住未来冲刷的硬技能</strong>——那些不容易被淘汰的真本事：抓注意力、市场营销、销售，以及品牌打造。</p></div><div class="bi-en"><p>Now you have plenty of future-proof skills to learn along the way. The ones that don’t get replaced like capturing attention, marketing, sales, and branding.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>记住，干到一半你肯定会犯嘀咕：我选的到底对不对？这事会不会黄？</p></div><div class="bi-en"><p>Remember, you’re going to question whether or not you’re doing the right thing, or whether or not it’s going to fail.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>太正常了，但这游戏的玩法压根不靠「一开始就蒙对」。</p></div><div class="bi-en"><p>That’s normal, but also not how this works.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>因为「对的那件事」从来不是坐那儿挑出来的，而是<strong>一次次选错、撞墙、换道</strong>，直到撞上那件让你再也拔不出来的事。打工根本不给你这种试错和发现的空间；只有造完一个东西、再造下一个、接着再造下一个，才找得到。这，才是无限游戏。</p></div><div class="bi-en"><p>Because the “right thing” isn’t chosen, it’s discovered by choosing the wrong thing, over and over, until you find the one thing you can’t pull yourself away from. A job does not allow for this discovery. Only building one thing, then the next, and the next does. That is the infinite game.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>欢迎来到未知之境——这世上最有意义的地方。</p></div><div class="bi-en"><p>Welcome to the unknown. The most meaningful place to be.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>——Dan</p></div><div class="bi-en"><p>– Dan</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>附：和 Paul Musso 合办的个人品牌工作坊还有两天开课，<a href="https://eden.so/workshop" target="_blank" rel="noopener">感兴趣的话点这里报名。</a></p></div><div class="bi-en"><p>P.S. The personal brand workshop with Paul Musso is in 2 days, <a href="https://eden.so/workshop" target="_blank" rel="noopener">enroll here if interested.</a></p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：DAN KOE（<a href="https://x.com/thedankoe/status/2132159151375876178" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
