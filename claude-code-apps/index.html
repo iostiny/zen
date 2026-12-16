@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我如何用 Claude Code 打造应用 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Addy Osmani 实战长文双语精读：以 3D 圣诞滑雪游戏 Shred The Halls 为例，分享用 Claude Code 打造应用的 10 条核心工作法——放大野心、Project 调度、自我验证与 /goal、Artifact 拍板、子 Agent 互怼、TLA+ 扫状态机、云端离机、本地收件箱、上下文压缩与自建工作台。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#ambition"><span class="num">01</span>放大野心</a>
+  <a href="#verify"><span class="num">03</span>自我验证</a>
+  <a href="#subagents"><span class="num">05</span>互怼排雷</a>
+  <a href="#tla"><span class="num">06</span>状态检验</a>
+  <a href="#cloud"><span class="num">07</span>云端本地</a>
+  <a href="#setup"><span class="num">09</span>压缩定制</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>我如何用 Claude Code 打造应用</h1>
+    <div class="latin">How I use Claude Code to build apps &middot; Addy Osmani</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 28 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-15</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/addyosmani/status/2132737146096353512" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.png" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. &quot;How I use Claude Code to build apps&quot; on a warm terracotta background alongside a dark snow-capped mountain silhouette traced by a dotted snowboarding trail winding down from the summit.</span><span class="cap-zh">封面图。暖赭红底色上的《How I use Claude Code to build apps》，右侧是一座白雪覆顶的剪影雪山，一条点状滑行轨迹从山巅一路蜿蜒冲向山脚。</span></figcaption></figure>
+
+<p class="lede">
+  把野心放大，挑一个你觉得太大的活一口气全交出去，再给 Claude 铺一条<strong>自己验收活计的路子</strong>——每回卡壳，问清楚它缺了什么再补上，下次它就能<strong>不用你插手、自己走得更远</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>太长不看版（TL;DR）：把野心放大。挑一个你觉得对 Claude 来说太大的活，一口气全交出去。接着给 Claude 铺一条自己验收活计的路子，比如让它把应用跑起来亲自试玩。要是 Claude 卡壳了，问清楚它缺了什么再给补上，下次它就能不用你插手、自己走得更远。</strong></p></div><div class="bi-en"><p><strong>TL;DR: Be ambitious. Pick the task you think is too big for Claude and ask for all of it. Then give Claude a way to verify its own work, like letting it run the app and try it. When Claude gets stuck, ask what it was missing and fix that, so next time it can go further without you.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我刚用 Claude Code 做了款圣诞主题的单板滑雪游戏，叫 <a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD" target="_blank" rel="noopener">Shred The Halls</a>。正好借这个机会，带大家走一遍我平时用 Claude 打造应用的一套做法，希望能有点启发。</p></div><div class="bi-en"><p>I just built a Christmas snowboarding game with Claude Code, called <a href="https://claude.ai/artifact/ACwVjAUcdEe4EzqNKdE4YD" target="_blank" rel="noopener">Shred The Halls</a>. I wanted to take this as an opportunity to walk you through one of the ways I use Claude for building apps. Hopefully some of the advice helps.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-01.jpg" aria-label="Figure 1"><source src="./zh/figures/fig-01.mp4" type="video/mp4"><img src="./zh/figures/fig-01.jpg" alt="Figure 1"></video><figcaption><span class="cap-en">Figure 1. Gameplay trailer for Shred The Halls (47s), rendered directly by the game&#x27;s own physics and renderer: descending from the sunlit summit starting gate through a moving train, ice cave, and aurora-lit village.</span><span class="cap-zh">图 1. Shred The Halls 的实机预告片（47 秒），由游戏自身的物理引擎与渲染器逐帧生成：从阳光山顶起点出发，飞跃行驶中的列车、滑过冰洞，最终冲入极光下的圣诞小镇。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>游戏里，你会化身 Claude Code 的吉祥物 Clawd，从阳光灿烂的山顶一路冲下，飞跃疾驰而过的列车、沿着冰洞里的栏杆一路磨板（grind），最后落进极光笼罩的圣诞小镇——全程就在一个浏览器标签页里跑完。</p></div><div class="bi-en"><p>In the game, you ride down a sunny peak as Clawd, the Claude Code mascot, jump a moving train, grind through an ice cave, then land in a village beneath the aurora, all within a browser tab.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.jpg" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. Claude Code Desktop side-by-side with Shred The Halls running at localhost:5173: a single two-paragraph prompt on the left yields Clawd pulling off a &quot;CLAWDCOPTER&quot; jump through a giant Christmas wreath at 55 mph on the right.</span><span class="cap-zh">图 2. Claude Code 桌面端与运行在 localhost:5173 的 Shred The Halls 并排界面：左侧仅用两段 prompt，右侧便跑出了 Clawd 以 55 mph 飞穿巨型圣诞花环、使出「CLAWDCOPTER」特技的实机画面。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>这款游戏最让我带劲的地方，是 Claude 给自己搭了一套能亲自上手玩的能力。这也是我<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">验证闭环（verification loop）</a>的一部分。</p></div><div class="bi-en"><p>The coolest part of the game for me is Claude gave itself the ability to play it. This is part of my <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">verification</a> loop.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>为了写这篇文章，它一口气从山顶滑下来跑了 36 趟，总共只花了大概 10 秒，顺手就查出个问题：四个滑手里有两个，光死按着上方向键就能赢下竞速。换作平时，这种毛病得我自己玩出来，再发第二条消息让它改。</p></div><div class="bi-en"><p>For this post, it made 36 runs down the mountain, taking about 10 seconds total, and discovered that two of the four riders can win the race by just holding the up arrow. Normally I&#x27;d have to discover this myself and then send a second message.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果一个会话每五分钟就得你去催一句、喂一次 prompt，你顶多同时开两三个；要是每天只需管一两回，你同时跑几十个都不费劲。所以每回我不得不亲自插手时，都会先问自己一句：「Claude 刚才到底缺了啥？」然后尽量把缺的那块补齐，让它下次自己搞定。</p></div><div class="bi-en"><p>If a session needs a prompt every five minutes, you can run two or three. If it&#x27;s a couple times a day, you can run dozens. So whenever I do need to jump in, I ask myself, “What was Claude missing?” and do my best to provide that the next time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>下面这 10 条实战技巧覆盖终端与桌面端、本地与云端。我拿这个业余小项目打样，图的是里头每一块都能敞开分享。我们团队里每个人的工作流都略有不同，大家按需挑顺手的拿走就行。</p></div><div class="bi-en"><p>Here are 10 tips for the terminal and desktop app, local and cloud. I&#x27;ll be using this side project as the example, as I&#x27;m able to share everything in it. The workflow is slightly different for each person on our team, so please take what’s helpful.</p></div></div>
+</section>
+<section class="section" id="ambition">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">放大野心，直接要一整套成品</h2><span class="section-latin">Be ambitious and ask for the whole build</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>大多数人找 Claude 干活，要的还不到它真本事的一个零头。</p></div><div class="bi-en"><p>Most people ask Claude for a fraction of what it can actually do.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我以前就写过一篇谈怎么<a href="https://x.com/addyosmani/status/2128026328871952420" target="_blank" rel="noopener">对 Agent 更有野心</a>的文章。早些年模型还不强，大家摸索出一套把大活切碎了喂的习惯，结果这习惯一直黏在手上没甩掉。Shred The Halls 有四名滑手、三种模式、长达三公里的雪山赛道。但我没跟它来回扯皮五十轮去凑这些东西，开局直接甩了一段这样的话：</p></div><div class="bi-en"><p>I&#x27;ve written about <a href="https://x.com/addyosmani/status/2128026328871952420" target="_blank" rel="noopener">being more ambitious</a> with agents before. When models were weaker, we figured out how to break work into small pieces, and it’s stuck. Shred The Halls has four riders, three modes, and three kilometers of mountain. But rather than going back and forth 50 times for that, I’d start out with a paragraph like this:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>给我做一个 3D 圣诞单板滑雪游戏，让我能扮演 Clawd 去滑。从阳光明媚的山顶出发，滑到极光下的小镇收尾。刻滑（carving）手感要够快，大跳台起飞得有腾空巨爽的感觉。手机上也必须能玩。你自己上手试玩，然后给我剪一条预告片。</p><p>记住，我对细节和品质的要求高到离谱。音效和配乐一定要惊艳。</p></blockquote></div><div class="bi-en"><blockquote><p>Build a 3D Christmas snowboarding game where I can ride as Clawd. Start on a sunny summit and finish in a village under the northern lights. Carving should feel fast and big jumps should feel huge. It has to work on my phone. Play it yourself, then cut me a trailer.</p><p>Keep in mind that I need this to have an incredibly high bar for detail and quality. I want the sound effects and the music to be amazing.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>注意看，这段话里一个框架名、一个物理引擎都没提。</p></div><div class="bi-en"><p>Notice there’s no mention of frameworks or physics engines.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这段 prompt 只讲了玩起来的「手感（feeling）」，而所谓手感，本质上是一大串小决策攒出来的。当你冲上最大的跳台腾空时，游戏时间会放慢到约一半速度，镜头拉远，背景音乐也闷了下来。只要你把最在乎的优先级讲给 Claude 听，这类细节它自己就能拿捏出来。放到一个十年的老代码库里，这招一样好使：</p></div><div class="bi-en"><p>The prompt just describes the feeling of playing, and a feeling is a collection of many small decisions. When you go off the biggest jumps, the game slows to about half speed, the camera zooms out, and the music gets muffled. When you describe your priorities to Claude, it can make decisions like this on its own. You can use the same technique in a 10-year-old codebase:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>结账页在低端 Android 手机上用着发卡。查清楚为什么，在不改支付 API 的前提下把耗时压到两秒以内。给我发一段改动前后的对比录屏。</p></blockquote></div><div class="bi-en"><blockquote><p>Checkout feels slow on cheap Android phones. Find out why and get it under two seconds without changing the payments API. Send me a recording of before and after.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我特别爱在 prompt 里要一段录屏，因为这等于逼着 Claude 必须亲自把应用跑起来操作一遍，才能录得到画面。</p></div><div class="bi-en"><p>I like prompting for a recording, because Claude is forced to use the app to capture it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就拿 Shred The Halls 的预告片来说，它调用的是游戏真正的物理引擎和渲染器。也就是说，如果不真的把跃过火车这一段做通、跑顺，它根本录不出跳火车的镜头。</p></div><div class="bi-en"><p>The Shred The Halls trailer, for example, uses the physics and renderer of the actual game. So you can’t capture the train jump without jumping the train.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我还建议试着提点「你以为不太可能做到」的要求。做 Shred The Halls 时，我跟 Claude 说等初版完工后，我要它把游戏整体打磨得再好上 5 到 10 倍。你也可以拿这招去试探那些你觉得「已经挺不错、但还能冲到封神」的地方：</p></div><div class="bi-en"><p>I would also try to ask for more than you think is possible. When I built Shred The Halls, I told Claude that once it was finished, I wanted it to make the game 5-10 times better. Try that on something you think is good but could be great:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>这个页面已经挺快了，但我觉得里头藏着一个被我们漏掉的 10 倍提速空间。去把它找出来。别动应用的核心功能，把优化前后的耗时数据贴给我看。</p></blockquote></div><div class="bi-en"><blockquote><p>this page is fast, but I think there&#x27;s a 10x speedup we&#x27;ve missed. Go find it. Don&#x27;t change the core functionality of the app and show me the before/after timings</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一段话还憋不出来？那就让 Claude 反过来采访你，再让它把你的回答整理成稿。凡是你一时答不上来的问题，恰恰就是动工之前最值得先想明白的坑。</p></div><div class="bi-en"><p>Can’t write that first paragraph yet? Ask Claude to interview you about it and have it write up the answers. The questions you can’t answer are the ones worth sorting out before it builds anything.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>注：真正顶尖的游戏离不了刻意打磨——角色、世界观、关卡设计都得下功夫，尤其是你想让玩家玩完一遍还想再玩。这里讲的思路跟这并不冲突，无非看你愿意在前期投入多少时间去拉高上限。</em></p></div><div class="bi-en"><p><em>Note: Really good games require intentionality - character/world/level design, especially if you want it to be worth playing more than once. The ideas here are compatible with this, but it just depends on how much upfront time you want to invest to improve the outcome.</em></p></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">只管跟一个 Claude 聊，让它去调度别的</h2><span class="section-latin">Talk to a Claude and let it run the others</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>一旦要做的东西复杂起来，就把它放进一个 Claude <a href="https://code.claude.com/docs/en/claude-projects" target="_blank" rel="noopener">项目（project）</a>里。Project 本质上是跟一位「总调度（coordinator）」保持一条长期在线的对话。总调度会把活派发给各个线程（threads），每个线程都是一整套完整的 Claude Code 会话，默认跑在独立的云端机器上。总调度负责看它们的汇报，同时随时待命回你的话。</p></div><div class="bi-en"><p>When you build something more complex, put it in a Claude <a href="https://code.claude.com/docs/en/claude-projects" target="_blank" rel="noopener">project</a>. Projects are a long-running conversation with a coordinator. The coordinator delegates to threads, each of which is a full Claude Code session, by default on a separate cloud machine. It reads their reports and stays available to respond to you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这样一来，你完全可以聊得随意、跳跃一点。打个比方，你把游戏试玩几局，随手记下一堆毛病（比如雪崩时掉帧卡顿、极光太暗），再顺口定个新需求（比如想跟自己的幽灵回放竞速），全揉进一条消息甩过去。过一会儿你又发现小镇烟花也会掉帧，直接丢一句过去，总调度自己会判断该把这条更新转给哪条线。</p></div><div class="bi-en"><p>This allows you to be a bit more chaotic. To give you an example you can run the game a few times, notice issues (like the avalanche stutter, the aurora being too dim) and then decide the fix (e.g. do you want to race your own ghost) and put it all in one prompt. Later, when you notice the fireworks drop frames, the coordinator figures out who needs the update.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. A Claude Project coordinating four parallel threads for Shred The Halls: &quot;Brighten the aurora&quot; is Ready for review (#14), &quot;Add a ghost rider&quot; is Waiting on you, while pause-menu and avalanche-stutter threads stay Working—and a new fireworks frame-drop report is automatically routed to the particle-profiling thread.</span><span class="cap-zh">图 3. Claude Project 为 Shred The Halls 同时调度四条并行线程的界面：右侧栏里「调亮极光」已提 PR #14 待审、「添加幽灵滑手」在等你拍板、暂停菜单和雪崩卡顿两条线程仍在干活；中间刚补提的「小镇烟花掉帧」，被总调度识别出同属粒子系统，直接并给了已在做性能剖析的线程。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>你还可以在项目的全局指令（project instructions）里定好规矩，明确什么事才值得来打断你：</p></div><div class="bi-en"><p>A project’s instructions let you define when Claude should interrupt you:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>容易撤回的改动，你自己拍板就行，回头告诉我你选了什么。如果要改存档格式，或者准备合代码，先问我并给出你的推荐方案。凡是会碰到同一批文件的活（比如雪板物理），全留在同一条线程里做。边做边 commit 和 push，给我留一个随时能试玩的构建版本。</p></blockquote></div><div class="bi-en"><blockquote><p>If it&#x27;s easy to undo, just make the call and let me know what it was. If you want to change the save format, or merge, ask me first and say what you&#x27;d pick. Anything touching the same files, like board physics, stays in the same thread. Commit and push as you go, and leave me a build I can try.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><a href="https://x.com/ClaudeDevs/status/2108621476538781878" target="_blank" rel="noopener">Projects</a> 在桌面端、网页端和手机端都能用。在终端里，你也能让单个会话玩出差不多的效果，只要交代一句：「你来当编排官（orchestrator）。把每项任务交给跑在独立 git worktree 里的后台子 Agent，收齐结果后你来把关。」</p></div><div class="bi-en"><p><a href="https://x.com/ClaudeDevs/status/2108621476538781878" target="_blank" rel="noopener">Projects</a> are available on desktop, web, and mobile. In the terminal, you can make a single session act a lot like one: &quot;You’re the orchestrator. Hand each task to a background subagent in its own git worktree, and check what comes back.&quot;</p></div></div>
+</section>
+<section class="section" id="verify">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">把应用做得让 Claude 自己玩得转</h2><span class="section-latin">Build the app so Claude can use it</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果整篇文章你只带走一条建议，带走这条就够了。Shred The Halls 内置了可设种子的随机机制（seeded randomness）、可单步推进的时钟（steppable clock），还直接把对手滑手的 AI 搬过来做了套自动驾驶（autopilot）。这意味着 Claude 可以把任意滑手瞬移到雪山的任意位置，也能精准定格在任意一帧。</p></div><div class="bi-en"><p>If you only take one tip from this article, take this one. Shred The Halls has seeded randomness, a steppable clock, and an autopilot copied over from the rival riders. This means Claude can place any rider anywhere on the mountain and pause on any frame.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.jpg" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Three deterministic jump-in checkpoints Claude can launch directly: Cocoa Express Gap (Start Holly at 1,070 m), Crystal Cavern (Start Clawd at 1,925 m), and Santa&#x27;s Leap (Start Clawd at 2,530 m).</span><span class="cap-zh">图 4. Claude 可一键直达的三个确定性测试锚点：Cocoa Express Gap（Holly 从 1,070 米起跑飞跃列车）、Crystal Cavern（Clawd 从 1,925 米切入冰洞磨杆）、Santa&#x27;s Leap（Clawd 从 2,530 米飞跃圣诞老人雪橇）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>它甚至可以关掉画面渲染直接「盲跑」，10 秒钟就能滑完 36 趟——换算成人手玩，差不多得滑上一个钟头。靠这套机制，它用三种不同操作方式，把所有滑手和游戏模式的组合全测了个遍：</p></div><div class="bi-en"><p>It can also play without actually rendering anything, allowing it to complete 36 runs, or about an hour of snowboarding, in 10 seconds. That let it test every combination of rider and mode, with three different ways to play:</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. Playtest matrix across all 4 riders: Full autopilot wins 4 of 4 races and escapes 4 of 4 avalanches (Best Freestyle 621,510); only holding the up arrow still wins 2 of 4 races and escapes 4 of 4 avalanches (14,597); touching nothing wins 0 of 4 (17,585).</span><span class="cap-zh">图 5. 四名滑手全模式盲跑实测表：全自动驾驶 4 战全胜且全部逃脱雪崩（自由式最高 621,510 分）；光按住上方向键竟然也能赢下 4 场里的 2 场、全员逃脱雪崩（14,597 分）；啥键不按则 0 胜 0 逃（17,585 分）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>放到你的业务应用里，这对应的可能是一个预置数据的测试库、一个测试账号，以及直达每个冷门页面状态的深链接。在做下一个新功能之前，先让 Claude 把这些基础设施搭出来，后面开的所有会话都能跟着吃红利。在桌面端，Claude 可以直接在 Browser 面板里验收改动；在终端里，试试 <span class="term-code">/verify</span>。</p></div><div class="bi-en"><p>Your app might need a seeded database, a test user, and a way to link to every obscure state. Have Claude build these for you before the next feature, so all future sessions can benefit. On desktop, Claude can verify its changes in the Browser pane. In the terminal, try <span class="term-code">/verify</span>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想把「怎么启动并检查你的应用」固化下来，就写一个叫 <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener"><span class="term-code">verify</span> 的 skill</a>，丢进 <span class="term-code">.claude/skills/</span> 目录。拿这款游戏来说，里头写的就是怎么拉起服务、选定滑手、一键跳到 Santa&#x27;s Leap 赛道段。这样 Claude 在提交代码前，自己就知道先跑一遍 <span class="term-code">verify</span> skill。</p></div><div class="bi-en"><p>To codify how to start your app, create <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">a skill called verify</a> and put it in <span class="term-code">.claude/skills/</span>. For the game that’s how to boot it, pick a rider and skip to Santa’s Leap. Claude knows to use the <span class="term-code">verify</span> skill before committing changes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>只要 Claude 有了量化的衡量手段，你就可以直接给它立一个目标：</p></div><div class="bi-en"><p>Once Claude is able to measure something, you can give it a goal:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><span class="term-code">/goal</span> 不能有任何一名滑手光按住上方向键就能赢下比赛，同时自动驾驶用四名滑手都必须还能赢。不许改雪板操控手感，也不许动测试本身。每一轮都打印出名次表，或者跑满 25 轮就停。</p></blockquote></div><div class="bi-en"><blockquote><p><span class="term-code">/goal</span> no rider can win the race by only holding the up arrow, and the autopilot still wins with all four. No edits to board handling or the test. Print the standings each round. Or stop after 25 turns.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>立好 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener"><span class="term-code">/goal</span></a> 之后，每轮结束都会有第二个模型出来当裁判：没达标就把 Claude 退回去重做。这位裁判只能看到对话记录，所以一定得让 Claude 把实测证据打在输出里。你还得把「什么不许改」画死，不然模型最容易钻的空子，就是干脆把比赛改成谁也赢不了。</p></div><div class="bi-en"><p>With <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener">a goal set</a>, a second model checks at the end of each turn and sends Claude back if the goal isn’t met. That model only has access to the conversation, so be sure to have Claude print the evidence. You’ll also need to define what must not change, as the easiest loophole is a race that can’t be won.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还有一条死规矩：绝对别让 Claude 碰测试代码。要是干活的人顺手就能改考卷，这场考试从根上就废了。</p></div><div class="bi-en"><p>And don’t let Claude touch the test. If a change can modify the check that judges it, the check is broken.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.jpg" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. Diagram of Claude&#x27;s 36-run playtest verification loop: (1) Give Claude a way in (seeded randomness, steppable clock, autopilot) → (2) Play every combination (4 riders × 3 modes × 3 styles = 36 runs in ~10s) → (3) See who wins (discovering one key wins 2 of 4 races) → loop back via /goal.</span><span class="cap-zh">图 6. Claude 36 趟盲跑验证闭环示意图：（1）先开测试入口（随机种子、单步时钟、自动驾驶）→（2）穷举组合（4 滑手 × 3 模式 × 3 操法，约 10 秒跑完 36 趟）→（3）查看胜负结果（揪出「单键赢一半」）→ 借 <span class="term-code">/goal</span> 改游戏后自动回炉再测。</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-04">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">把拍板放进 Artifact 里</h2><span class="section-latin">Make decisions in artifacts</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>光看一份文字方案，根本看不出镜头应该架在 Clawd 身后 3.4 米还是 7 米。真踩上雪板滑个五秒钟，答案立马见分晓。</p></div><div class="bi-en"><p>A plan won’t tell me if the camera should be 3.4 meters or seven meters behind Clawd. It takes me about five seconds on the board to find out.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以每当碰上品味和手感这类说不清、得亲眼看的抉择，直接要一个 <a href="https://code.claude.com/docs/en/artifacts" target="_blank" rel="noopener">artifact</a>——就是 Claude 从终端或桌面端直接发到一个私密链接上的可交互活页面。</p></div><div class="bi-en"><p>So whenever a question of taste comes up, ask for an <a href="https://code.claude.com/docs/en/artifacts" target="_blank" rel="noopener">artifact</a>, a live page that Claude publishes to a private link from the terminal or desktop.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>给我做一个 artifact，在 Aurora Woods 路段放三种机位方案。凡是你刚才靠猜定下来的参数，全都加上滑块，再配个按钮能把我的选择一键复制成 prompt。</p></blockquote></div><div class="bi-en"><blockquote><p>Make an artifact with three cameras for Aurora Woods. Add sliders for anything you had to guess, and a button that copies my choices as a prompt.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有些 artifact 可以长留着，让 Claude 随着开发进度自动更新；也有些就是用完即扔的一次性小面板，专用来快速拍板。</p></div><div class="bi-en"><p>Some artifacts can be long-lived where you have Claude automatically update them as you build and others might be short-lived and throwaway for quick decision making.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.jpg" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. An interactive &quot;Camera options&quot; artifact for Aurora Woods showing three live presets (Chase, Wide, Close), sliders for Distance (3.4 m), Height (1.6 m), and Base field of view (56°), and a &quot;Copy as prompt&quot; button.</span><span class="cap-zh">图 7. 为 Aurora Woods 路段生成的交互式「机位选择」artifact：并排对比 Chase、Wide、Close 三种实机机位，底部配有距离（3.4 m）、高度（1.6 m）与基础视场角（56°）滑块，调顺手后点右侧按钮一键复制成 prompt。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我的同事 Felix Rieseberg 前阵子<a href="https://felixrieseberg.com/made-by-mechanical-means/" target="_blank" rel="noopener">重构个人网站</a>时，一口气刷了大概 25 版原型，挑出顺眼的又让 Claude 再衍生出 5 套变体。整个项目前后跑了约 60 条线程，而他大半的活都是在手机上点完的。</p></div><div class="bi-en"><p>When my colleague Felix Rieseberg <a href="https://felixrieseberg.com/made-by-mechanical-means/" target="_blank" rel="noopener">redesigned his site</a>, he went through about 25 prototypes and asked for five more variations on the ones he liked. The whole project took around 60 threads, and he did most of the work on his phone.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过，该亲手试玩还是得亲手玩。Claude 能帮你测出「死按一个键就能跑赢雪崩」，但到底算不算太简单，还是对圣诞清晨的五岁小孩刚刚好，这得由你来做主。</p></div><div class="bi-en"><p>You do still have to play. Claude can tell you that one key outruns the avalanche. But you’re the one to decide whether that’s too easy, or just right for a five-year-old on Christmas morning.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是做一个从零开始的新应用，先让它给你出个点得动、串起主界面的交互原型页，调到你看着顺手了，再让 Claude 照着它写正式版本。</p></div><div class="bi-en"><p>For a brand new app, ask for a page where you can click through the UX for the main screens, change it until you like it and then have Claude build the real one from that.</p></div></div>
+</section>
+<section class="section" id="subagents">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">让子 Agent 互相挑刺</h2><span class="section-latin">Have subagents argue</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我压根不需要给 Agent 排一张公司组织架构图。Claude 自己就很会拆活，很多时候单兵一个 Agent 就足够把事办漂亮。写这篇文章用到的整套试玩测试，全是在一个没开任何子 Agent 的会话里跑完的。但当你真要动用多个 Agent 时，关键在于想清楚「该给每一个喂多少上下文」：</p></div><div class="bi-en"><p>I don’t need an org chart of agents. Claude can handle splitting up the work, and a single agent is often enough to get the job done. The entire playtest for this post ran in a session with no subagents. When you want to use more than one, consider how much to tell each:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>顺手干个支线活，就给全量上下文。</strong> 在终端里，<span class="term-code">/subtask</span> 能拉起一个知晓你当前整段对话来龙去脉的子 Agent，干完把结果带回来。要是你想另起炉灶试试更陡的 U 型池（halfpipe），直接用 <span class="term-code">/fork</span> 把当前对话克隆进一个新会话。</li><li><strong>找人来做评审，就几乎什么都别告诉它。</strong> 一个干干净净的新子 Agent 压根不知道你的代码「按理说应该怎么工作」，把应用直接扔给它，让它想办法搞崩。之前就有一个从未看过我开发对话的 Claude 查出个隐蔽毛病：按 V 键切到 Wide 广角镜头后，暂停菜单里显示的依然是「Chase camera」。面对代码 diff，<span class="term-code">/code-review</span> 干的就是同样的事。只是千万别让它无休止地循环下去——我们内部有个 PR 一夜之间跑了<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">五十多轮</a>评审加修复，最后还是作者手动叫停的。要是三轮过后还在不停冒新问题，就该退后一步，重新审视整体方案了。</li><li><strong>要做地毯式大排查，就每人只切一片。</strong> 跟它说一句「Use a workflow（跑个工作流）」，Claude 就会<a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener">写一段编排脚本</a>去批量调度多个 Agent，确保山脚的小镇和山顶受到同等力度的照顾。（Pro 用户可在 <span class="term-code">/config</span> 里开启 Dynamic workflows。）</li></ul></div><div class="bi-en"><ul><li><strong>Give it full context if it’s a side task.</strong> In the terminal, <span class="term-code">/subtask</span> starts a subagent that knows everything about your conversation and returns the result. Or, if you’d like to try out a steeper halfpipe, use <span class="term-code">/fork</span> to clone the conversation into a new session.</li><li><strong>Give it almost nothing if it’s a review.</strong> A fresh subagent will have no idea why your code is supposed to work, so feed it the app and ask it to break it. A Claude that had never seen my build conversation found that after switching to Wide by pressing V, the pause menu still displayed “Chase camera.” <span class="term-code">/code-review</span> will do this for you on a diff. Just don’t let it go on forever. One of our own PRs went through <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">more than fifty rounds</a> of review and fixes overnight before its author stopped it. If it’s still finding things after three rounds, step back and reconsider the approach.</li><li><strong>Give it just a slice if it’s a big sweep.</strong> “Use a workflow” will have Claude <a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener">write a script</a> to run the agents, so that the village at the bottom of the mountain gets as much attention as the summit. (On Pro, turn on Dynamic workflows in <span class="term-code">/config</span>.)</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>用 workflow 对整座雪山的全部九个区域做压力测试：倒着落地、侧面撞护栏、半空中暂停。每揪出一个问题，都派一个新 Agent 专门尝试证伪它。最后只输出确实能复现的缺陷。</p></blockquote></div><div class="bi-en"><blockquote><p>Use a workflow to stress test all nine zones of the mountain: land upside down, hit rails sideways, pause in midair. Delegate each finding to a new agent that attempts to disprove it. Output only findings that can be reproduced.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最后这两句话千万别省，不然你一整个下午都得泡在「核实一堆听着特像那么回事的假 bug 报告」里。</p></div><div class="bi-en"><p>Keep those last two sentences or you’ll spend your afternoon validating a bunch of plausible bug reports.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-08.png" alt="Figure 8" loading="lazy"><figcaption><span class="cap-en">Figure 8. Context scoping for subagents: Side task (/subtask) inherits the full conversation; Review (a fresh subagent) gets cut off from conversation history and only sees the app to break; Big sweep (&quot;Use a workflow&quot;) splits nine zones across dedicated agents while others verify each finding.</span><span class="cap-zh">图 8. 子 Agent 上下文切分三法：支线任务（<span class="term-code">/subtask</span>）继承完整对话；评审排雷（全新子 Agent）切断历史上下文，只给成品让它专心搞破坏；全域排查（「Use a workflow」）把九个区域分片包干，再另派 Agent 逐条复现证伪。</span></figcaption></figure>
+</section>
+<section class="section" id="tla">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">拿 TLA+ 去扫你的状态机</h2><span class="section-latin">Point TLA+ at your state machines</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>有些 bug 藏得极深，非得撞上一种从没人试过的事件先后顺序才会爆出来。</p></div><div class="bi-en"><p>Some bugs only occur under a specific ordering of events that nobody has tried before.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>用 TLA+，你只需定义清楚系统的各个状态，剩下的交给模型检验器（model checker）去穷举所有可能的事件排列顺序。咱们大多数人平时哪有空从头啃 TLA+，但现在你可以直接让 Claude 替你写。</p></div><div class="bi-en"><p>With TLA+, you define the states of your system, and a model checker explores all possible orderings. Many of us don’t have time to learn TLA+, but now you can have Claude write it for you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude Code 的创始人 Boris Cherny 之前就用证明语言 Lean 给 Claude Agent SDK 干过类似的事——寥寥几条短 prompt，直接<a href="https://x.com/bcherny/status/2102543349102338309" target="_blank" rel="noopener">榨出 16 个修 bug 的 PR</a>。</p></div><div class="bi-en"><p>Boris Cherny, who created Claude Code, did something similar for the Claude Agent SDK with the proof language Lean. A couple of short prompts <a href="https://x.com/bcherny/status/2102543349102338309" target="_blank" rel="noopener">yielded 16 PRs</a> with bug fixes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写这篇文章时，我让 Claude 用 TLA+ 检查了一遍 Shred The Halls。它一眼就盯上了「滑过终点」和「写入存档」之间那道时间缝隙，随手写了个 18 行的形式化模型，里头只定了一条规矩：滑完的一局必须算数。结果检验器才走了四步，就把这条规矩给击穿了。</p></div><div class="bi-en"><p>Claude used TLA+ to check Shred The Halls for this post. It spotted a gap between finishing a run and saving it, and wrote an 18-line model with a rule in it: a finished run always counts. The checker broke that rule in four steps.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-09.png" alt="Figure 9" loading="lazy"><figcaption><span class="cap-en">Figure 9. Terminal transcript of Claude writing Run.tla, running TLC to trigger an invariant violation on FinishedRunsCount in four steps (DropIn → Finish → Pause → Restart), reproducing the 496,682-point score wipe in a real browser, patching pause(), and re-verifying zero errors.</span><span class="cap-zh">图 9. Claude 终端实录：先写出 <span class="term-code">Run.tla</span> 并运行 TLC，四步就打穿 <span class="term-code">FinishedRunsCount</span> 不变量（DropIn → Finish → Pause → Restart）；接着在浏览器里复现「跑出 496,682 分却存成 0 分」；最后修复 <span class="term-code">pause()</span> 并复测通过，模型检验零报错。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>原来玩家冲过终点后，会有三秒钟的庆祝动画，等动画播完才会保存分数。如果你偏偏在这三秒内按了暂停并点 Restart 重开，刚才的得分直接就没了。Claude 在浏览器里把这一幕原样复现了出来：妥妥拿了 496,682 分夺冠，结果个人最高分栏里明晃晃躺着个零。</p></div><div class="bi-en"><p>When the player finishes, there’s a three-second celebration before the score is saved. If you pause during that time and hit Restart, it deletes the score. In a browser, Claude reproduced this and won with 496,682 points, only to end up with a personal best of zero.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-10.jpg" alt="Figure 10" loading="lazy"><figcaption><span class="cap-en">Figure 10. Timeline of the score-loss bug caught by TLA+: normally a three-second celebration after the finish line leads to saving 496,682 points; pausing and hitting Restart mid-celebration jumps straight to a new run so Save never runs, leaving Best score: 0.</span><span class="cap-zh">图 10. TLA+ 揪出的吞分 bug 时序图：按预期，冲线后播完三秒庆祝动画便落盘存下 496,682 分；但在庆祝中途暂停并重开，游戏直接起新局，存档逻辑压根没跑，最高分惨变 0。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>修好这个 bug 其实就一行代码的事。但前面那 36 趟盲跑测试里压根没撞上过，因为自动驾驶永远不会不耐烦。以后你要是写自动保存、重试机制或者数据同步这类逻辑，不妨试试这句：</p></div><div class="bi-en"><p>It takes just one line to fix. This bug didn’t come up in any of the 36 test runs, because an autopilot never gets impatient. If you’re writing something like autosave, retries, or sync:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>用 TLA+ 给这套同步逻辑建个模，把核心不变量（invariants）用大白话列出来。每找到一个反例，都先在真实实现里复现一遍，确认后再动手修。</p></blockquote></div><div class="bi-en"><blockquote><p>Model the sync logic in TLA+. State the invariants in English. Reproduce each counterexample in the actual implementation, and only then fix it.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>牵扯事件先后顺序的问题，上 TLA+；要证明某条性质对所有输入永远成立（比如连击倍率绝不超过 10，或者退款金额绝不超过实付金额），上 Lean。不管用哪一个，你测的都是代码的抽象模型，模型本身也可能写岔。所以规矩得自己过一遍眼，而且一定要它拿出真实复现。</p></div><div class="bi-en"><p>Use TLA+ for ordering problems, and use Lean to prove properties that hold for all inputs (e.g. a combo multiplier is never above 10, or a refund is never more than the charge). With either of those, you’re testing a model of your code, so it can be wrong. Read the rules and demand the repro.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是觉得 TLA+ 门槛还是有点高，<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">属性测试（property tests）</a>同样是管住 Agent 别糊弄的好招数。写一条你笃定绝不该破的断言（「滑完的一局必须算数」），再用 fast-check 或 Hypothesis 这类库随机轰出几千组输入去死命证伪它，把中途暂停、重开这些骚操作全涵盖进去。</p></div><div class="bi-en"><p>If you’re not up for TLA+, <a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener">property tests</a> are a great way to keep agents honest. Write a statement you think can’t fail (“a finished run always counts”) and use a library like fast-check or Hypothesis to generate thousands of inputs that try to prove otherwise, pausing and restarting included.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="cloud">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">合上电脑盖子</h2><span class="section-latin">Close the laptop</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Shred The Halls 的预告片一共 17 个镜头、1,400 帧，全是逐帧画出来的。压根没必要让人守在屏幕前干瞪着。写这篇文章用的所有试玩测试，也全都是在云端跑完的。</p></div><div class="bi-en"><p>The Shred The Halls trailer is 17 shots and 1,400 frames, drawn one at a time. No one has to be there to watch that. All the playtests for this post were run in the cloud.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><a href="https://claude.dev/blog/claude-code-in-the-cloud/" target="_blank" rel="noopener">云端会话（cloud sessions）</a>最舒服的地方在于：你合上笔记本电脑，它照样干得热火朝天，而且你在哪儿都能随时回它一句。我特享受出门遛弯的时候，掏出手机还能继续打磨这款游戏。趁着你还在顺手反馈刚做出来的东西时，就留在手边接着调；一旦你心里已经门儿清「做到什么样算完」，直接甩手交给云端就行。</p></div><div class="bi-en"><p>The nice thing about <a href="https://claude.dev/blog/claude-code-in-the-cloud/" target="_blank" rel="noopener">cloud sessions</a> is they keep going when you close your laptop and you can reply to them from anywhere. I love being able to leave the house and still keep working on the game from my phone. Keep working while you&#x27;re still reacting to what&#x27;s been built and when you know what &quot;done&quot; means you can hand it over.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-11.jpg" alt="Figure 11" loading="lazy"><figcaption><span class="cap-en">Figure 11. Claude Code Desktop showing the session menu&#x27;s &quot;Continue in cloud&quot; option while Shred The Halls runs in the aurora-lit village on the right, ready to hand off the 17-shot, 1,400-frame trailer render.</span><span class="cap-zh">图 11. Claude Code 桌面端会话菜单中的「Continue in cloud」选项：雪板刻滑手感刚敲定并推送，剩余 17 个镜头、1,400 帧的预告片渲染无需占着本机，直接一键转交云端继续跑。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>只要让你的电脑保持唤醒状态，本地开发其实也能放心走开。</p></div><div class="bi-en"><p>You can also step away from local development if your computer is kept awake.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-12.jpg" alt="Figure 12" loading="lazy"><figcaption><span class="cap-en">Figure 12. Quick reference comparing Terminal and Desktop workflows for three away-from-keyboard tasks: handing work to the cloud (claude --cloud vs. Continue in cloud), starting local work from a phone (claude remote-control --spawn worktree vs. Settings → Code toggle), and keeping a Mac awake (caffeinate -i vs. default Desktop sleep prevention).</span><span class="cap-zh">图 12. 离机续跑速查对照表（终端 vs 桌面端）：把活转交云端（<span class="term-code">claude --cloud</span> 对比菜单项 Continue in cloud）、用手机拉起本机会话（<span class="term-code">claude remote-control --spawn worktree</span> 对比设置项开关），以及防休眠保活（macOS <span class="term-code">caffeinate -i</span> 对比桌面端默认开启防休眠）。</span></figcaption></figure>
+  <figure class="bi-figure"><img src="./zh/figures/fig-13.jpg" alt="Figure 13" loading="lazy"><figcaption><span class="cap-en">Figure 13. Claude Code Desktop Settings → Code panel showing Remote Control toggles (&quot;Let your phone and claude.ai start sessions here&quot;, &quot;Sessions with no folder&quot;, &quot;Let cloud sessions run commands here in auto mode&quot;) and Sleep settings keeping the computer awake while Claude works.</span><span class="cap-zh">图 13. Claude Code 桌面端 Settings → Code 配置面板：上方控制是否允许手机和 claude.ai 在本机启动会话或由云端自动执行命令，下方 Sleep 区默认开启「Claude 工作时保持电脑唤醒」与远程控制保活。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>等你的电脑连上之后，同一个项目就可以本地和云端双管齐下。比方说，某项任务非得挂你公司的 VPN，或者必须调起本机模拟器验证触屏手势，直接点名把那条线程派回你电脑上跑就行。</p></div><div class="bi-en"><p>Once your machine is connected, you can use both environments for a single project. For example, if a task requires your VPN or the simulator to verify touch inputs, you can request that its thread be run on your machine.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>走开之前，别忘了先给 main 分支加上保护，再配好自动模式（auto mode）。云端项目线程不会套用你本地仓库里的 hooks 或权限规则，所以该卡死的检查必须写进 CI，能少给的密钥（secrets）尽量少给。想找一套起步配置，可以参考 Claude Code 的<a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">最佳实践</a>。</p></div><div class="bi-en"><p>Make sure you protect your main branch and set up auto mode before walking away. Cloud project threads won’t apply your repo’s hooks or permission rules, so include required checks in CI and minimize the number of secrets you share. For a starting point on the setup, see the Claude Code <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">best practices</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>至于本地会话，你还可以再加一层保险：把所有「干了就收不回来」的操作——比如清空未提交的改动——全写进<a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">拒绝规则（deny rules）</a>。Claude Code 会先过一遍拒绝规则，压根不给自动模式插手的机会。</p></div><div class="bi-en"><p>For local sessions, you can go a step further and add <a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">deny rules</a> for anything you can’t take back, such as throwing away uncommitted changes. Claude Code checks those before auto mode even gets a look.</p></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">把本地会话当收件箱用</h2><span class="section-latin">Treat local sessions like an inbox</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>有些活确实还是在本地跑更靠谱。在没配 GPU 的云端会话里，Shred The Halls 每渲染一帧都要一到三秒。截几张静态图还凑合，但雪崩那段到底丝不丝滑，靠这根本看不出来。</p></div><div class="bi-en"><p>Sometimes it’s best to run things locally. In my cloud session with no GPU, Shred The Halls was taking between one and three seconds per frame to render. That’s good enough for a screenshot, but it doesn’t tell me if the avalanche is running smoothly or not.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在终端里，敲一条 <span class="term-code">claude agents</span> 就能<a href="https://code.claude.com/docs/en/agent-view" target="_blank" rel="noopener">把所有后台会话列成一张总表</a>。顺手输入个新任务还能直接拉起一条新会话，它会自动切进一个全新的 git worktree 再动代码。</p></div><div class="bi-en"><p>In the terminal, you can run <span class="term-code">claude agents</span> to see <a href="https://code.claude.com/docs/en/agent-view" target="_blank" rel="noopener">a list of all your background sessions</a>. You can also launch a new one by typing in a task and it will move into a fresh worktree before making changes.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-14.png" alt="Figure 14" loading="lazy"><figcaption><span class="cap-en">Figure 14. The <span class="term-code">claude agents</span> terminal inbox grouping six Shred The Halls sessions by state: Ready for review (aurora #14), Needs input (ghost rider), Working (avalanche stutter, ios touch, rival pace), and Completed (pause menu), with an inline bar to launch a new task.</span><span class="cap-zh">图 14. 终端里的 <span class="term-code">claude agents</span> 收件箱视图：六个 Shred The Halls 后台会话按状态分栏——待审（aurora #14）、待回复（ghost rider）、进行中（avalanche stutter、ios touch、rival pace）与已完成（pause menu），底部直接输入即可新开会话。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>在<a href="https://code.claude.com/docs/en/desktop" target="_blank" rel="noopener">桌面端应用</a>里，Claude 甚至能读取并给你的其他本地会话发消息。你可以随便拉一个问：「现在哪些会话在等我回复？幽灵滑手和对手配速这两边的改动会不会打架？」接着按住 Option 键点击某条会话（Windows 和 Linux 上按 Alt），就能分屏并排打开。</p></div><div class="bi-en"><p>In the <a href="https://code.claude.com/docs/en/desktop" target="_blank" rel="noopener">desktop app</a>, Claude can read and message your other local desktop sessions, so you can ask one of them, “Which of my sessions need me, and are the ghost rider and rival pace changes about to conflict?” You can then Option-click a session (Alt on Windows and Linux) to open it in a split view.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-15.jpg" alt="Figure 15" loading="lazy"><figcaption><span class="cap-en">Figure 15. Claude Code Desktop split view: the Aurora session checks four sibling sessions, spots that iOS touch needs a steering decision and warns that Ghost rider and Rival pace both edit line 22 of src/sim.js, while the iOS touch pane opens alongside with interactive choice cards.</span><span class="cap-zh">图 15. Claude Code 桌面端分屏视图：左侧 Aurora 会话巡查全部四条本地会话后汇报，仅有 iOS touch 在等输入，且 Ghost rider 与 Rival pace 同时改动了 <span class="term-code">src/sim.js</span> 第 22 行存在冲突风险；右侧同步展开 iOS touch 的触控转向选项卡片。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>再分享几条能让本地体验爽上一个台阶的小窍门：</p></div><div class="bi-en"><p>Some things that make the local experience even better:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>把开发用的 <span class="term-code">.env</span> 文件写进 <span class="term-code">.worktreeinclude</span>，这样每次拉出<a href="https://code.claude.com/docs/en/worktrees" target="_blank" rel="noopener">新的 worktree</a> 时会自动把它带过去。</li><li>让 Claude 给每个 worktree 各自配独立的端口和数据库，免得这边会话还美滋滋地以为自己在验证雪崩效果，结果测的是隔壁会话的进程。</li><li>如果你想让新开的 worktree 基于本地还没 push 的提交，而不是远端默认分支，把 <span class="term-code">worktree.baseRef</span> 设成 <span class="term-code">&quot;head&quot;</span>。</li><li>在你信得过的仓库里，前台终端会话收尾时直接敲 <span class="term-code">/ship</span>。Claude 会帮你<a href="https://code.claude.com/docs/en/ship-command" target="_blank" rel="noopener">提好 PR</a>、自己做一轮评审，还会一路死磕 CI 报错和评审意见，直到收拾妥当只等你点合并。</li></ul></div><div class="bi-en"><ul><li>List your dev <span class="term-code">.env</span> file in <span class="term-code">.worktreeinclude</span> so that <a href="https://code.claude.com/docs/en/worktrees" target="_blank" rel="noopener">new worktrees</a> will have it when they’re first created.</li><li>Ask Claude to assign each worktree its own port and database, to prevent one session from happily verifying the avalanche in another.</li><li>Set <span class="term-code">worktree.baseRef</span> to <span class="term-code">&quot;head&quot;</span> if you want new worktrees to be based on your unpushed commits rather than the remote’s default branch.</li><li>If you’re in a repo you trust, you can finish a foreground terminal session by running <span class="term-code">/ship</span>. Claude will <a href="https://code.claude.com/docs/en/ship-command" target="_blank" rel="noopener">create a PR</a>, review it, and fight through CI failures and comments until it’s ready for you to merge.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过，凡是高风险的改动，以及后面别的代码都会照抄的架构模式，我还是要求<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">必须有人亲自过目</a>——或者盯着 Claude 摆出来的实测证据逐项核验。</p></div><div class="bi-en"><p>I still want <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">a human to read</a> or verify (via Claude&#x27;s evidence) anything risky and any patterns that other code will follow.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-16.jpg" alt="Figure 16" loading="lazy"><figcaption><span class="cap-en">Figure 16. Risk-tiered merge checklist: Claude runs tests, /verify, and /code-review on every change, while human effort scales with risk—a menu typo merges on green, new carving requires riding it yourself, and a new save format requires reading the code to ensure old saves still load.</span><span class="cap-zh">图 16. 按风险分层的合入把关矩阵：无论改动大小，Claude 都会跑满测试、<span class="term-code">/verify</span> 与 <span class="term-code">/code-review</span>；人工介入则按风险递增——菜单改错字绿灯直合、改刻滑手感需亲自滑一遍、改存档格式则必须亲眼审代码确认兼容旧存档。</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="setup">
+  <div class="section-header"><span class="section-num">№ 09</span><h2 class="section-name">放心让它压缩上下文</h2><span class="section-latin">Let it compact</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>对话一拉长，Claude 就会把前文压成一份摘要，接着往下干。在目前百万 token 窗口的模型上，这个动作默认会在<a href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model" target="_blank" rel="noopener">大约 40 万 token 附近</a>自动触发，我的建议是别去瞎折腾它，随它自己来。</p></div><div class="bi-en"><p>When the conversation gets long, Claude will replace it with a summary and keep working. On the current 1M-token models, this happens by default <a href="https://code.claude.com/docs/en/model-config#compaction-near-400k-on-a-1m-model" target="_blank" rel="noopener">around the 400k token mark</a>, and I’d leave this alone.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>摘要的毛病在于难免会丢掉些许细枝末节——不过绝大多数时候压根不碍事。真正该问自己的是：换一个全新会话，光靠磁盘上落盘的这些文件，能不能直接把活接起来？我误打误撞测试过一次：负责试玩 Shred The Halls 的那条会话手里只有游戏文件，一点历史对话记录都没有，照样几分钟就踩上雪板滑起来了。</p></div><div class="bi-en"><p>The problem with summaries is that they lose some of the detail - though this is largely fine for the most part. So ask yourself if a new session could resume from what’s on disk. I tested this by accident. The session that playtested Shred The Halls had all of the game files but none of our conversation, and it was able to ride within minutes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>它唯独还原不出来的，是当初做决定的「来龙去脉」。这款游戏的存档键名叫 <span class="term-code">clawdmus</span>，谁也没写文档解释为啥叫这名。可要是后来有人看着别扭、手痒把它「整理」成跟游戏标题一致的名字，所有老玩家解锁的雪板就全丢了。每次上下文压缩（compaction）之后，根目录的 <span class="term-code">CLAUDE.md</span> 都会被重新加载，所以我会在里头记上这么一笔：</p></div><div class="bi-en"><p>What it wasn’t able to recover were the reasons. The game saves under the name <span class="term-code">clawdmus</span>, and nobody had documented why. But if you clean that up to match the title, then all of your players will lose their unlocked boards. Your root <span class="term-code">CLAUDE.md</span> gets reloaded after every compaction, so I’d keep a note in there:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>跑长任务时，维护一份 <span class="term-code">NOTES.md</span>，记下目标、我们拍了哪些板以及为什么、试过哪些行不通的路，还有下一步干什么。每次压缩完上下文，先去读一遍它。<br>别重命名 <span class="term-code">clawdmus</span> 这个存档键，现有玩家存档都靠它。</p></blockquote></div><div class="bi-en"><blockquote><p>On long tasks, keep a <span class="term-code">NOTES.md</span> with the goal, what we decided and why, what didn&#x27;t work, and what&#x27;s next. Go read it after you compact.<br>Don&#x27;t rename the <span class="term-code">clawdmus</span> save key. Existing saves depend on it.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这份笔记不光管压缩，你把任务切到云端，或者过完周末周一回来接茬时，它一样能救场。要是想从一开始就少把上下文弄乱，顺嘴问个旁枝末节用 <span class="term-code">/btw</span>；走弯路了别跟模型来回掰扯，直接 <span class="term-code">/rewind</span> 倒带撤回。你甚至可以提前给压缩指明方向：<span class="term-code">/compact keep the carving and camera decisions, the trailer is next</span>（保留刻滑和机位决策，接下来剪预告片）。</p></div><div class="bi-en"><p>Those notes will also help you when you move to the cloud, or when you’re back on Monday. If you want to avoid making a mess in the first place, use <span class="term-code">/btw</span> for side questions, and use <span class="term-code">/rewind</span> to undo a detour rather than arguing with it. You can also tell Claude what you plan to do next: <span class="term-code">/compact keep the carving and camera decisions, the trailer is next</span>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当然，有时候弯路绕得实在太远，倒带都救不回来。那我就会直接把这版构建扔了——让 Claude 把踩坑攒下的经验写下来，然后换个写得更清楚的开场第一段，重开一条新会话。</p></div><div class="bi-en"><p>Sometimes a detour goes on for too long to undo. Then I’d throw the build away. Have Claude write down what you learned, and start a new session with a better first paragraph.</p></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">№ 10</span><h2 class="section-name">让 Claude 亲手搭你的工作台</h2><span class="section-latin">Have Claude build your setup</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>每当你心里冒出「要是 Claude Code 还能顺手干点这个就好了」的念头，别忍着，直接把想法说清楚，<a href="https://claude.dev/blog/getting-started-with-claude-code-mods/" target="_blank" rel="noopener">让它给你写个 mod</a>。Mod 在终端和桌面端都能跑。</p></div><div class="bi-en"><p>When you find yourself wishing Claude Code could do something extra, describe it and <a href="https://claude.dev/blog/getting-started-with-claude-code-mods/" target="_blank" rel="noopener">ask for a mod</a>. Mods work in the terminal and on desktop.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>举个例子，我让 Claude 给我做了两个：一个叫 Blast Radius（爆炸半径），遇到危险命令先按下暂停，摊开给你看这一敲下去会波及哪些地方；另一个叫 Token Weather（Token 天气），专门预报我上下文窗口的「晴雨余量」。（行吧，我知道前面刚说完放心让它压缩——可上雪道之前瞄一眼天气预报，心里总归踏实点。）</p></div><div class="bi-en"><p>For example, I had Claude build Blast Radius, which pauses a dangerous command and shows you what it will change, and Token Weather, which is a forecast for my context window. (Yes, I know I said to let it compact. I just like to know the weather before I ride.)</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-17.png" alt="Figure 17" loading="lazy"><figcaption><span class="cap-en">Figure 17. Terminal session showing three fresh background subagents stress-testing avalanche mode (confirming all four riders outrun the avalanche by holding only the up arrow), with the custom Token Weather mod in the status bar reading &quot;Cloudy · 27% of context · 271.3k / 1M&quot;.</span><span class="cap-zh">图 17. 终端里三个全新后台子 Agent 压测雪崩模式（复现「光按上键四名滑手全都能跑赢雪崩」），底部状态栏正是自定义的 Token Weather mod，实时预报「多云 · 上下文占用 27% · 271.3k / 1M」。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>凡是重复干了好几遍的事，统统自动化。同一个毛病纠正过两回？直接写成 lint 规则。要是漏网之鱼溜过了你的防线，先问清楚哪道检查本该拦住它，再让 Claude 修 bug 的同时顺手把那道检查补上。发现自己老在反复发同一句 prompt？上定时任务（scheduled task），连第一句 prompt 都省得发。下面这条，就是我给 Shred The Halls 配的夜间「雪道巡逻队」：</p></div><div class="bi-en"><p>If you’re doing the same thing multiple times, automate it. Have you corrected the same issue twice? Make a lint rule. And when a bug gets past you, ask which check should have caught it, then have Claude add that check along with the fix. You find yourself sending the same prompt over and over? Use a scheduled task, and you don’t even have to send the first prompt. Here’s a ski patrol for Shred The Halls:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><span class="term-code">/schedule</span> 每天晚上，用全部滑手把 Shred The Halls 的每一种模式都滑一遍。一旦发现谁卡住动不了，或者最高分没存上，就带着复现步骤和修复代码提一个 PR。一切正常就直接收工。</p></blockquote></div><div class="bi-en"><blockquote><p><span class="term-code">/schedule</span> every night, ride Shred The Halls with every rider in every mode. If anyone gets stuck or a high score doesn&#x27;t save, open a PR with a repro and a fix. Otherwise stop.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 当然不可能每次都修得严丝合缝。要是第二天醒来看到个你不想合的 PR，就把 Claude 这次欠缺的考量补进上面那句 prompt 里，好让它明晚长记性。还有，每逢新模型发布，记得跑一遍 <span class="term-code">/doctor prompt-audit</span>，把配置里那些已经过时的旧指令清一清。</p></div><div class="bi-en"><p>Claude won’t get every fix right. If you wake up to a PR you wouldn’t merge, add what Claude was missing to the prompt above, so it knows the next night. And when a new model comes out, run <span class="term-code">/doctor prompt-audit</span> to find old instructions you can delete from your setup.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-11">
+  <div class="section-header"><span class="section-num">◆</span><h2 class="section-name">今晚就试一把</h2><span class="section-latin">Try it tonight</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>把野心放大！挑那个你一直拖着没敢动的大活。</p></div><div class="bi-en"><p>Be ambitious! Pick the bigger task you&#x27;ve been putting off.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写一段话把目标讲透，要它交一段演示视频，然后安心去睡。等到第二天早上，看看你最想发出去的第二条消息是什么——再顺手问问 Claude：当初到底缺了什么，才能让它不靠你催、自己一路走到那一步。</p></div><div class="bi-en"><p>Give it a paragraph-long explainer, request a demo video and sleep. Then, in the morning, figure out what second message you want to send and ask Claude what it would have needed to get there on its own.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-18.png" alt="Figure 18" loading="lazy"><figcaption><span class="cap-en">Figure 18. Pangram authenticity analysis of this article: 97% Human, 0% AI-assisted, 3% AI (&quot;Human-Written&quot;).</span><span class="cap-zh">图 18. 本文的 Pangram 原创度检测结果：97% 人类撰写、0% AI 辅助、3% AI（判定为「Human-Written」）。</span></figcaption></figure>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Addy Osmani（<a href="https://x.com/addyosmani/status/2132737146096353512" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

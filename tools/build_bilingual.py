@@ -1660,6 +1660,28 @@ CONFIGS = [
         },
         "ornament_after": [0, 1, 2],
     },
+    {
+        "slug": "claude-code-apps",
+        "zh_file": "我如何用ClaudeCode打造应用-完整中文版.md",
+        "zh_title": "我如何用 Claude Code 打造应用",
+        "en_title": "How I use Claude Code to build apps",
+        "author": "Addy Osmani",
+        "issue_no": "28",
+        "pub_date": "2026-12-15",
+        "source_url": "https://x.com/addyosmani/status/2132737146096353512",
+        "meta_desc": "Addy Osmani 实战长文双语精读：以 3D 圣诞滑雪游戏 Shred The Halls 为例，分享用 Claude Code 打造应用的 10 条核心工作法——放大野心、Project 调度、自我验证与 /goal、Artifact 拍板、子 Agent 互怼、TLA+ 扫状态机、云端离机、本地收件箱、上下文压缩与自建工作台。",
+        "lede_html": "把野心放大，挑一个你觉得太大的活一口气全交出去，再给 Claude 铺一条<strong>自己验收活计的路子</strong>——每回卡壳，问清楚它缺了什么再补上，下次它就能<strong>不用你插手、自己走得更远</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("ambition", "01", "放大野心"),
+            3: ("verify", "03", "自我验证"),
+            5: ("subagents", "05", "互怼排雷"),
+            6: ("tla", "06", "状态检验"),
+            7: ("cloud", "07", "云端本地"),
+            9: ("setup", "09", "压缩定制"),
+        },
+        "ornament_after": [3, 6, 8, 10],
+    },
 ]
 
 if __name__ == "__main__":
