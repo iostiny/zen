@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何用第一性原理解决任何问题 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="17 节极简图解指南双语精读：从照搬与推理之别、事实与假设、五问法、拆零件、真目标与老黄历，到最低配置、从零重搭、费曼检验、小成本试错、两则实战案例与一页纸拆解清单。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#copy-vs-reason"><span class="num">01</span>抄与推</a>
+  <a href="#five-whys"><span class="num">04</span>问到底</a>
+  <a href="#real-limits"><span class="num">07</span>老黄历</a>
+  <a href="#rebuild"><span class="num">09</span>零重搭</a>
+  <a href="#cases"><span class="num">13</span>两案例</a>
+  <a href="#toolkit"><span class="num">16</span>工具箱</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>如何用第一性原理解决任何问题</h1>
+    <div class="latin">How to Use First Principles Thinking to Solve Any Problem &middot; 图解指南</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 29 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-15</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://drive.google.com/file/d/1eQ8IVMu4n1jgxzu9iurKWq9SM7IHT02Z/view" target="_blank" rel="noopener">PDF 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+
+
+<p class="lede">
+  照搬别人的答案，顺手就把人家背后的<strong>错误假设</strong>也抄了过来。把问题剥到只剩几条<strong>铁板钉钉的硬事实</strong>，再从零往上搭出自己的解法——附 17 张原版极简图解与一页纸拆解工具。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Introduction</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>绝大多数人解决问题，靠的都是「抄作业」——看看别人遇上这事怎么干，自己照猫画虎来一遍。对付日常琐事，这法子挺管用，还省心省时。</p></div><div class="bi-en"><p>Most people solve problems by copying. They look at how others have handled the same problem and do roughly the same thing. For most everyday problems this works well, and it saves a lot of time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可一旦碰上棘手的、新鲜的、或者死活绕不开的难题，抄作业就失灵了。因为你照搬别人答案的时候，顺带着把人家藏在背后的各种假设也一股脑抄了过来，连错的也不放过。第一性原理思维（first principles thinking）则是另一种习惯：把问题剥到只剩几条你铁定知道是真的东西，再从那里一步步搭出自己的答案。</p></div><div class="bi-en"><p>It stops working when a problem is hard, new or stuck. When you copy someone&#x27;s answer, you also copy every assumption that went into it, including the wrong ones. First principles thinking is the habit of breaking a problem down to the few things you know are true, and building your answer up from there instead.</p></div></div>
+</section>
+<section class="section" id="copy-vs-reason">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">照搬还是推理</h2><span class="section-latin">Copying vs. Reasoning</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>做决定无非两条路。第一条是照搬：别人怎么干你就怎么干，因为看样子人家干成了。这叫<strong>类比推理（reasoning by analogy）</strong>。第二条是从你自己手头的事实出发，顺藤摸瓜推出一个答案。这叫从<strong>第一性原理（first principles）</strong>出发去推理。</p></div><div class="bi-en"><p>There are two ways to reach a decision. The first is to copy: you do what others have done, because it seems to have worked for them. This is called reasoning by <strong>analogy</strong>. The second is to start from the facts of your own situation and work out an answer from those. This is reasoning from <strong>first principles</strong>.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Copying jumps straight from Problem to Answer; Reasoning dips down to Facts first and works back up.</span><span class="cap-zh">图 1. 抄作业是从问题直接跳到答案；推理则是先沉到底层的事实，再从事实往上推。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>试想一个选专业的人，就因为爸妈和哥哥全当了会计，自己也跟着报了会计。这选择听着稳妥，毕竟全家人都靠这行过得好好的。可压根没人核实过：这行到底适不适合他？他擅长什么、又喜欢什么？这个决定是抄来的，不是推出来的。照搬来得快，平时大多也没毛病；麻烦在于它把背后的理由藏了起来，等到那些理由早就不适用于你的时候，你浑然不觉。</p></div><div class="bi-en"><p>Picture someone choosing what to study because their parents and their older brother all became accountants. The choice feels safe, because it worked for the family. But nobody has checked whether it fits this person, what they are good at, or what they enjoy. The choice was copied, not reasoned. Copying is fast and usually fine. The trouble is that it hides the reasons, so you cannot tell when they no longer apply to you.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>每当你发现自己干一件事纯粹因为别人都这么干，先停下来核实一下：人家的理由，搁你身上还成不成立。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>When you notice you are doing something because others do it, stop and check whether their reasons are also true for you.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-02">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">什么是第一性原理</h2><span class="section-latin">What a First Principle Is</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>所谓第一性原理，就是拆到不能再拆的硬事实。它不看任何人的看法，也不管惯例怎么走。两千多年前，亚里士多德（Aristotle）就把它定义为：认识一切事物最初的根基。</p></div><div class="bi-en"><p>A first principle is a fact that cannot be broken down any further. It does not depend on anyone&#x27;s opinion or on how things are usually done. More than two thousand years ago, Aristotle described it as the first basis from which something can be known.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. A pyramid of beliefs stacked on top of a base layer of first principles.</span><span class="cap-zh">图 2. 认知金字塔：上面一层层垒的全是观念，压在最底下那层才是第一性原理。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>你脑子里的每一个念头，底下都垫着别的念头。你要是顺着追问下去，每条念头到底踩在什么上面，最后总会撞上一堵你再也没法质疑的墙——因为它就是实打实的真事。这些就是你的第一性原理。踩在它上面的所有东西全都可以推倒重来，哪怕大家已经照老办法干了八百年。</p></div><div class="bi-en"><p>Every belief you hold rests on other beliefs underneath it. If you keep asking what each one rests on, you eventually reach something you cannot question any further, because it is simply true. Those are your first principles. Everything above them is open to change, even if it has been done the same way for a long time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>关于一个问题，你信的所有东西都当成可以推翻的，除了压在最底下那些硬事实。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Treat everything you believe about a problem as open to question, except the facts at the very bottom.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-03">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">事实与假设</h2><span class="section-latin">Facts vs. Assumptions</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>人们自以为对某个问题「门儿清」的东西，绝大部分根本不是事实，而是<strong>假设（assumption）</strong>——没经过自己核实就当了真的念头。身处其中时，假设摸起来跟事实一模一样，所以才这么难揪出来。</p></div><div class="bi-en"><p>Most of what people “know” about a problem is not fact. It is <strong>assumption</strong>: something they believe without having checked it. From the inside, assumptions feel exactly like facts, which is why they are so hard to spot.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.png" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. A two-column chart showing a single verified fact alongside a stack of unexamined assumptions.</span><span class="cap-zh">图 3. 事实与假设对照表：真正验明正身的事实往往寥寥无几，下面一大堆全是没核实过的假设。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>想象一下一个整天说自己「数学不行」的人。真去刨一刨这个念头的来历，结果发现不过是十二岁那年考砸过一回试，老师冲他叹了口气。打那以后，再也没什么事真正检验过他行不行。事实只是：他小时候考砸过一次试；至于「我数学不行」，那是盖在这个事实上面的假设。可就这么个假设，后来悄无声息地替他拍了无数次板——从当年选的科目，到长大后压根不敢投的岗位。</p></div><div class="bi-en"><p>Picture someone who says they are bad at maths. When they look for where that belief came from, they find one failed test at the age of twelve and a teacher who sighed at them. Nothing since then has tested it. The fact is that they failed one test as a child. Being bad at maths is an assumption built on top of that fact, and it has quietly decided a lot for them since, from the subjects they chose to the jobs they never applied for.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>把你对这个问题相信的一切全写下来，每条旁边标上「事实」还是「假设」。只有你亲自查证过的，才配算作事实。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Write down everything you believe about the problem. Next to each belief, write “fact” or “assumption”. Only count something as a fact if you have checked it yourself.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="five-whys">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">一问到底，直抵根部</h2><span class="section-latin">Ask Why Until You Hit the Bottom</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>想往一个问题底下挖，最麻利的办法就是问它为什么发生，接着拿得到的答案再问一句为什么，一直追下去。丰田（Toyota）把这招定成了工厂里的标准动作，叫作<strong>五问法（Five Whys）</strong>——因为通常连问五轮左右，就够挖到真正的病根了。</p></div><div class="bi-en"><p>The quickest way to dig under a problem is to ask why it happens, then ask why again about the answer, and keep going. Toyota made this a standard method in its factories and called it the <strong>Five Whys</strong>, because about five rounds is usually enough to reach the real cause.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.png" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. A chain of “why?” questions tracing “Late for work” down to “Keys have no fixed place.”</span><span class="cap-zh">图 4. 连环追问链：从「上班迟到」一路问「为什么」，最终挖到根因「钥匙没有固定摆放的位置」。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>想想那个几乎每天早上都迟到的人。为什么迟到？因为比计划晚出门十分钟。为什么晚出门？因为这十分钟全花在翻箱倒柜找钥匙、钱包和工牌上了。为什么天天得找？因为每天晚上回家顺手一放，次次地方都不一样。可见真病根既不是赖床，也不是什么「生性邋遢」——只是钥匙没个固定的窝，门口摆只小碗就能治好。</p></div><div class="bi-en"><p>Picture someone who is late for work almost every morning. Why are they late? Because they leave the house ten minutes after they planned to. Why do they leave late? Because they spend those ten minutes looking for their keys, wallet and work badge. Why do they have to look? Because those things get put down in a different place every evening. The real cause is not waking up late or being a disorganised person. It is that the keys have no fixed place, and a bowl by the front door fixes it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>一个毛病反复犯，就问它为什么发生，再拿你的回答接着问为什么。一直问到落在一个你能直接动手改的东西上为止。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>When a problem keeps happening, ask why it happened, then ask why about your answer. Stop when you reach something you can change directly.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-05">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">拆成零件看</h2><span class="section-latin">Break It Into Parts</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个大问题拧成一股绳时，看着让人无从下手。真把它拆成一个个零件，往往不过是几件小事凑在一起，其中好几件比整体看起来好办得多。</p></div><div class="bi-en"><p>A big problem is hard to think about as one thing. Broken into its parts, it usually turns out to be several smaller problems, and some of them are much easier than the whole looked.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.png" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. A rocket broken down into its raw materials—aluminium, titanium, copper, carbon fibre, and fuel—costing about 2% of the finished price.</span><span class="cap-zh">图 5. 火箭原料拆解：铝、钛、铜、碳纤维和燃料加在一起，只占成品售价的大约 2%。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>2000 年代初，Elon Musk 想把火箭送上火星，一打听，买一枚动辄几千万美元。他没有乖乖认了这个价，而是反问一句：一枚火箭到底是用什么造的？无非是铝、钛、铜、碳纤维加燃料。接着他又问：这些原材料在公开市场上卖多少钱？算下来，只占一枚成品火箭售价的 2% 左右。剩下的价格全花在火箭历来怎么造、怎么卖这套旧规矩上了，压根不是材料本身贵。</p></div><div class="bi-en"><p>In the early 2000s, Elon Musk wanted to send a rocket to Mars and found that buying one would cost tens of millions of dollars. Instead of accepting that price, he asked what a rocket is actually made of: aluminium, titanium, copper, carbon fibre and fuel. Then he asked what those materials cost on the open market. The answer was about 2 percent of what a finished rocket sold for. The rest of the price came from the way rockets had always been built and sold, not from what they were made of.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>把问题拆成一块块零件，一件件单独审视。最烧钱的那一环，往往出乎你最初的意料。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Split the problem into its parts and look at each one separately. The part that costs the most is often not the part you expected.</em></p></blockquote></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-06">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">找准真正的目标</h2><span class="section-latin">Find the Real Goal</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>人很容易把「自己到底想要什么」和「以为非得这么拿到手」混成一锅粥。这两样一旦搅在一起，你的眼睛就只盯得见跟第一个念头长得差不多的方案。</p></div><div class="bi-en"><p>People often confuse what they want with the way they assumed they would get it. Once the two are mixed up, they only look for solutions that look like their first idea.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.png" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. Multiple paths—a drill, an adhesive hook, or borrowing from a neighbour—all converging on the same real goal: the hole.</span><span class="cap-zh">图 6. 殊途同归：买电钻、贴挂钩，或者跟邻居借一把，指向的其实都是同一个真目标——墙上那个挂东西的眼儿。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>营销界有句老话：顾客要的不是电钻，而是墙上的那个洞。电钻不过是打洞的办法之一。脑子里以为自己要买电钻的人，能花一整个下午货比三家挑参数；心里清楚自己要的是那个洞的人，说不定转头买个免钉挂钩，或者找邻居借一把电钻就完事了。问清楚自己到底想达成什么，原本被第一个念头遮住的出路就全亮出来了。</p></div><div class="bi-en"><p>There is an old saying in marketing: people do not want a drill, they want a hole in the wall. The drill is only one way to get the hole. A person who thinks they want a drill will spend an afternoon comparing drills. A person who knows they want a hole might use an adhesive hook instead, or borrow a drill from a neighbour. Asking what you are really trying to achieve opens up answers that your first idea had hidden.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>在急着找方案之前，先把你真正想达成的目标写下来——而且一句话里不许带任何具体做法。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Before you look for solutions, write down what you are really trying to achieve, in a way that does not mention any solution.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="real-limits">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">真限制与老黄历</h2><span class="section-latin">Real Limits vs. Inherited Limits</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>有些限制来自硬事实，你只能绕着它走；另一些限制却只是老习惯——不知哪年哪月谁为了一个早就作废的理由立的规矩，后面的人不问青红皂白，一代代照着守了下来。</p></div><div class="bi-en"><p>Some limits come from facts, and you have to work around them. Others come from habit: someone set them up long ago, for a reason that no longer exists, and everyone since has followed them without asking.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.png" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. A ham trimmed at both ends to fit inside “Grandmother&#x27;s small pan.”</span><span class="cap-zh">图 7. 「外婆的小烤盘」：火腿两头切掉一截，原本只是为了塞进当年那只偏小的烤盘。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>有个老故事讲，一位主妇每次把火腿塞进烤箱前，总会先把两头各切掉一截。女儿问她为什么，她说外婆当年一直是这么做的。娘俩跑去问外婆，外婆听完哈哈大笑：她那会儿家里的烤盘太小，整条火腿放不下，才不得不把两头切掉硬塞进去。三代人一丝不苟守了半辈子的规矩，源头不过是一只小烤盘。</p></div><div class="bi-en"><p>There is an old story about a woman who always cut both ends off a ham before putting it in the oven. When her daughter asked why, she said it was how her own mother had always done it. So they asked the grandmother, who laughed. Her oven pan had been too small for a whole ham, so she had cut the ends off to make it fit. Three generations had followed a rule made for one small pan.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>每当有人跟你说「向来就是这么干的」，追问一句：最初是谁定的、当初图什么？如果当年的理由早就没了，那条规矩也就该作废了。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>When someone tells you “that is just how it is done”, ask who first decided it and why. If the reason no longer applies, neither does the rule.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">跟最低配置比一比</h2><span class="section-latin">Compare It to the Minimum</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>有个极好用的试金石：如果从零开始，做这件事最简、最省钱、最快的版本能精简到什么地步？拿这个「最低配置（minimum）」和你现在正在干的活一对比，多出来的那一大截，就是纯粹靠习惯在空转、压根不是真需要。</p></div><div class="bi-en"><p>A useful test is to ask what the simplest, cheapest or fastest possible version of something would be if you started from nothing. The gap between that minimum and what you are doing now shows how much of the current way is habit rather than need.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-08.png" alt="Figure 8" loading="lazy"><figcaption><span class="cap-en">Figure 8. Comparing “Now” (filled mostly with “Pages nobody reads”) against the “Minimum” (20 minutes).</span><span class="cap-zh">图 8. 现状与最低配置对比：如今占大头的全是「根本没人看的那几页」，真正管用的最低配置只要 20 分钟。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>试想一个每周五下午都埋头写十页周报的人。等他真去打听这份周报到底派什么用场，才知道主管每周排计划，其实只看里面的三个数字。最低配置就是那三个数字，凑齐不过二十分钟；剩下的整整三个小时，全填进了根本没人翻的废纸里。</p></div><div class="bi-en"><p>Picture someone who spends every Friday afternoon writing a ten-page weekly report. When they ask what the report is for, they learn that their manager uses three numbers from it to plan the next week. The minimum version is those three numbers, which take twenty minutes to put together. The other three hours go into pages that nobody reads.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>凡是吃掉你大把时间或银子的事，先算出照样能把活干成的最小版本长什么样，再问自己：凭什么我要多干出那么多？</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>For anything that takes a lot of your time or money, work out the smallest version that would still do the job. Then ask why you are doing more than that.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="rebuild">
+  <div class="section-header"><span class="section-num">№ 09</span><h2 class="section-name">从零开始重新搭</h2><span class="section-latin">Rebuild From the Ground Up</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>把问题拆散只干了一半的活。另一半功夫，是把拆出来的事实按全新的方式重新拼回去，绝不顺手抄回以前的老套路。</p></div><div class="bi-en"><p>Breaking a problem down is only half the work. The second half is putting the facts back together in a new way, without copying how it was done before.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-09.png" alt="Figure 9" loading="lazy"><figcaption><span class="cap-en">Figure 9. Loose “Facts” blocks reassembled into an arch labelled “A new answer.”</span><span class="cap-zh">图 9. 拆解之后的重组：把散落的「事实」砖块重新搭成拱门，拼出一个全新的答案。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>发现火箭原材料便宜得离谱之后，Musk 没去琢磨怎么砍价买便宜火箭，而是自己拉起一家公司 SpaceX，直接采购原材料、大部分零件自己造。往后几年，他们又练成了火箭回收复用——老牌火箭厂商从来没干成的事，把发射成本压到同行的零头。原材料一直都很便宜，真正变天的是，终于有人照着原材料本身从零重造，而不是沿着老办法造火箭。</p></div><div class="bi-en"><p>After finding that rocket materials cost so little, Musk did not try to buy rockets more cheaply. He started a company, SpaceX, that bought the raw materials and built most of the parts itself. Over the following years it learned to land its rockets and fly them again, which the older rocket makers had never done, and its launches came to cost a fraction of what others charged. The materials had been cheap all along. What changed was that someone built from them instead of from the old way of making rockets.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>拿到硬事实之后，单靠这些事实把你的方案设计出来。等彻底画完了，再去跟别人的做法做对比。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Once you have the facts, design your answer from them alone. Compare it with how others do it only after it is finished.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">№ 10</span><h2 class="section-name">讲得明白才算真懂</h2><span class="section-latin">Explain It Simply</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是你没法用大白话把一件事讲清楚，八成是你拆得还不够透。拗口的词儿和行业黑话，遮住的往往正好是你一知半解的那块死角。</p></div><div class="bi-en"><p>If you cannot explain something in plain words, you probably have not broken it down far enough. Hard words and jargon often cover the exact places where your understanding stops.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-10.png" alt="Figure 10" loading="lazy"><figcaption><span class="cap-en">Figure 10. “Hard words” wind along a tangled path to “Lost,” while “Plain words” travel straight to “Got it.”</span><span class="cap-zh">图 10. 弯绕与直达：「拗口术语」九曲十八弯把人绕晕，「大白话」直来直去一眼就懂。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>物理学家 Richard Feynman 有回受邀，给大一新生准备一堂关于某个高深物理难点的课。过了几天他回去推辞说讲不了——他没法把这事降到大一新生能听懂的程度，而按他的话说，这就说明还没人真正把它搞明白。在 Feynman 眼里，能不能用简单的话讲透，就是检验真懂假懂的硬标尺。</p></div><div class="bi-en"><p>The physicist Richard Feynman was once asked to prepare a lecture for first-year students on a difficult point in physics. After a few days he came back and said he could not do it. He could not bring it down to their level, and he said that meant nobody really understood it yet. For Feynman, being able to explain something simply was the test of whether it was truly understood.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>对着一个完全不懂行的人，把这个问题大声讲一遍。你在哪儿卡了壳、哪儿忍不住蹦出一个花哨术语，那儿就是你还没真弄明白的地方。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Explain the problem out loud to someone who knows nothing about it. Wherever you get stuck or reach for a fancy word, you have found something you do not yet understand.</em></p></blockquote></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-11">
+  <div class="section-header"><span class="section-num">№ 11</span><h2 class="section-name">信之前，先拿小成本试</h2><span class="section-latin">Test Before You Trust It</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>从第一性原理推出来的答案，底子硬不硬，全看下面垫的事实靠不靠谱。万一那些所谓「事实」里掺了一个假设，推理过程再严丝合缝，上面盖的整栋楼都可能塌。</p></div><div class="bi-en"><p>An answer built from first principles is only as good as the facts underneath it. If one of those “facts” turns out to be an assumption, everything built on it can be wrong, however careful the reasoning was.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-11.png" alt="Figure 11" loading="lazy"><figcaption><span class="cap-en">Figure 11. Decision flow: Plan → Small test → if it works, Commit; if it fails, Stop.</span><span class="cap-zh">图 11. 验证路径：先拟计划，再做小试——跑通了就重仓投入，跑不通立刻止损。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>设想有人算了一笔账，觉得在家烤蛋糕卖完全能养活自己。账算得滴水不漏，可整本账全压在一个念头上：附近街坊愿意花 30 美元买一个蛋糕。与其直接辞职孤注一掷，不如先去周末市集摆几回摊，单测这一件事。万一没人买账，搭进去的不过是几个周末，而不是全家生计。</p></div><div class="bi-en"><p>Picture someone who works out that they could earn a living selling cakes from home. Their sums are careful, but they all rest on one belief: that people nearby will pay $30 for a cake. Before quitting their job, they can test exactly that by selling at a weekend market a few times. If nobody buys, they have lost a few weekends instead of their income.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>找出新计划最指望的那一个前提，在真正押上身家之前，先用又小又便宜的法子把它验一遍。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Find the one belief your new plan depends on most, and test it in a small, cheap way before you commit to the plan.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="sec-12">
+  <div class="section-header"><span class="section-num">№ 12</span><h2 class="section-name">什么时候别用这套</h2><span class="section-latin">When Not to Use It</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一性原理思维又慢又费神。要是什么鸡毛蒜皮的小事都从头推一遍，你这一天就别干别的了。日常生活里绝大多数时候，直接照抄好使的现成做法反而是对的——煮个鸡蛋真没必要从热力学底层推起。</p></div><div class="bi-en"><p>First principles thinking is slow and tiring. Doing it for every decision would leave no time for anything else, and copying what works is the right choice for most of everyday life. There is no need to reason from the ground up about how to boil an egg.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-12.png" alt="Figure 12" loading="lazy"><figcaption><span class="cap-en">Figure 12. A balance scale weighing everyday choices (“Small: copy”) against high-stakes problems (“Big: dig”).</span><span class="cap-zh">图 12. 权衡天平：日常小事照抄省心，大事难事才值得往深里挖。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>只有在三种情形下，才值当花这番力气：第一，你卡死在原地，老办法全不管用了；第二，这决定盘子大、覆水难收；第三，周围所有人都照同一个模子干，却没一个人说得出所以然。碰上这三种局，沉下心往底下挖花掉的时间，会成倍地赚回来。</p></div><div class="bi-en"><p>It is worth the effort in three situations: when you are stuck and the usual answers have stopped working, when a decision is large and hard to undo, and when everyone around you does the same thing without being able to say why. In those cases, the time spent digging pays back many times over.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>日常小决定尽管照抄；把第一性原理的力气，省给那些卡住你、或者赌注足够大的硬骨头。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Copy for small, everyday decisions. Save first principles thinking for the problems where you are stuck or where a lot is at stake.</em></p></blockquote></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="cases">
+  <div class="section-header"><span class="section-num">№ 13</span><h2 class="section-name">实战案例：没时间健身</h2><span class="section-latin">Worked Case: No Time to Get Fit</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Mark 想把体能练上去，可他每天加班加点，总说自己没时间。在他脑子里，健身就等于办张健身房年卡、开车跑过去、一周练四回、每回一小时。这日程他死活挤不出来，干脆一点不动。</p></div><div class="bi-en"><p>Mark wants to get fit, but he works long hours and says he has no time. In his mind, getting fit means joining a gym, driving there, and training for an hour, four times a week. He cannot fit that in, so he does nothing at all.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-13.png" alt="Figure 13" loading="lazy"><figcaption><span class="cap-en">Figure 13. Time bar comparison: “Gym plan” takes about six hours a week, while the “Rebuilt” plan takes just one hour.</span><span class="cap-zh">图 13. 耗时对比：传统「健身房方案」每周要占大约六小时，拆解后「重建方案」总共只需一小时。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>拿出来拆一拆，他的方案踩在三条假设上：非得去健身房、非得练够一小时、非得一周四回。底下的硬事实简单得多：肌肉只要对抗慢慢加码的阻力就会变强，心脏只要持续高负荷跳一阵子就会更强健。这两条事实里，哪一条提过健身房？</p></div><div class="bi-en"><p>Broken down, his plan rests on three assumptions: that he needs a gym, that he needs an hour, and that he needs four sessions. The facts underneath are much simpler. Muscles get stronger when they work against a resistance that slowly gets harder, and the heart gets fitter when it is made to work hard for a while. Neither fact mentions a gym.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>照着这两条事实重新搭，Mark 的新计划是：每周三次、每次二十分钟，就在家里做自重训练，每一回比上回多加一点难度。这套方案严丝合缝地嵌进了他本来就有的零碎时间里。</p></div><div class="bi-en"><p>Rebuilt from those facts, Mark&#x27;s plan is twenty minutes at home, three times a week, using his own body weight and making each session a little harder than the last. It fits into the time he already has.</p></div></div>
+</section>
+<section class="section" id="sec-14">
+  <div class="section-header"><span class="section-num">№ 14</span><h2 class="section-name">实战案例：那门根本不用报的课</h2><span class="section-latin">Worked Case: The Course She Did Not Need</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>Sara 在做客服，一心想转行干市场营销。她理所当然地以为，第一步必须先考个市场营销的文凭——学费四万美元、耗时两年，她为此已经攒了好久钱。</p></div><div class="bi-en"><p>Sara works in customer service and wants to move into marketing. She assumes she first needs a marketing qualification, which costs $40,000 and takes two years, and she has been saving for it for a long time.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-14.png" alt="Figure 14" loading="lazy"><figcaption><span class="cap-en">Figure 14. Two routes from “Now” to “Job”: a dashed path through “Qualification ($40,000 and two years)” vs. a direct path through “One project (Free, a few months).”</span><span class="cap-zh">图 14. 转行双路径对比：上面是「考文凭（花 4 万美元、熬两年）」，下面是「做一个实战项目（零成本、几个月）」。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>为了核实，她翻了三十份市场岗位的招聘启事，又找了两位真正在招这类人的面试官聊了聊。招聘启事里大多确实提了相关资质，可两位面试官都交了底，说他们真正看重的是：你能拿出真凭实据，证明自己能拉来客户。文凭只是间接暗示你有这本事的一种办法，它本身并不是证据。</p></div><div class="bi-en"><p>To check, she reads thirty marketing job listings and talks to two people who hire for these jobs. Most of the listings mention a qualification, but both people who hire tell her what they actually look at: proof that a candidate can bring in customers. The qualification is one way to suggest that. It is not the proof itself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从零重构之后，她的计划变成了：免费帮本地一家小店策划并跑一场小型营销活动，把转化数据实打实记下来，带着这份战绩去面试。这一趟花的是几个月的下班夜晚，而不是整整两年和四万美元。</p></div><div class="bi-en"><p>Rebuilt, her plan is to run a small marketing campaign for a local business for free, measure the results, and bring those results to her interviews. It costs her a few months of evenings instead of two years and $40,000.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-15">
+  <div class="section-header"><span class="section-num">№ 15</span><h2 class="section-name">为什么问起来让人别扭</h2><span class="section-latin">Why It Feels Uncomfortable</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>对着人人都默认天经地义的事追问最基础的问题，一开始总会让你显得有点「迟钝」。在会上冒出一句「咱们为什么要这么干？」，听着就像个外行，仿佛大伙儿都心照不宣的常识单单漏了你一个。</p></div><div class="bi-en"><p>Asking basic questions about things everyone else accepts makes you look slow at first. In a meeting, asking “why do we do it this way?” can sound naive, as if you missed something obvious that everyone else understands.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-15.png" alt="Figure 15" loading="lazy"><figcaption><span class="cap-en">Figure 15. A speech bubble asking “Why do we do it this way?” with the caption “Often, nobody knows.”</span><span class="cap-zh">图 15. 一句「咱们为什么要这么干？」底下写着真相：「往往根本没人知道。」</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>绝大多数人都在这一步打了退堂鼓。他们闭嘴，不是因为问题问错了，而是怕问出来显得自己傻。可往往你身边那一圈人同样答不上来——他们也不过是照着前人留下的样子依样画葫芦，跟那家切火腿的母女俩如出一辙。心里泛起的那股别扭劲儿，通常恰恰是个信号：你问到了一个很久没人核查过的盲区。</p></div><div class="bi-en"><p>This is where most people stop. They stop because of how the question looks, not because the question was wrong. Often the people around you do not know the answer either. They followed what was there before them, just like the family with the ham. The awkward feeling is usually a sign that you are asking about something nobody has checked in a long time.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>问基础问题时，先做好浑身别扭的心理准备。照问不误，然后留意看看，到底有多少回压根没人答得上来。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Expect to feel awkward when you ask the basic questions. Ask them anyway, and notice how often nobody has an answer.</em></p></blockquote></div></div>
+</section>
+<section class="section" id="toolkit">
+  <div class="section-header"><span class="section-num">№ 16</span><h2 class="section-name">如何用一页纸拆解任何问题</h2><span class="section-latin">How to Break Down Any Problem on One Page</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>把问题铺在纸上拆，比在脑子里空想容易得多——因为落在纸面上，你的每一个念头都能一目了然地摆在眼前。</p></div><div class="bi-en"><p>A problem is easier to break down on paper than in your head, because on paper you can see every belief at once.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-16.png" alt="Figure 16" loading="lazy"><figcaption><span class="cap-en">Figure 16. A single sheet of paper showing crossed-out assumptions and circled facts.</span><span class="cap-zh">图 16. 一页纸拆解法示意：划掉没查证过的假设，把剩下的硬事实圈出来。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><ol><li>在纸的最顶上，用一句话把问题写清楚。</li><li>往下把你关于这个问题相信的一切全列出来，一行写一条。</li><li>把凡是你没亲自核实过的念头，统统划掉。</li><li>把剩下来的圈起来，这些才是你的硬事实。</li><li>只准用圈出来的这些事实，写出三种截然不同的解法。</li></ol></div><div class="bi-en"><ol><li>At the top of the page, write the problem in one sentence.</li><li>Below it, write everything you believe about the problem, one belief per line.</li><li>Cross out every belief you have not checked for yourself.</li><li>Circle what is left. These are your facts.</li><li>Using only the circled facts, write down three different ways to solve the problem.</li></ol></div></div>
+</section>
+<section class="section" id="sec-17">
+  <div class="section-header"><span class="section-num">№ 17</span><h2 class="section-name">拆穿假设的五个问题</h2><span class="section-latin">Five Questions That Break an Assumption</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>当你拿不准一条念头到底是事实还是假设，下面这五个问题通常一照就现原形。</p></div><div class="bi-en"><p>When you are not sure whether something is a fact or an assumption, these five questions will usually tell you.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-17.png" alt="Figure 17" loading="lazy"><figcaption><span class="cap-en">Figure 17. A magnifying glass inspecting “Belief” surrounded by five question marks.</span><span class="cap-zh">图 17. 拿放大镜审视「观念」，用五个问号从四面八方照透它。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我凭什么知道这是真的？</strong> 要是答案是「大家都这么说」，那就是假设。</p></div><div class="bi-en"><p><strong>How do I know this is true?</strong> If the answer is “everyone says so”, it is an assumption.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>这个念头是从哪儿来的？</strong> 许多根深蒂固的观念，追根溯源不过是很久以前某一个人、某一件事带出来的。</p></div><div class="bi-en"><p><strong>Where did this belief come from?</strong> Many beliefs started with one person or one event, a long time ago.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>我信了它，谁占便宜？</strong> 凡是你信了就能让别人赚到钱的念头，都值得多盯两眼。</p></div><div class="bi-en"><p><strong>Who gains if I believe it?</strong> A belief that makes money for someone else deserves a closer look.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>什么事能证明它是错的？</strong> 如果你压根想不出什么证据能推翻它，说明你从来没真正检验过它。</p></div><div class="bi-en"><p><strong>What would prove it wrong?</strong> If you cannot think of anything that would, you have not really checked it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>要是它不是真的，我会怎么做？</strong> 这个问题的答案，往往会把你一直视而不见的那条出路端到眼前。</p></div><div class="bi-en"><p><strong>What would I do if it were not true?</strong> The answer often shows you the option you have been ignoring.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p><strong>准则：</strong> <em>拍板做大决定之前，先把最牵动全局的那条信念拎出来，拿这五个问题挨个过一遍筛子。</em></p></blockquote></div><div class="bi-en"><blockquote><p><strong>Rule:</strong> <em>Before you make a big decision, run the belief it depends on most through all five questions.</em></p></blockquote></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：图解指南（<a href="https://drive.google.com/file/d/1eQ8IVMu4n1jgxzu9iurKWq9SM7IHT02Z/view" target="_blank" rel="noopener">PDF 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

@@ -1682,6 +1682,30 @@ CONFIGS = [
         },
         "ornament_after": [3, 6, 8, 10],
     },
+    {
+        "slug": "first-principles",
+        "zh_file": "如何用第一性原理解决任何问题-完整中文版.md",
+        "zh_title": "如何用第一性原理解决任何问题",
+        "en_title": "How to Use First Principles Thinking to Solve Any Problem",
+        "author": "图解指南",
+        "issue_no": "29",
+        "pub_date": "2026-12-15",
+        "source_url": "https://drive.google.com/file/d/1eQ8IVMu4n1jgxzu9iurKWq9SM7IHT02Z/view",
+        "source_bar_label": "PDF 原文",
+        "source_colophon_label": "PDF 原文",
+        "meta_desc": "17 节极简图解指南双语精读：从照搬与推理之别、事实与假设、五问法、拆零件、真目标与老黄历，到最低配置、从零重搭、费曼检验、小成本试错、两则实战案例与一页纸拆解清单。",
+        "lede_html": "照搬别人的答案，顺手就把人家背后的<strong>错误假设</strong>也抄了过来。把问题剥到只剩几条<strong>铁板钉钉的硬事实</strong>，再从零往上搭出自己的解法——附 17 张原版极简图解与一页纸拆解工具。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("copy-vs-reason", "01", "抄与推"),
+            4: ("five-whys", "04", "问到底"),
+            7: ("real-limits", "07", "老黄历"),
+            9: ("rebuild", "09", "零重搭"),
+            13: ("cases", "13", "两案例"),
+            16: ("toolkit", "16", "工具箱"),
+        },
+        "ornament_after": [5, 10, 12, 14],
+    },
 ]
 
 if __name__ == "__main__":
