@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我们正处在 AI 淘金热的正中央，这是从中发财的实操指南 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Parker 实战长文双语精读：从人类赚钱逻辑由卖工时转向攥杠杆、早进场复利、全民基本收入兜底之辨，到 7 条零粉丝卖铲子实操路径（附真人案例、起步步骤、Grok Bot 提示词与 30 天行动表）。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#big-shift"><span class="num">01</span>赚钱巨变</a>
+  <a href="#early-win"><span class="num">02</span>先发复利</a>
+  <a href="#playbook"><span class="num">04</span>卖铲手册</a>
+  <a href="#shovels-1"><span class="num">05</span>七条路子</a>
+  <a href="#pick"><span class="num">12</span>怎么挑铲</a>
+  <a href="#first-30-days"><span class="num">13</span>头三十天</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>我们正处在 AI 淘金热的正中央，这是从中发财的实操指南</h1>
+    <div class="latin">We&#x27;re in the middle of the AI gold rush. Here&#x27;s how to get rich from it. &middot; Parker</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 30 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-14</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/DotComParker/status/2132534797230829933" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.png" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. Two miners digging in a dimly lit tunnel lined with illuminated server racks—an emblem of the AI gold rush.</span><span class="cap-zh">封面图. 幽暗矿道里，两名矿工正挥镐掘金，矿壁右侧是一整排闪烁指示灯的服务器机柜——AI 淘金热的绝佳隐喻。</span></figcaption></figure>
+
+<p class="lede">
+  赶上淘金热，你压根不必亲自下井找金子，<strong>去卖铁镐和铁铲</strong>就行——赚钱逻辑正从卖工时切向<strong>攥杠杆</strong>，趁大多数商家还没动手，挑一把铲子、做一个演示、去找头 50 位客户。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Introduction</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><em>人类赚钱的底层逻辑正在变天：为什么抢先用上 AI 的人，有机会在「全民基本收入」变成政策之前先攒下真家底；以及七条零粉丝也能起步的「卖铁镐卖铲子」实操路子。</em></p></div><div class="bi-en"><p><em>How people make money is changing, why the ones who use AI first are in position to get rich before the talk of universal income turns into policy, and seven zero-follower ways to sell the picks and shovels.</em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>1848 年 1 月，一个叫 James Marshall 的木匠在加州 Sutter&#x27;s Mill 的河滩里淘出了金子。不到两年，成千上万的人漂洋过海、穿越荒漠涌来挖金。</p></div><div class="bi-en"><p>In January 1848, a carpenter named James Marshall found gold in a river at Sutter&#x27;s Mill in California. Within two years, a flood of people had crossed oceans and deserts to dig.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可他们里头绝大多数人压根没发财。大把的真金白银，反倒流进了每天卖给矿工刚需物资的商人兜里。</p></div><div class="bi-en"><p>Most of them never got rich. A lot of the money went to the people who sold the miners what they needed every day.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>Samuel Brannan 在 Sutter&#x27;s Fort 附近开了家杂货铺。1848 年，他举着一瓶金砂穿行旧金山街头高喊发现金矿——历史学家公认正是这出造势直接引爆了淘金热——转头他就冲着涌进来的人群大卖铁镐、淘金盘和铁铲。Levi Strauss 1853 年来到旧金山，专门给矿工和补给商卖布匹百货。货运公司、寄宿旅馆和洗衣房照样赚得盆满钵满，管你单个矿工到底挖没挖着金子。</p></div><div class="bi-en"><p>Samuel Brannan ran a store near Sutter&#x27;s Fort. In 1848 he walked through San Francisco holding up gold dust as proof, a stunt historians credit with setting off the rush, and he sold picks, pans and shovels to the people who came. Levi Strauss arrived in San Francisco in 1853 and sold dry goods to the miners and the merchants who supplied them. Freight companies, boarding houses and laundries got paid too, whether or not any single miner struck gold.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>赶上淘金热，你压根不必亲自下井找金子，去卖工具就行。</p></div><div class="bi-en"><p>In a gold rush, you don&#x27;t have to find the gold. You can sell the tools.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们眼下正处在同样一场淘金热里。只不过这一回，它连人类赚钱这件事的根子都在一块儿改写。</p></div><div class="bi-en"><p>We&#x27;re in the same kind of rush now. This time it&#x27;s also changing how people make money at all.</p></div></div>
+</section>
+<section class="section" id="big-shift">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">人类赚钱方式的巨变</h2><span class="section-latin">Part 1: The big shift in how humans make money</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>在人类历史的大部分时间里，赚钱这笔买卖很简单：你卖的是自己的时间。干满一小时，拿一小时的工钱；学一门手艺，就有人花钱雇你干这手艺活。</p></div><div class="bi-en"><p>For most of history, the deal was simple. You sold your time. You worked an hour, you got paid for an hour. You learned a skill, and someone paid you to use it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这套老契约正在松动瓦解。</p></div><div class="bi-en"><p>That deal is starting to break.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如今 AI 已经能写初稿、接电话、理收件箱、搭网站、拆合同、写代码。从前一个人要折腾一整天的活，现在几分钟就干完了。</p></div><div class="bi-en"><p>AI can now write the first draft, answer the phone, sort the inbox, build the website, summarize the contract and write the code. Work that took a person a day can take a few minutes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>干一件事的成本一旦断崖式下跌，钱就会从「亲手干活的人」兜里流走，流向拥有那套干活系统的人，或者流向懂得把系统对准真痛点的人。</p></div><div class="bi-en"><p>As the cost of doing a task falls, the money moves away from the person who does the task. It goes to whoever owns the system that does it, or knows how to point that system at a real problem.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>老梯子：</strong> 学门手艺，拿工时换薪水，盼着升职加薪，指望攒够本钱买点资产。</p></div><div class="bi-en"><p><strong>The old ladder:</strong> learn a skill, trade hours for pay, maybe get promoted, maybe save enough to own something.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>新梯子：</strong> 学会指挥 AI，拿它造出或卖出别人愿意掏钱的东西，并且把产出攥在自己手里。</p></div><div class="bi-en"><p><strong>The new ladder:</strong> learn to direct AI, use it to build or sell something people pay for, and own the result.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>眼下就是窗口期。此时此刻，绝大多数个人和企业还没完成切换。早一步动手的人，等于拿 AI 干出来的活，往还在按「旧世界价码」买单的市场里卖。</p></div><div class="bi-en"><p>This is the window. Right now, most people and most businesses haven&#x27;t made the switch. The ones who do it early are selling AI-powered work into a market that still pays old-world prices for it.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一家本地实体店，现在每个月照样要掏几百美元雇人接电话、跟进报价、催客户写好评；可 AI 每天只要几美元就能替它扛下大半。谁帮老板把这套东西搭起来，中间的差价就归谁。</p></div><div class="bi-en"><p>A local business still pays hundreds of dollars a month for someone to answer calls, follow up on quotes and chase reviews. AI can do much of that for a few dollars a day. Whoever sets it up keeps the difference.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这道价差不会永远这么肥。等学会干这事的人一多，价格自然往下掉。抢先入场卖铲子的人，趁着价差还在，早就把第一批客户、成功案例和转介绍口碑全攥进兜里了。</p></div><div class="bi-en"><p>That gap won&#x27;t stay this wide forever. Prices fall as more people learn to do the same thing. The early sellers get the customers, the case studies and the referrals before that happens.</p></div></div>
+</section>
+<section class="section" id="early-win">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">为什么早进场的人能赢</h2><span class="section-latin">Part 2: Why the early adopters win</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>每一波大浪，犒劳的都是趁着局势还没完全明朗就先动身的人。</p></div><div class="bi-en"><p>Every big wave rewarded the people who moved before it was obvious.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>1849 年的加州。</strong> 最先赶到的那拨人，把露在表层最好挖的金子全捡走了。</p></div><div class="bi-en"><p><strong>1849, California.</strong> The people who arrived first took the easiest gold.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>1990 年代末的互联网。</strong> 绝大多数公司还把网页当个稀罕玩意儿看热闹时，第一批网店和网页设计师早就把生意做起来了。</p></div><div class="bi-en"><p><strong>The internet, late 1990s.</strong> Early online stores and web designers built businesses while most companies treated the web as a novelty.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>2007 年之后的移动互联网。</strong> 应用商店里还空荡荡一片时，最早一批 App 开发者轻轻松松就吃到了海量用户。</p></div><div class="bi-en"><p><strong>Mobile, after 2007.</strong> Early app developers reached users while the app stores were nearly empty.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>2010 年代的加密浪潮。</strong> 这行风险极高，亏得血本无归的人不计其数；但搭交易所、做钱包、造工具的那批「卖铲人」，往往比押注单一币种的赌徒活得久得多。</p></div><div class="bi-en"><p><strong>Crypto, 2010s.</strong> It carried huge risk, and many lost money. The ones who built exchanges, wallets and tools, the picks and shovels, often outlasted the ones betting on a single coin.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每一次套路都一样：新工具刚冒头时又便宜、又不挤、还被人看轻；等满大街都在用的时候，好捡的红利早没了。</p></div><div class="bi-en"><p>Each time, the new tool starts out cheap, uncrowded and underestimated. Later it&#x27;s everywhere, and the easy openings are gone.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">差距会滚雪球（The gap compounds）</h3></div><div class="bi-en"><h3 class="sub-heading">The gap compounds</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>想象两个干同一份工作的同事。</p></div><div class="bi-en"><p>Picture two people with the same job.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一个人天天用 AI：起草比别人快，调研比别人快，交付比别人快；省下来的时间，她接着拿去学下一个工具，还把自己攒出来的东西拿去卖钱。</p></div><div class="bi-en"><p>The first uses AI every day. She drafts faster, researches faster and ships faster. She spends the time she saves learning the next tool and selling what she builds.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第二个人按兵不动，打算先观望观望风向。</p></div><div class="bi-en"><p>The second waits to see how it plays out.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个月过去，俩人看着没差多少；一年之后，第一个人手里已经有了作品集、几个付费客户，还有一套反复复用的工作流；第二个人呢，只能在一个比去年挤得多的市场里，从零起步。</p></div><div class="bi-en"><p>After a month, the difference is small. After a year, the first person has a portfolio, a few clients and a set of workflows she reuses. The second is starting from zero in a market that&#x27;s more crowded than it was.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>技能会一层层叠加，客户会帮你介绍新客户——这就是为什么早期拉开的一点点身位，后面会越滚越大。</p></div><div class="bi-en"><p>Skills stack, and clients refer clients. That&#x27;s why the early gap grows.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">窗口还敞着，因为大多数人根本没动（The window is open because most people haven&#x27;t moved）</h3></div><div class="bi-en"><h3 class="sub-heading">The window is open because most people haven&#x27;t moved</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>绝大多数小企业老板嘴上都知道 AI 重要，可店里一样都没落地；大多数打工人在工作里也就偶尔逗两下 AI，甚至压根不用。这就给那些能走进门、把 AI 调教到真能干活的人，留下了海量的活计。</p></div><div class="bi-en"><p>Most small businesses know AI matters and haven&#x27;t set any of it up. Most workers use AI occasionally, if at all. That leaves a lot of work for people who can walk in and make it useful.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你不需要先攒粉丝，你只需要对一个「有痛点、也有预算」的人真派上用场。</p></div><div class="bi-en"><p>You don&#x27;t need followers. You need to be useful to someone with a problem and a budget.</p></div></div>
+</section>
+<section class="section" id="sec-03">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">通往全民基本收入之路</h2><span class="section-latin">Part 3: The road toward universal income</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>不少亲手造 AI 的大佬觉得，终局会跟今天长得完全不一样。</p></div><div class="bi-en"><p>Some of the people building AI think the end point looks very different.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>OpenAI 首席执行官 Sam Altman 在 2021 年那篇《万物的摩尔定律》（<em>Moore&#x27;s Law for Everything</em>）里写道：当 AI 能包揽世界绝大多数基本商品和服务的生产，人类就会被解放出来去过别样人生。他提议向大企业和土地征税，成立一只「美国股权基金（American Equity Fund）」，每年给每位成年公民发一笔分红。</p></div><div class="bi-en"><p>In his 2021 essay &quot;Moore&#x27;s Law for Everything,&quot; OpenAI CEO Sam Altman wrote that as AI produces most of the world&#x27;s basic goods and services, people will be freed up for other parts of life. He proposed taxing large companies and land to fund an &quot;American Equity Fund&quot; that would pay every adult citizen a yearly share.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>2026 年 3 月，Elon Musk 在 Abundance Summit 上表示，他认为「我们终将迎来全民高收入（universal high income）」，届时商品与服务的产出将远超货币供应量，钱会直接发到人们手里。</p></div><div class="bi-en"><p>In March 2026, Elon Musk said at the Abundance Summit that he thinks &quot;we&#x27;ll have universal high income,&quot; with money issued to people because the output of goods and services would far exceed the money supply.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>谁也说不准这事到底会不会发生、哪年发生、以什么方式落地。把它当成部分领军人物在聊的一个方向就好，同时给自己留好几手准备。</p></div><div class="bi-en"><p>Nobody knows if, when or how any of that happens. Treat it as a direction some leaders talk about, and plan for more than one outcome.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">兜底不是致富（A floor is not a fortune）</h3></div><div class="bi-en"><h3 class="sub-heading">A floor is not a fortune</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>就算全民基本收入真落了地，它天生也只是个保底的「地板」——管你温饱，但买不来自由，也买不来所有权。</p></div><div class="bi-en"><p>Even if universal income arrives, it&#x27;s built to be a floor. It covers basics. It doesn&#x27;t buy freedom or ownership.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>到了那个世界，站得最稳的，还是在它到来之前就已经搭起摊子、攥住资产的那批人：</p></div><div class="bi-en"><p>The people in the strongest position in that world will be the ones who built or owned something before it arrived:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>一门生意</strong>：手里有一批持续掏钱复购的客户。</li><li><strong>一款产品</strong>：你睡觉的时候它照样在卖钱。</li><li><strong>一身本事</strong>：指挥 AI 干活比绝大多数人更顺手。</li><li><strong>存款与资产</strong>：靠上面这几样滚出来的真金白银和硬家底。</li></ul></div><div class="bi-en"><ul><li><strong>A business</strong> with customers who keep paying.</li><li><strong>A product</strong> that sells while you sleep.</li><li><strong>Skills</strong> that let you direct AI better than most people.</li><li><strong>Savings and assets</strong> built from the income above.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>退一万步讲，就算全民基本收入压根没来，这四样东西照样让你更有钱、更难被替代。</p></div><div class="bi-en"><p>If universal income never comes, those same things still make you richer and harder to replace.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="playbook">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">卖水卖铲实战手册</h2><span class="section-latin">Part 4: The picks-and-shovels playbook</span></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">AI 淘金热里谁卖什么（Who sells what in the AI gold rush）</h3></div><div class="bi-en"><h3 class="sub-heading">Who sells what in the AI gold rush</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>淘金矿工</strong>：牙科诊所、水电工、律所、健身房、餐馆。他们有客源、有现金流，唯独缺时间。</li><li><strong>铁镐与铁铲</strong>：AI 接线员、业务自动化、小巧定制工具、内容代运营、工作流套件、员工培训。</li><li><strong>卖铲子的人</strong>：把其中一把铲子磨到炉火纯青，专卖给某一类矿工的人。</li></ul></div><div class="bi-en"><ul><li><strong>The miners:</strong> dentists, plumbers, law firms, gyms, restaurants. They have customers and money, and they&#x27;re short on time.</li><li><strong>The shovels:</strong> AI receptionists, automations, small custom tools, content, workflow packs, staff training.</li><li><strong>The shovel sellers:</strong> people who learn one shovel well and sell it to one type of miner.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>AI 一个下午就能扫完办公室一周的杂活，可绝大多数小企业至今连边儿都没摸着。</p></div><div class="bi-en"><p>AI can do a week of office work in an afternoon, and most small businesses haven&#x27;t set any of it up.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">七条路子速查表（The cheat sheet）</h3></div><div class="bi-en"><h3 class="sub-heading">The cheat sheet</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>1. 给本地商家装 AI 接线员</strong>：14–30 天赚到第一笔钱；6 个月后典型月入 2,000–8,000 美元。</li><li><strong>2. 给小企业搭 AI 自动化</strong>：14–30 天赚到第一笔钱；典型月入 2,000–7,000 美元。</li><li><strong>3. 用 AI 造小工具、模板和微型 SaaS</strong>：30–60 天赚到第一笔钱；典型月入 500–5,000 美元。</li><li><strong>4. 面向企业的 AI 内容代运营</strong>：7–21 天赚到第一笔钱；典型月入 2,000–8,000 美元。</li><li><strong>5. 针对单一职业打包工作流套件</strong>：14–30 天赚到第一笔钱；典型月入 300–3,000 美元。</li><li><strong>6. 给企业团队做 AI 培训</strong>：14–30 天赚到第一笔钱；典型月入 2,000–10,000 美元。</li><li><strong>7. 应聘 AI 运营专员岗位</strong>：30–90 天拿到首个 offer；典型年薪 55,000–95,000 美元。</li></ul></div><div class="bi-en"><ul><li><strong>1. AI receptionists for local businesses:</strong> first dollar in 14 to 30 days. Typical range after 6 months: $2,000 to $8,000 a month.</li><li><strong>2. AI automations for small businesses:</strong> first dollar in 14 to 30 days. Typical range: $2,000 to $7,000 a month.</li><li><strong>3. AI-built tools, templates and micro-SaaS:</strong> first dollar in 30 to 60 days. Typical range: $500 to $5,000 a month.</li><li><strong>4. An AI content agency for businesses:</strong> first dollar in 7 to 21 days. Typical range: $2,000 to $8,000 a month.</li><li><strong>5. Workflow packs for one profession:</strong> first dollar in 14 to 30 days. Typical range: $300 to $3,000 a month.</li><li><strong>6. AI training for teams:</strong> first dollar in 14 to 30 days. Typical range: $2,000 to $10,000 a month.</li><li><strong>7. Getting hired into an AI operations role:</strong> first offer in 30 to 90 days. Typical pay: $55,000 to $95,000 a year.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">挑路子前的三条铁律（Three rules before you pick）</h3></div><div class="bi-en"><h3 class="sub-heading">Three rules before you pick</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>专挑反复发作的痛点下手。</strong> 漏接电话、报价太慢、差评没人回——天天都在发生的麻烦，老板才肯月月掏钱买单。</li><li><strong>卖结果，别卖概念。</strong> 老板掏钱买的是多接几单活、回得更快、少干几小时杂事——开口就聊这些。</li><li><strong>拿演示（demo）开路。</strong> 先做出来，跑给对方看它真能干活，然后再谈钱。</li></ul></div><div class="bi-en"><ul><li><strong>Go after a painful problem that repeats.</strong> Missed calls, slow quotes, unanswered reviews. What happens every day gets paid every month.</li><li><strong>Sell the result.</strong> Owners buy more booked jobs, faster replies and fewer hours of admin. Talk about those.</li><li><strong>Start with a demo.</strong> Build it, show it working, then ask for money.</li></ul></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="shovels-1">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">路子一：给本地商家装 AI 接线员</h2><span class="section-latin">1. AI receptionists for local businesses</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 一个能接电话、排预约，还能给挂断电话的客人自动回短信的 AI 语音或文字助手。你帮商家装好调通，收一笔初装费外加月费。单干的水电工或者忙得脚不沾地的牙科前台根本不可能每通电话都接起来，而这类助手能像真人一样正常对话、查日历、订时段，每个客户的底层成本每天也就几美元。</p></div><div class="bi-en"><p><strong>What it is:</strong> An AI voice or text assistant that answers calls, books appointments and texts back anyone who hung up. You set it up, then charge a setup fee and a monthly fee. A solo plumber or a busy dental front desk can&#x27;t answer every call, and these assistants can hold a normal conversation, check a calendar and book a slot for a few dollars a day per client.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> San Antonio 的前拖车调度员 Luis 专门给拖车公司搭了一套 AI 接线员，晚上 11 点亲自拨通它，录下自己成功约到一辆拖车的全过程。他把这段视频发给了 35 家拖车行和开锁店，4 家当场掏 497 美元买试用；5 个月后，他手里稳稳握着 8 个月付 450 美元的客户。</p></div><div class="bi-en"><p><strong>The story:</strong> Luis, a former towing dispatcher in San Antonio, built an AI receptionist for towing companies and recorded himself calling it at 11 PM and getting a tow booked. He sent the video to 35 towing and locksmith businesses. Four paid for a $497 pilot, and five months later he had 8 clients at $450 a month.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>挑一个靠电话吃饭的行当：拖车、暖通空调（HVAC）、水电维修、牙科诊所、医美水疗。</li><li>在语音 AI 平台上搭出一个接线员，录一段 2 分钟演示，完整展示它把一单预约谈成。</li><li>下班时间给 10 家店打电话，凡是转进语音信箱的，顺手把演示视频发过去。</li><li>先收一笔试用费，跑通后转成初装费加每月 300–800 美元的月费。</li></ul></div><div class="bi-en"><ul><li>Pick one trade that lives on the phone: towing, HVAC, plumbing, dental, med spas.</li><li>Build one receptionist on a voice AI platform and record a 2-minute demo of it booking a call.</li><li>Call 10 businesses after hours, and send the demo to the ones that go to voicemail.</li><li>Charge for a pilot, then move to a setup fee plus $300 to $800 a month.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>你正在为位于 [城市] 的 [行业] 商家 [店名] 搭建一名 AI 电话接线员。服务项目：[服务清单]。营业时间：[时段]。请写出完整的通话脚本：不超过 10 个词的开场白、摸清来电需求的提问、如何预约时间、遇到答不上来的问题时怎么说，以及什么时候转交人工处理。接着再写一条每次通话结束后自动发送的短信，以及一条 30 词以内的漏接回拨短信。</p></blockquote></div><div class="bi-en"><blockquote><p>You are setting up an AI phone receptionist for a [trade] business called [name] in [city]. Services: [list]. Hours: [hours]. Write the full call script: a greeting under 10 words, questions to learn what the caller needs, how to book a time, what to say when it doesn&#x27;t know an answer, and when to hand off to a human. Then write the text message sent after every call, and a missed-call text-back message under 30 words.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 上来就推销「AI 接线员」这个名词，而不是替老板算一笔账——上个月漏接了多少通电话、丢掉了多少钱的生意。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Pitching &quot;an AI receptionist&quot; instead of the calls they missed last month and what those jobs were worth.</p></div></div>
+</section>
+<section class="section" id="sec-06">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">路子二：给小企业搭 AI 自动化</h2><span class="section-latin">2. AI automations for small businesses</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 让信息在各个软件之间自动流转的工作流，再也不用人工一遍遍重复抄录。新客户刚填完表单，一分钟内就能收到回复，信息自动落进 CRM，两天后自动发一封跟进消息。Zapier、Make、n8n 这类无代码（no-code）工具打通了上千款应用，从前得雇程序员写的工作流，现在一下午就能搭完。</p></div><div class="bi-en"><p><strong>What it is:</strong> Workflows that move information between tools without anyone typing it twice. A new lead fills out a form, gets a reply within a minute, lands in the CRM and gets a follow-up two days later. No-code tools like Zapier, Make and n8n connect thousands of apps, so a workflow that used to need a developer takes an afternoon.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Renee 在 Indianapolis 干了好几年把保险理赔单往四个系统里来回倒腾的苦活。34 岁那年，她开始专门帮独立保险经纪人搭「报价跟进 + 续保提醒」自动化，一套初装费 1,200 美元外加每月 250 美元维护费。做到第五个月，她手里有了 7 家按月续费的代理所，加上新接单每月还能再进账约 2,400 美元。</p></div><div class="bi-en"><p><strong>The story:</strong> Renee spent years copying insurance claim details into four systems in Indianapolis. At 34 she started building quote follow-up and renewal reminder automations for independent agents, at $1,200 per setup plus $250 a month. By month five she had 7 agencies on maintenance and about $2,400 a month from new builds.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>找同一个行业的 5 位老板聊一聊，问清楚他们员工每天重复最多的杂活是什么，把那个痛点做成方案。</li><li>录下它跑起来的样子，按每套 750–2,500 美元收费，再加每月 150–400 美元维护费。</li></ul></div><div class="bi-en"><ul><li>Ask 5 owners in one business type which task their staff repeats daily, and build that fix.</li><li>Record it running, and charge $750 to $2,500 per build plus $150 to $400 a month.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我专门帮 [行业类型] 搭建自动化流程。这是他们目前处理 [某项任务] 的方式：[描述步骤]。请一步步画出完整工作流：触发条件、每一步动作、对应哪款应用来执行，以及哪几个环节仍需要人工审批。再列出 3 款能搭出这套流程的无代码工具，并估算它每周能为一个 [人数] 人的团队省下多少工时。</p></blockquote></div><div class="bi-en"><blockquote><p>I build automations for [type of business]. Here is how they currently handle [task]: [describe the steps]. Map the workflow step by step: the trigger, each action, which app does it, and where a human should still approve. Then list 3 no-code tools that could build it, and estimate the hours per week it would save a team of [number].</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 一上来就想一口气自动化十件事。单靠一条每周省下 5 小时工时的流程，既好卖又好维护。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Automating ten things at once. One workflow that saves 5 hours a week is easy to sell and easy to maintain.</p></div></div>
+</section>
+<section class="section" id="sec-07">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">路子三：AI 造小工具、模板与微型 SaaS</h2><span class="section-latin">3. AI-built tools, templates and micro-SaaS</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 一款专替某一类小生意干好一件事的轻量应用、计算器或模板包。代码让 AI 去写，你负责拍板「它干什么」以及「谁肯为它掏钱」。大软件公司压根看不上芝麻大的细分市场，所以像「上门宠物美容师报价工具」这种小切口几乎没有竞争对手；靠 AI 应用构建工具，一个周末就能把第一版推上线。</p></div><div class="bi-en"><p><strong>What it is:</strong> A simple app, calculator or template pack that solves one job for one type of business. AI builds the code. You decide what it does and who pays for it. Big software companies skip tiny markets, so a quoting tool for mobile dog groomers has almost no competition, and AI app builders can get a first version live in a weekend.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Tasha 曾在 Portland 一家纹身店管预约，天天看着老板靠发短信追客人付定金。27 岁时，她自己搭了一个下单先收定金的预约页，先免费送给 6 家纹身店用，把出毛病的地方修顺手后，开始收每月 15 美元。八个月后，190 家店在按月付费，月入大约 2,850 美元。</p></div><div class="bi-en"><p><strong>The story:</strong> Tasha managed bookings for a Portland tattoo studio and watched the owner chase deposits by text. At 27 she built a booking page that takes the deposit up front. She gave it free to 6 studios, fixed what broke, then charged $15 a month. Eight months later, 190 studios were paying, about $2,850 a month.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>从你熟门熟路的行业里挑一项大家还在拿电子表格或纸笔硬凑的行政杂活。</li><li>用 AI 应用构建工具一个界面一个界面地搭出来，然后接上登录功能和 Stripe 收款。</li><li>先免费给 5 个用户试水，修好毛病，然后按每月 9–29 美元收费。</li></ul></div><div class="bi-en"><ul><li>Pick one admin task in an industry you know that people patch with spreadsheets or paper.</li><li>Build it with an AI app builder, one screen at a time, then add login and Stripe.</li><li>Give it to 5 users free, fix it, then charge $9 to $29 a month.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我想给 [行业类型] 做一个小巧的付费网页工具。它只专心干一件事：[具体功能]。请列出它需要的所有页面（最多 4 个）以及每个页面存储的数据。再写一套可以直接粘进 AI 应用构建工具的指令，按页面逐一拆解，包含登录、支付以及用户付完款后立刻看到的画面。最后列出第一版应当坚决砍掉的 3 个功能。</p></blockquote></div><div class="bi-en"><blockquote><p>I want to build a small paid web tool for [type of business]. The one job it does: [job]. List the screens it needs, 4 at most, and the data each screen stores. Then write instructions I can paste into an AI app builder, one screen at a time, including login, payments, and what the user sees right after paying. Finish with the 3 features to leave out of version one.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 闷头闭门造车三个月都不给人看。两周把粗糙版推上线，第三周就敢开口收钱。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Building for three months before showing anyone. Launch a rough version in two weeks and charge in week three.</p></div></div>
+</section>
+<section class="section" id="sec-08">
+  <div class="section-header"><span class="section-num">№ 08</span><h2 class="section-name">路子四：面向企业的 AI 内容代运营</h2><span class="section-latin">4. An AI content agency for businesses</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 按月收费的服务，替商家包办社媒帖子、客户邮件、博客文章和广告文案。AI 负责出初稿和各种变体，你负责定策略、把关润色和对接客户。绝大多数小商家压根腾不出手发动态和写邮件；有了 AI 撑腰，你一个人就能同时伺候 5 到 10 家。</p></div><div class="bi-en"><p><strong>What it is:</strong> A monthly service where you make a business&#x27;s social posts, emails, blog articles and ad copy. AI does the first draft and the variations. You handle the strategy, the editing and the client. Most small businesses never get to their posting and email, and with AI one person can serve 5 to 10 of them.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Ben 在 Kansas City 卖家具，当年店里没人肯写每周营销邮件，他只好自己顶上。30 岁时，他开始向其他家居店兜售包月套餐：每月 12 条帖子、4 封邮件外加 8 条商品文案，打包价 1,200 美元。他给 25 位老板各发了 3 份免费样稿，当场签下 3 家；半年后，手头 6 个客户稳稳给他带来每月 7,200 美元。</p></div><div class="bi-en"><p><strong>The story:</strong> Ben sold furniture in Kansas City and wrote his store&#x27;s weekly email because nobody else would. At 30 he offered other home stores 12 posts, 4 emails and 8 product descriptions a month for $1,200. He sent 3 free samples to 25 owners, and three signed. By month six he had 6 clients paying $7,200 a month.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>挑一个有实打实商品可展示的行业，替圈里一家真实商家做出一整个月的样板内容。</li><li>打包报价「每月 12 条帖子 + 4 封邮件」，定价 800–1,500 美元，每天把样板发给 10 位老板。</li><li>手里凑齐 3 个付费客户，立马涨价。</li></ul></div><div class="bi-en"><ul><li>Pick one industry with products to show, and build a sample month of content for one real business in it.</li><li>Offer 12 posts and 4 emails a month for $800 to $1,500, and send the sample to 10 owners a day.</li><li>Raise prices once you have 3 clients.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>你正在为位于 [城市] 的 [行业类型] 商家 [店名] 运营内容。他们的客群是 [客群描述]，品牌口吻是 [调性]。请写出一个月的排期内容：12 条首句带钩子的社媒帖子、4 封带标题的客户邮件，以及 5 个结合近期节点或季节的选题点子。只准使用以下关于该商家的真实事实：[事实清单]。凡是需要我补进真实细节的地方，请明确标出来。</p></blockquote></div><div class="bi-en"><blockquote><p>You run content for [business name], a [type of business] in [city]. Their customers are [describe]. Their tone is [tone]. Write one month of content: 12 social posts with a hook in the first line, 4 customer emails with subject lines, and 5 content ideas tied to upcoming dates or seasons. Use only these facts about the business: [facts]. Mark any spot where I need to add a real detail.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 把 AI 吐出来的毛坯稿原封不动交上去。客户花钱买的是听着像「自家口吻」的内容，发出去之前，每一篇都得你亲手过一遍刀。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Delivering raw AI drafts. Clients pay for content that sounds like their business, so edit every piece before it goes out.</p></div></div>
+</section>
+<section class="section" id="sec-09">
+  <div class="section-header"><span class="section-num">№ 09</span><h2 class="section-name">路子五：针对单一职业的工作流套件</h2><span class="section-latin">5. Workflow packs for one profession</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 专给某一类岗位准备的开箱即用工具包：提示词、模板、操作说明外加一段简短演示视频，比如《牙科诊所 AI 前台实战包》。挂在 Gumroad、Whop 或你自己的网页上，定价 29–99 美元。许多专业人士手里早就有 AI 账号，却压根不知道怎么开口问，花点小钱省掉折腾配置，他们乐意得很。</p></div><div class="bi-en"><p><strong>What it is:</strong> A ready-made kit for one job: prompts, templates, instructions and a short walkthrough video, like &quot;The AI front desk kit for dental offices.&quot; You sell it for $29 to $99 on Gumroad, Whop or your own page. Many professionals have AI and don&#x27;t know what to ask it, and they&#x27;ll pay to skip the setup.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Nashville 的前律师助理 Hannah 专门给小型律所做了一套包含 60 条提示词和 15 份模板的工具包，标价 59 美元。她在两个律师助理社群里放了几份免费试用品，首月就卖出去 38 份；到第四个月，加上第二套产品，她月均进账约 2,100 美元。</p></div><div class="bi-en"><p><strong>The story:</strong> Hannah, a former paralegal in Nashville, built a kit of 60 prompts and 15 templates for small law firms and priced it at $59. She posted free samples in two paralegal communities, and month one brought 38 sales. By month four, with a second kit, she averaged about $2,100 a month.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>找同一个行当的 10 个人打听，他们每周都在重复干的活是哪几样，然后针对性地写出并实测提示词。</li><li>上架 Gumroad 或 Whop，顺手从套件里拆出 3 样好东西，放到这帮同行扎堆的社区里免费送。</li></ul></div><div class="bi-en"><ul><li>Ask 10 people in one profession which task they repeat every week, then build and test prompts for it.</li><li>Sell on Gumroad or Whop, and give away 3 pieces of the kit where that profession gathers.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我正在为 [某职业] 打造一套 AI 工作流套件。请列出这个人每周重复做且最耗时的 20 项任务。针对每一项，写一条用 [方括号] 留出填空位的提示词，要求第一遍就能直接吐出成品，并说明该搭配哪份模板。按痛点程度给这 20 项排个序，再告诉我最该放上销售页的 5 项是哪几个。</p></blockquote></div><div class="bi-en"><blockquote><p>I&#x27;m building an AI workflow kit for [profession]. List the 20 tasks this person repeats every week that take the most time. For each, write a prompt with blanks in [brackets] that gives a finished result on the first try, and say which template should go with it. Rank the tasks by how painful they are, and tell me which 5 to put on the sales page.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 写着「通用商业套件」的东西没人正眼瞧；写着「独立房产经纪人专用套件」的才有人掏钱包。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> A kit for &quot;business&quot; gets ignored. A kit for &quot;solo real estate agents&quot; gets bought.</p></div></div>
+</section>
+<section class="section" id="sec-10">
+  <div class="section-header"><span class="section-num">№ 10</span><h2 class="section-name">路子六：给企业团队做 AI 培训</h2><span class="section-latin">6. AI training for teams</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 专门给企业员工开的一场工作坊，教他们怎么用 AI 写邮件、总结文档、做报表，以及怎么守住客户数据安全底线。太多公司花着 AI 订阅费，员工却还把它当搜索引擎使；老板们很愿意掏半天的学费，让整支团队立刻提速。</p></div><div class="bi-en"><p><strong>What it is:</strong> A workshop for a business&#x27;s employees on drafting emails, summarizing documents, building reports and handling customer data safely with AI. Plenty of companies pay for AI subscriptions while their staff still use them like a search bar, and owners will pay for a half day that makes the team faster.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Memphis 的运营协调员 Victor 原本只是公司里同事遇到 AI 问题爱找的那个人。32 岁那年，他开始专门给小公司开 3 小时定制 AI 工作坊，每场收 1,500 美元，全程围绕客户自家日常工作来演练。做到第五个月，他每月跑 4 到 5 场工作坊，手里还有 3 家公司按月付 500 美元请他定期回访辅导。</p></div><div class="bi-en"><p><strong>The story:</strong> Victor, an operations coordinator in Memphis, became the person coworkers asked about AI. At 32 he started running 3-hour AI workshops for small companies at $1,500, built around each company&#x27;s own tasks. By month five he ran 4 to 5 workshops a month and had 3 companies on a $500 monthly check-in.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>围着真实的办公室日常设计一套课程，先免费给一家本地公司上一堂 30 分钟体验课，换一段真实背书评价。</li><li>每场工作坊收费 750–2,500 美元，顺手搭一份按月回访复盘的续费服务。</li></ul></div><div class="bi-en"><ul><li>Build one workshop around real office tasks, and run a free 30-minute session for one local business to get a testimonial.</li><li>Charge $750 to $2,500 per workshop, and add a monthly check-in.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我要为一家 [人数] 人规模的 [公司类型] 员工开一场 3 小时的 AI 工作坊。他们的日常核心工作是 [具体任务]。请按每 30 分钟一个模块排出议程，每个模块配一道贴近他们真实工作的现场实操练习。再附上一页纸讲义：包含第二天上班就能直接用的 10 条提示词，以及使用 AI 时保护客户数据安全的 5 条守则。</p></blockquote></div><div class="bi-en"><blockquote><p>I&#x27;m running a 3-hour AI workshop for the staff of a [type of company] with [number] employees. Their main daily tasks are [tasks]. Build the agenda in 30-minute blocks, with one live exercise per block using tasks like theirs. Include a one-page handout of 10 prompts they can use the next day, and 5 rules for keeping customer data safe when using AI.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 满嘴讲软件功能参数。要直接拿员工手头的真活来教，让他们走出教室第二天就能在工位上用起来。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Teaching features. Teach the staff&#x27;s own tasks, so they leave using AI on work they do the next day.</p></div></div>
+</section>
+<section class="section" id="sec-11">
+  <div class="section-header"><span class="section-num">№ 11</span><h2 class="section-name">路子七：拿下 AI 运营专员岗位</h2><span class="section-latin">7. Getting hired into an AI operations role</span></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>是什么：</strong> 企业花钱招专人来部署 AI 工具、搭自动化流程、写内部操作手册并培训员工，岗位名通常叫「AI 运营专员（AI operations specialist）」或「自动化专员（automation specialist）」。很多岗位压根不卡计算机科班文凭——因为大批公司早就买了一堆 AI 工具，却缺一个专门把它们真正盘活的人。</p></div><div class="bi-en"><p><strong>What it is:</strong> Companies hire people to set up AI tools, build automations, write internal guides and train staff, under titles like AI operations specialist or automation specialist. Many don&#x27;t require a computer science degree, because plenty of companies have AI tools and nobody whose job is to make them work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>真人案例：</strong> Alicia 原本在 Tampa 做客服，晚上利用下班时间自己琢磨自动化。她攒了三个小型实战项目，每个都录了操作讲解视频，把链接贴上了简历。六周里她投了 40 个 AI 运营岗位，拿到 5 个面试机会，最后接下了一份年薪 68,000 美元的 offer。</p></div><div class="bi-en"><p><strong>The story:</strong> Alicia worked customer support in Tampa and built automations in the evenings. She made three small projects, recorded a walkthrough of each, and linked them on her resume. She applied to 40 AI operations roles in six weeks, got 5 interviews, and accepted a job at $68,000 a year.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>怎么起步</strong></p></div><div class="bi-en"><p><strong>How to start</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>把一款自动化工具和一款 AI 助手真正练透。</li><li>做出 3 个解决真实业务痛点的实战项目，逐个录屏讲透，把链接直接挂进简历。</li></ul></div><div class="bi-en"><ul><li>Learn one automation tool and one AI assistant well.</li><li>Build 3 projects that solve real business problems, record each, and put the links on your resume.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的提示词：</strong></p></div><div class="bi-en"><p><strong>Copy-paste prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我想应聘 AI 运营专员。我的背景是：[过往工作与技能]。请推荐 3 个中小企业会真正在意的作品集项目，并说明每个项目能证明什么能力。接着围绕这三个项目重写我的简历个人简介，并写出 5 条简历要点。最后列出 10 个在招聘网站上搜这类岗位用的关键词。</p></blockquote></div><div class="bi-en"><blockquote><p>I want to get hired as an AI operations specialist. My background: [your jobs and skills]. Suggest 3 portfolio projects that a small or mid-sized company would care about, and explain what each one proves. Then rewrite my resume summary and write 5 resume bullet points around those projects. Finally, list 10 search terms to find these roles on job boards.</p></blockquote></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>常见踩坑：</strong> 光递一张简历，拿不出任何真家伙。三个跑得起来、带录屏讲解的实战项目，比简历上写满一页技能清单管用十倍。</p></div><div class="bi-en"><p><strong>Common mistake:</strong> Applying with a resume and no proof. Three working projects with walkthroughs do more than any list of skills.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="pick">
+  <div class="section-header"><span class="section-num">№ 12</span><h2 class="section-name">怎么挑一把顺手的铲子</h2><span class="section-latin">How to pick your shovel</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>爱跟老板打交道：</strong> 选 1、2 或 6。</li><li><strong>爱动手造东西：</strong> 选 3 或 5。</li><li><strong>擅长写作和设计：</strong> 选 4。</li><li><strong>想要一份稳稳当当的薪水：</strong> 选 7。</li><li><strong>想要每个月自动进账的持续收入：</strong> 选 1 或 2，因为客户为了维持系统正常运转会按月续费。</li></ul></div><div class="bi-en"><ul><li><strong>You like talking to owners:</strong> 1, 2 or 6.</li><li><strong>You like building things:</strong> 3 or 5.</li><li><strong>You like writing and design:</strong> 4.</li><li><strong>You want a steady paycheck:</strong> 7.</li><li><strong>You want income that repeats every month:</strong> 1 or 2, because clients pay monthly to keep things running.</li></ul></div></div>
+</section>
+<section class="section" id="first-30-days">
+  <div class="section-header"><span class="section-num">№ 13</span><h2 class="section-name">你的头 30 天行动表</h2><span class="section-latin">Your first 30 days</span></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><strong>第 1 周：</strong> 挑定一把铲子、盯死一个行业，替一家假想客户把演示（demo）做出来。</li><li><strong>第 2 周：</strong> 拉出一份 50 家真实商家的名单，把你的演示打磨到连你自己都肯掏钱买单的程度。</li><li><strong>第 3 周：</strong> 每天带着演示联系 10 家商家；凡是没回复的，隔两天再跟进两次。</li><li><strong>第 4 周：</strong> 签下第一单付费试用或成交。顺口问问这位客户还有什么事最浪费他们时间——那就是你的第二款产品。</li></ul></div><div class="bi-en"><ul><li><strong>Week 1:</strong> Pick one shovel and one type of business. Build a demo for an imaginary client.</li><li><strong>Week 2:</strong> List 50 real businesses. Improve the demo until you&#x27;d pay for it yourself.</li><li><strong>Week 3:</strong> Contact 10 businesses a day with the demo. Follow up twice with anyone who doesn&#x27;t reply.</li><li><strong>Week 4:</strong> Close your first paid pilot or sale. Ask that client what else wastes their time. That&#x27;s your second offer.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><strong>拿去直接粘贴给 Grok Bot 的总控提示词：</strong></p></div><div class="bi-en"><p><strong>The master prompt for Grok Bot:</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><blockquote><p>我想在 AI 淘金热里靠给企业卖 AI 服务或产品赚钱。我的现状：[职业]、[每周空闲小时数]、[预算]、[技能]、[是否习惯跟企业老板打交道]。这里有 7 个选项：AI 接线员、AI 自动化、AI 造小工具与微型 SaaS、AI 内容代运营、职业工作流套件、企业团队 AI 培训，以及应聘 AI 运营专员。请按我的情况给这 7 个选项排个序并说明理由，再为排名第一的选项给我出一份 30 天行动计划，写清我该做什么演示，以及最先要发出的 10 条破冰私信怎么写。</p></blockquote></div><div class="bi-en"><blockquote><p>I want to make money in the AI gold rush by selling AI services or products to businesses. My situation: [job], [hours free per week], [budget], [skills], [whether I&#x27;m comfortable talking to business owners]. Here are 7 options: AI receptionists, AI automations, AI-built tools and micro-SaaS, an AI content agency, workflow packs, AI training for teams, and getting hired into an AI operations role. Rank them for my situation and explain why. Then give me a 30-day plan for the top one, including the demo I should build and the first 10 messages to send.</p></blockquote></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-14">
+  <div class="section-header"><span class="section-num">№ 14</span><h2 class="section-name">最后一句大实话</h2><span class="section-latin">The last thing</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>1849 年冲去淘金的矿工，绝大多数最后兜里揣着回家的，比出发前盼的少得多；可给他们卖铲子的商贩，不管金矿挖不挖得着，每天早晨都照样收钱。</p></div><div class="bi-en"><p>Most of the miners of 1849 went home with less than they hoped. The merchants who sold them shovels got paid every morning either way.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>人类赚钱的方式，正在从「卖工时」切向「攥杠杆」。抢先学会驾驭 AI 的人，正在趁着杠杆还便宜、赛道还不挤，先把这套家底搭起来。</p></div><div class="bi-en"><p>The way people make money is shifting from selling hours to owning leverage. The people who learn to use AI first are building that leverage while it&#x27;s still cheap and uncrowded.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>没人能拍着胸脯保你发大财，也没人说得准十年后的经济会长什么样。你唯一攥在自己手里的，是现在就动手，还是等满大街的人全冲进来了再说。</p></div><div class="bi-en"><p>Nobody can promise you a fortune, and nobody knows exactly what the economy looks like in ten years. What you can control is whether you start now or wait until everyone else has.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>眼下有数以百万计的商家正盯着 AI 发懵，压根不知道从哪儿下手。挑一把铲子，做一个演示，出门去找你的头 50 位客户吧。</p></div><div class="bi-en"><p>Millions of businesses are staring at AI right now with no idea where to start. Pick one shovel, build one demo, and go find the first 50 of them.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Parker（<a href="https://x.com/DotComParker/status/2132534797230829933" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

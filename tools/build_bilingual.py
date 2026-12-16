@@ -1706,6 +1706,28 @@ CONFIGS = [
         },
         "ornament_after": [5, 10, 12, 14],
     },
+    {
+        "slug": "ai-gold-rush",
+        "zh_file": "我们正处在AI淘金热的正中央这是从中发财的实操指南-完整中文版.md",
+        "zh_title": "我们正处在 AI 淘金热的正中央，这是从中发财的实操指南",
+        "en_title": "We're in the middle of the AI gold rush. Here's how to get rich from it.",
+        "author": "Parker",
+        "issue_no": "30",
+        "pub_date": "2026-12-14",
+        "source_url": "https://x.com/DotComParker/status/2132534797230829933",
+        "meta_desc": "Parker 实战长文双语精读：从人类赚钱逻辑由卖工时转向攥杠杆、早进场复利、全民基本收入兜底之辨，到 7 条零粉丝卖铲子实操路径（附真人案例、起步步骤、Grok Bot 提示词与 30 天行动表）。",
+        "lede_html": "赶上淘金热，你压根不必亲自下井找金子，<strong>去卖铁镐和铁铲</strong>就行——赚钱逻辑正从卖工时切向<strong>攥杠杆</strong>，趁大多数商家还没动手，挑一把铲子、做一个演示、去找头 50 位客户。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("big-shift", "01", "赚钱巨变"),
+            2: ("early-win", "02", "先发复利"),
+            4: ("playbook", "04", "卖铲手册"),
+            5: ("shovels-1", "05", "七条路子"),
+            12: ("pick", "12", "怎么挑铲"),
+            13: ("first-30-days", "13", "头三十天"),
+        },
+        "ornament_after": [3, 4, 11, 13],
+    },
 ]
 
 if __name__ == "__main__":
