@@ -1728,6 +1728,28 @@ CONFIGS = [
         },
         "ornament_after": [3, 4, 11, 13],
     },
+    {
+        "slug": "custom-fillet-solver",
+        "zh_file": "我让GPT-63Astra专为单个零件写了一套圆角求解器-完整中文版.md",
+        "zh_title": "我让 GPT-6.3 Astra 专为单个零件写了一套圆角求解器",
+        "en_title": "I had GPT-6.3 Astra write a custom fillet solver for one part",
+        "author": "from the future",
+        "issue_no": "31",
+        "pub_date": "2026-12-14",
+        "source_url": "https://x.com/nk/status/2132542324978966948",
+        "meta_desc": "Plasticity 开发者（@nk）深度实验双语精读：对比 SDF 与 Parasolid B-rep 建模短板后，直接让 GPT-6.3 Astra 专为单个变速箱壳体从零写出 8,500 行 C++ 圆角求解器，并反思 Agent 时代的 CAD 架构与定制算法经济学。",
+        "lede_html": "从前软件画不出你想要的形状，改设计比改软件便宜得多。如今只为一个变速箱零件，就能让模型从零写出 <strong>8,500 行 C++ 圆角求解器</strong>——我们即将设计出前所未见的新形态，因为我们现在<strong>自己就能改写工具</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            1: ("sdf", "01", "距离场坑"),
+            2: ("brep", "02", "边界上限"),
+            3: ("solver", "03", "手写求解"),
+            4: ("generalize", "04", "泛化实测"),
+            6: ("agent-cad", "06", "智能体化"),
+            7: ("algorithms", "07", "算法终局"),
+        },
+        "ornament_after": [2, 4, 6],
+    },
 ]
 
 if __name__ == "__main__":

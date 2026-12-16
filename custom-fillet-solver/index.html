@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我让 GPT-6.3 Astra 专为单个零件写了一套圆角求解器 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Plasticity 开发者（@nk）深度实验双语精读：对比 SDF 与 Parasolid B-rep 建模短板后，直接让 GPT-6.3 Astra 专为单个变速箱壳体从零写出 8,500 行 C++ 圆角求解器，并反思 Agent 时代的 CAD 架构与定制算法经济学。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#sdf"><span class="num">01</span>距离场坑</a>
+  <a href="#brep"><span class="num">02</span>边界上限</a>
+  <a href="#solver"><span class="num">03</span>手写求解</a>
+  <a href="#generalize"><span class="num">04</span>泛化实测</a>
+  <a href="#agent-cad"><span class="num">06</span>智能体化</a>
+  <a href="#algorithms"><span class="num">07</span>算法终局</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>我让 GPT-6.3 Astra 专为单个零件写了一套圆角求解器</h1>
+    <div class="latin">I had GPT-6.3 Astra write a custom fillet solver for one part &middot; from the future</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 31 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-14</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/nk/status/2132542324978966948" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. A rendered gearbox housing modeled with a custom B-rep fillet solver written by GPT-6.3 Astra.</span><span class="cap-zh">封面图. 用 GPT-6.3 Astra 定制编写的 B-rep 圆角求解器生成的变速箱壳体模型。</span></figcaption></figure>
+
+<p class="lede">
+  从前软件画不出你想要的形状，改设计比改软件便宜得多。如今只为一个变速箱零件，就能让模型从零写出 <strong>8,500 行 C++ 圆角求解器</strong>——我们即将设计出前所未见的新形态，因为我们现在<strong>自己就能改写工具</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="sec-00">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Introduction</span></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-01.jpg" aria-label="Figure 1"><source src="./zh/figures/fig-01.mp4" type="video/mp4"><img src="./zh/figures/fig-01.jpg" alt="Figure 1"></video><figcaption><span class="cap-en">Figure 1. Plasticity Gearbox Lab parameter sweep animation cycling through bolt post counts and geometry configurations.</span><span class="cap-zh">图 1. Plasticity Gearbox Lab 参数扫描演示动图，动态展示变速箱壳体在不同螺栓柱数量与几何配置下的实时重建。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>现实世界里那些工业制造品，到底有多少造型，其实是迁就了「CAD 软件好不好画」才长成那样的？不同的几何表示法，天生就偏向不同的造型。</p></div><div class="bi-en"><p>How much of the manufactured world is shaped by what’s easy to model in CAD? Different representations of geometry lend themselves to different shapes.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><em><a href="https://www.plasticity.xyz/experiments/gearbox.html" target="_blank" rel="noopener">去 Gearbox Lab 亲自上手玩交互版。</a></em></p></div><div class="bi-en"><p><em><a href="https://www.plasticity.xyz/experiments/gearbox.html" target="_blank" rel="noopener">Try the interactive version in Gearbox Lab.</a></em></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>直到不久之前，要是你的 CAD 软件画不出你想要的形状，改设计方案可比改软件本身便宜得多。</p></div><div class="bi-en"><p>Until recently, if your CAD software couldn’t produce the shape you wanted, it was considerably cheaper to change the design than to change the program.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在给这个变速箱建模的过程中，我干脆让 GPT-6.3 Astra 专门就为了这一个零件，从头写了一套定制的圆角求解器（fillet solver）——也就是把模型尖锐棱边倒圆的那段核心代码。</p></div><div class="bi-en"><p>In the course of modeling this gearbox, I had GPT-6.3 Astra write a custom fillet solver — the code that rounds off the sharp edges of a model — just for this one part.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这事听着荒唐透顶，搁一年前更是天方夜谭。<strong>但我觉得，AI 已经从根子上改写了开发几何算法的经济学。</strong></p></div><div class="bi-en"><p>Which is an absurd thing to do. Or it would have been a year ago. <strong>I think AI has fundamentally changed the economics of developing geometry algorithms.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>促成这次实验的，是 nTop 的 <a href="https://www.linkedin.com/posts/tristan-antonsen-12ab291b1_ntop-is-incredible-for-ai-1-geometry-is-activity-7536101157786771456-fLAj" target="_blank" rel="noopener">Tristan Antonsen 发的一篇很有意思的帖子</a>，讲隐式建模（implicit modeling）对 AI 的优势。他在帖子里贴了一组变速箱参数扫描对比，一边是 nTop，另一边是基于开源几何内核 OCCT 搭出来的 <a href="https://cadquery.readthedocs.io/en/stable/intro.html" target="_blank" rel="noopener">CadQuery</a>。</p></div><div class="bi-en"><p>The motivation for this experiment was an interesting <a href="https://www.linkedin.com/posts/tristan-antonsen-12ab291b1_ntop-is-incredible-for-ai-1-geometry-is-activity-7536101157786771456-fLAj" target="_blank" rel="noopener">post by Tristan Antonsen at nTop</a> about the advantages of implicit modeling for AI. He included a parameter sweep of a gearbox comparing nTop to <a href="https://cadquery.readthedocs.io/en/stable/intro.html" target="_blank" rel="noopener">CadQuery</a>, which is built on the open source geometry kernel OCCT.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在 nTop 里，描述几何形体的一种常见办法是有向距离场（signed distance field, SDF）：空间里随便抓一个点，这个场会告诉你离表面还有多远，正负号则告诉你这个点是在物体里头还是外头。而绝大多数机械 CAD 软件——包括我们做的 Plasticity——用的都是边界表示法（boundary representation, B-rep），你可以把它想成一块块在棱边处拼在一起的曲面补丁。</p></div><div class="bi-en"><p>One way to describe a shape in nTop is with a signed distance field (SDF). At any point in space, the field tells you how far you are from the surface. The sign tells you whether you’re inside or outside. Most mechanical CAD software, including Plasticity, uses a boundary representation (B-rep). Think of it as a patchwork of faces joined at their edges.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我第一反应是：干这种活，SDF 的稳健性（robustness）肯定没法超越。</p></div><div class="bi-en"><p>My initial reaction was that there was no way to surpass the robustness of SDFs for a task like this.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-02.jpg" aria-label="Figure 2"><source src="./zh/figures/fig-02.mp4" type="video/mp4"><img src="./zh/figures/fig-02.jpg" alt="Figure 2"></video><figcaption><span class="cap-en">Figure 2. Original parameter sweep animation comparing nTop (1/1 exact builds) against CadQuery/OCCT (invalid solid and skipped chamfers).</span><span class="cap-zh">图 2. 原帖中 nTop 与 CadQuery/OCCT 的参数扫描对比动图：左侧 nTop 顺利生成，右侧 CadQuery 报出无效实体并跳过倒角。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我想搞清楚，哪怕是对变速箱这种相当常规的机械零件，SDF 在稳健性上到底比 B-rep 领先多少。于是我自己做了两版壳体来跑参数扫描：一版用 SDF 建模，另一版用 <a href="https://www.plasticity.xyz/" target="_blank" rel="noopener">Plasticity</a> 底层使用的几何内核 Parasolid。</p></div><div class="bi-en"><p>I wanted to understand how much of an advantage SDFs have over B-reps in terms of robustness, even for fairly conventional mechanical parts like this gearbox. So I ran my own parameter sweep with two versions of the housing, one modeled with an SDF and the other with Parasolid, the geometry kernel we use in <a href="https://www.plasticity.xyz/" target="_blank" rel="noopener">Plasticity</a>.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. The author&#x27;s own gearbox housing model used to benchmark SDF against Parasolid.</span><span class="cap-zh">图 3. 作者自建的变速箱壳体模型，用于把 SDF 与 Parasolid 拉出来正面过招。</span></figcaption></figure>
+</section>
+<section class="section" id="sdf">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">SDF 到底有多稳健？</h2><span class="section-latin">How robust are SDFs?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我用 SDF 踩到的第一个坑，是两条加强筋（rib）交叉的地方鼓出来一个包。</p></div><div class="bi-en"><p>The first problem I ran into with the SDF was a bulge at the intersection of two ribs.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.jpg" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. SDF comparison before smoothing the union (left) versus with a 2.5 mm blend setting (right), showing a raised bulge where the two ribs intersect.</span><span class="cap-zh">图 4. SDF 平滑并集前后对比：左为未平滑前，右为施加 2.5 mm 过渡后，两条加强筋交叉处顶面明显鼓起一块包。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我用来把两条筋侧面融在一起的 <span class="term-code">smooth min</span>（平滑最小值函数），顺手把它们顶面重合的地方也堆出了一块多余材料。</p></div><div class="bi-en"><p>The smooth min I used to blend the sides of the ribs also adds material where their tops coincide.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. Cross-section along A–B at the rib crossing (75 mm above the base, 4× vertical scale): while min(0, 0) = 0, smoothMin(0, 0) ≈ −0.732 mm, raising the surface by +0.732 mm.</span><span class="cap-zh">图 5. 沿加强筋交叉点 A–B 剖面（距底面 75 mm，纵向放大 4 倍）：常规 min(0, 0) = 0，而 smoothMin(0, 0) ≈ −0.732 mm，直接把原本平齐的筋顶凭空垫高了 0.732 mm。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>回头凑近细看 nTop 原来那段动图，我觉得好几处也有类似的鼓包，尤其是螺栓柱（bolt post）和六角螺塞（hex plug）正下方的法兰边（flange）一带。</p></div><div class="bi-en"><p>Looking more closely at the original nTop animation, I think I see similar bulges in several places, particularly along the flange under the bolt post and the hex plug.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.jpg" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. Magnified frames 136/160 and 147/160 from the original nTop GIF, with arrows highlighting edge distortion under the bolt post and hex plug.</span><span class="cap-zh">图 6. 放大检视原版 nTop 动图第 136 帧与第 147 帧：箭头所指的螺栓柱与六角螺塞下方边缘均出现明显形变。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我看不到 <a href="https://support.ntop.com/hc/en-us/articles/360041442674-How-to-use-boolean-operations" target="_blank" rel="noopener">nTop 内部的具体实现</a>。但在我自己的 SDF 模型里，把法兰顶面的圆角半径调大，居然连带着把法兰底面都顶变形了。</p></div><div class="bi-en"><p>I don’t have access to <a href="https://support.ntop.com/hc/en-us/articles/360041442674-How-to-use-boolean-operations" target="_blank" rel="noopener">nTop’s implementation</a>. In my own SDF model, increasing the size of the fillet on top of the flange actually deformed the bottom of the flange.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.jpg" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. SDF flange edge at 2.5 mm (left) versus 9 mm (right): enlarging the top fillet visibly warps the bottom face of the flange.</span><span class="cap-zh">图 7. SDF 模型法兰边 2.5 mm（左）与 9 mm（右）对比：把上面圆角调大，底面竟然跟着鼓包变形。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我还试了 Blake Courter 和他团队正在开发的 <a href="https://www.blakecourter.com/2026/02/07/geometry-as-code.html" target="_blank" rel="noopener">Omega</a>。我拿 Omega 自带的三个圆角方体，单把加强筋交叉口重搭了一遍。2.5 mm 时效果确实漂亮；可调到 9 mm，在原本应该顺滑流淌融为一体的拐角处冒出了一块小竖面，两根筋交叉的顶面上也鼓出了一丁点小包。</p></div><div class="bi-en"><p>I also tried <a href="https://www.blakecourter.com/2026/02/07/geometry-as-code.html" target="_blank" rel="noopener">Omega</a>, which Blake Courter and his team are developing. I rebuilt just the rib intersection using three of Omega’s own rounded boxes. I think the result at 2.5 mm looks great. At 9 mm you can see a little vertical face where I’d expect the blends to flow into one another, and a tiny bump on the top faces where the ribs intersect.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-08.jpg" alt="Figure 8" loading="lazy"><figcaption><span class="cap-en">Figure 8. Rib intersection rebuilt in Omega at 2.5 mm (left) versus 9 mm (right), with arrows pointing to an unexpected vertical face and a subtle top bump.</span><span class="cap-zh">图 8. 在 Omega 中重建的加强筋交叉处对比：2.5 mm（左）表现干净；到 9 mm（右）时，箭头所指处冒出多余的竖面和顶面微凸。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>Omega 用牛顿法（Newton&#x27;s method）来定位滚球位置。在另一组测试里加大迭代次数确实压下去了一个鼓包，但对上面这块竖面几乎毫无改观。<strong>我拿 SDF 折腾下来，冒出来的这类瑕疵和怪脾气简直层出不穷。</strong></p></div><div class="bi-en"><p>Omega uses Newton’s method to position a rolling ball. More iterations reduced a bulge in another test but barely changed the vertical face above. <strong>My experiments with SDFs turned up an endless succession of artifacts and quirks like these.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这些瑕疵在程序眼里全都不算「失败」。可反过来，当 Parasolid 告诉我它成功造出了指定半径的滚球圆角（rolling-ball fillet）时，我是真能验证几何体实打实满足这条性质的。</p></div><div class="bi-en"><p>None of these artifacts counted as failures. But when Parasolid tells me it’s succeeded in constructing a rolling-ball fillet of a given radius, I can verify that the geometry actually has that property.</p></div></div>
+</section>
+<section class="section" id="brep">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">传统 B-rep 建模能走到哪一步？</h2><span class="section-latin">How far can we get with traditional B-rep modeling?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>果然如我所料，在我这版壳体上，Parasolid 的成功率比 nTop 演示里的 CadQuery/OCCT 高出一大截。</p></div><div class="bi-en"><p>As I expected, Parasolid succeeded much more often on my version of the housing than CadQuery/OCCT seemed to in nTop’s demo.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过 Parasolid 模型的稳健性很挑倒圆角的先后顺序。在 544 种参数配置的扫描里，有 83 种必须先倒外凸圆角（convex rounds）才能建出来，另有 11 种则必须先倒内凹圆角（concave fillets）才行。</p></div><div class="bi-en"><p>The robustness of the Parasolid model was sensitive to the order in which the fillets were applied. In a sweep of 544 configurations, 83 would only build if I did the convex rounds first, and 11 would only build if I did the concave fillets first.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>于是我让 Agent 写了个脚本：先按一种顺序试，崩了就推倒重来换另一种顺序。这在代码里不过举手之劳，可放进传统的特征树（feature tree）里，想表达出来可费劲多了。</p></div><div class="bi-en"><p>So I had the agent write a script that could try one order and, if that failed, start over and try the other. This is trivial to do in code and considerably more difficult to express in a traditional feature tree.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-09.jpg" alt="Figure 9" loading="lazy"><figcaption><span class="cap-en">Figure 9. Parasolid fillet order comparison: applying convex rounds first (left) versus cast concave fillets first (right) produces markedly different corner topologies.</span><span class="cap-zh">图 9. Parasolid 倒角顺序对比：先倒外凸圆角（左）与先倒铸造内圆角（右），拐角处的曲面拓扑截然不同。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>还有 158 种配置，两种顺序全军覆没。我其实也不确定这 158 种里，到底有多少种在几何上真塞得下我指定半径的滚球圆角。<strong>说不定，求解器报错罢工反而是对的。</strong></p></div><div class="bi-en"><p>Both orders failed in 158 cases. I don’t know how many of those configurations could actually accommodate a rolling-ball fillet of the radius I’d asked for. <strong>Perhaps the solver was right to fail.</strong></p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我不是制造工艺专家，但要是这零件得用球头立铣刀（ball end mill）铣出来，一把固定半径的刀具能加工出的过渡形态本来就有硬限制。一味放松约束、放任 SDF 随心所欲地揉面团，未必总是好事。</p></div><div class="bi-en"><p>I’m not an expert on manufacturing. But if the part is made with a ball end mill, there are only certain configurations and shapes of blend that you can produce with a given cutter. Relaxing that requirement and letting an SDF do whatever it wants isn’t always ideal.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>话虽如此，我做 Plasticity 最在意的还是工业设计、交通工具设计和艺术创作。我完全不介意放弃「必须是标准滚球圆角」的死规矩——说实话，我一般还更喜欢带 G2 曲率连续（G2 curvature continuity）的过渡面。</p></div><div class="bi-en"><p>Now, my primary interest with Plasticity is industrial design, vehicle design, and art. I’m quite happy to give up the requirement that a fillet be a rolling-ball fillet. In fact, I’d generally prefer a blend with G2 curvature continuity.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但就算严丝合缝过了 G2 公差，过渡面照样可能长得难看。真正要紧的是过渡面实打实的造型质感。我尤其着迷 SDF 过渡那种行云流水般的流畅感——前提是得把那些莫名其妙的鼓包干掉。</p></div><div class="bi-en"><p>But you can meet the G2 tolerance and still have a poorly designed blend. What matters is the actual shape of the blend. I particularly like the fluid character of SDF blends, as long as we can avoid those weird bulges.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="solver">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">专为单个零件写一套圆角求解器</h2><span class="section-latin">Writing a fillet solver for one part</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想在 B-rep 里做出有点像 SDF 过渡、又不完全一样的味道——说到底，我就是想要一个顺眼的形状。</p></div><div class="bi-en"><p>I wanted something like the look of an SDF blend in a B-rep, but not exactly -- mostly I just wanted a shape that looked good to me.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我冒出来的第一个念头是：先对 SDF 采样，给过渡区域拟合出样条曲面（spline surfaces），再缝回没倒角的 B-rep 里。结果吐出来一堆纠缠成一团的细长碎面（sliver surfaces），外加动辄几百段跨距的样条，乱得没法看。</p></div><div class="bi-en"><p>My first idea was to sample the SDF, fit spline surfaces to the blends, and stitch them into the unblended B-rep. This gave me a tangled mess of sliver surfaces and splines with hundreds of spans.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>于是我索性让 <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a> 从零写了一套圆角求解器，同时借用 Parasolid 干底层 B-rep 脏活：把面片拼装成封闭实体，再校验几何合法性。</p></div><div class="bi-en"><p>So I had <a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a> write a fillet solver from scratch, using Parasolid instead for the underlying B-rep operations, for assembling the faces into a solid, and for checking the result.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>在几何内核里，圆角求解器历来是最棘手、最复杂的硬骨头之一。</p></div><div class="bi-en"><p>A fillet solver is traditionally one of the most complicated parts of a geometry kernel.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>哪怕你能沿着模型每一条单独的棱边都生成一条完美过渡面，到了顶点处还是得头疼怎么把这些曲面严丝合缝地编织到一起。而且半径一调大，连压根不共享顶点的两条棱边上的圆角都会撞车打架。</p></div><div class="bi-en"><p>Even if you could generate a perfect blend along every individual edge of a model, you’d still have to figure out how to interweave all those surfaces at the vertices. And as you increase the radius, fillets on edges that don’t even share a vertex start to collide.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-10.jpg" alt="Figure 10" loading="lazy"><figcaption><span class="cap-en">Figure 10. Increasing fillet radius from 2 mm (left) to 6 mm (right) causes blends on non-adjacent edges to collide, creating complex pairwise (yellow) and three-way (red) intersection regions.</span><span class="cap-zh">图 10. 半径从 2 mm（左）放大到 6 mm（右）：原本不相邻的棱边圆角撞在一起，冒出复杂的两两相交区（黄）与三方交汇区（红）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>正是这种多到数不清的边界特例，让我觉得像 OCCT 这样的开源内核想跟 Parasolid 硬碰硬实在太难。</p></div><div class="bi-en"><p>The number of special cases is one of the reasons I think it’s so difficult for open source kernels like OCCT to compete with Parasolid.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们最后磨出来的，是一套半通用的求解器。喂给它尖锐棱边和相邻曲面，它就能排布出成链的样条曲面片（spline patches），并解开扎堆相交的过渡面。</p></div><div class="bi-en"><p>What we ended up with is a semi-general-purpose solver. Given the sharp edges and the adjacent surfaces, it lays out chains of spline patches and resolves groups of intersecting blends.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>举个例子，当两条圆角把它们中间夹着的平面彻底吃干抹净时，我们可以把那一整片直接换成两条圆角之间的顺滑过渡。</p></div><div class="bi-en"><p>For example, when two fillets completely consume the flat face between them, we can replace that region with a smooth transition between the fillets.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-11.jpg" alt="Figure 11" loading="lazy"><figcaption><span class="cap-en">Figure 11. At 2.9 mm (left) a blue flat face remains between two bosses; at 12 mm (right) the custom solver replaces the consumed face with one continuous bridge between the blends.</span><span class="cap-zh">图 11. 2.9 mm（左）时两凸台之间还留着蓝色平面；放大到 12 mm（右）平面被吃光，定制求解器直接用一块顺滑过渡面把两边圆角连成一体。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>内凹圆角还可以一路顺着漫过相邻的外凸圆角。这叫平滑溢出（smooth overflow），在我看来，这是传统 B-rep 过渡最逼近 SDF 观感的状态。</p></div><div class="bi-en"><p>A concave fillet can also continue onto an adjacent convex round. This is called smooth overflow, and I think it’s the closest a traditional B-rep blend gets to the SDF look.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-12.jpg" alt="Figure 12" loading="lazy"><figcaption><span class="cap-en">Figure 12. Smooth overflow: at 2.9 mm (left) the concave fillet stops cleanly before the flange rim; at 12 mm (right) it flows seamlessly across the adjacent convex edge.</span><span class="cap-zh">图 12. 平滑溢出示意：2.9 mm（左）时内凹圆角规矩停在法兰边缘前；到 12 mm（右）时它顺滑漫过外凸棱边，浑然一体。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我挑了壳体的其中一组配置，把圆角尺寸从 2.9 mm 一路按 0.1 mm 步进拉到 12 mm。</p></div><div class="bi-en"><p>On one configuration of the housing I varied the fillet size from 2.9 to 12 mm in increments of 0.1 mm.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>两种顺序都试遍，我的 Parasolid 脚本只在 <strong>4/92</strong> 个尺寸上造出了要求的标准圆弧圆角。</p></div><div class="bi-en"><p>Trying both orders, my Parasolid script produced the requested circular fillets in <strong>4/92</strong> cases.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>而我们的求解器在 <strong>92/92</strong> 个尺寸上全都交出了合法的过渡实体。它把用户给的尺寸当成一个目标值，每一回都会灵活调整过渡面与相邻曲面的交界线，不死保「必须严丝合缝是指定半径的圆弧」。<strong>我们在这儿解的本来就是另一道题，更贴近当初用 SDF 解的那道题。</strong> 我们要的是看着顺眼、原则上也造得出来的过渡面，但不硬卡「非得能用一把指定半径的球头铣刀一刀铣出来」。</p></div><div class="bi-en"><p>Our solver produced a blended solid in <strong>92/92</strong> cases. It treats the requested size as a target. In every case it adjusted where the blends met the adjacent faces. It doesn’t guarantee a circular fillet of the radius I asked for. <strong>We’re solving a different problem here, closer to the one I was solving with the SDF.</strong> We want blends that look good and could in principle be manufactured, but we don’t insist on being able to cut them with a ball end mill of the specified radius.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-13.jpg" alt="Figure 13" loading="lazy"><figcaption><span class="cap-en">Figure 13. Side-by-side comparison at the rib junction: Parasolid at 3.2 mm radius (left), the custom solver at 12 mm setting (middle), and Zebra curvature stripe analysis (right).</span><span class="cap-zh">图 13. 加强筋交叉口三图并排对比：左为 Parasolid 3.2 mm 半径，中为自研求解器 12 mm 设定，右为 12 mm 下的斑马纹（Zebra）曲率流向检视。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>说来让人意外，我写这套求解器花掉的精力里，有老大一块其实是在盯着明明几何上完全合法的结果，冲着 Agent 摇头说：「这形状我不喜欢。」</p></div><div class="bi-en"><p>A surprisingly large part of my contribution to writing this solver consisted of looking at perfectly valid geometric solutions and telling the agent I didn’t like the shape.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-14.jpg" alt="Figure 14" loading="lazy"><figcaption><span class="cap-en">Figure 14. Close-up of the custom solver&#x27;s blend shape at 6 mm (left) and 12 mm (right), refined iteratively for visual flow.</span><span class="cap-zh">图 14. 定制求解器在 6 mm（左）与 12 mm（右）下的过渡细节特写，经多轮审美微调打磨出流畅高光。</span></figcaption></figure>
+</section>
+<section class="section" id="generalize">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">这套算法的泛化能力如何？</h2><span class="section-latin">How generalizable is the algorithm?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我一拿这套算法去试别的零件，马上就露馅了——泛化能力并不行。我们从 <a href="https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0" target="_blank" rel="noopener">NIST 的 CAD 测试集</a>里挑了 8 个模型、各跑 9 种尺寸来重建圆角，结果只啃下了 <strong>18/72</strong> 个用例。</p></div><div class="bi-en"><p>As soon as I tried the algorithm on other parts, it was clear it didn’t generalize well. We tried to rebuild the fillets on eight models from <a href="https://www.nist.gov/ctl/smart-connected-systems-division/smart-connected-manufacturing-systems-group/mbe-pmi-0" target="_blank" rel="noopener">NIST’s CAD test collection</a> at nine different sizes and solved only <strong>18/72</strong> cases.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>不过转念一想，这求解器本来是照着一个变速箱量身定制的，能跑通不是零就已经挺有苗头了。于是我拉了几个 Agent 并行干了几个小时，拿 NIST 模型、其他公开模型库里的零件，以及它们自己专门编出来「专挑毛病」的合成测试用例反复磨。我给它们下了死命令：必须提炼通用的几何规则，不准照着测试集硬凑补丁。</p></div><div class="bi-en"><p>Given that we’d written the solver for one gearbox, I thought a nonzero number was still promising. So I had several agents work in parallel for a few hours on the NIST models, parts from other online collections, and synthetic cases they’d designed to break the solver. I gave them strict instructions to come up with general geometric rules and avoid fitting the solution to the data.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>再回到同一套 NIST 测试集上，我们的求解器现在有 <strong>63/72</strong> 个用例通过了几何与连续性检验。拿来对比，我的 Parasolid 脚本跑出的合法实体是 <strong>60/72</strong>。同样地，只要能让过渡面看着更有说服力，我很乐意放手让求解器自己微调圆角宽度。</p></div><div class="bi-en"><p>On the same NIST set, our solver now passed our geometry and continuity checks in <strong>63/72</strong> cases. For comparison, my Parasolid script produced a valid solid in <strong>60/72</strong> cases. Again, I was quite happy to let our solver vary the width of the fillet if it gave me a more visually compelling blend.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>等我把时间额度、token 预算和理智全烧光的时候，我们攒出了大约 8,500 行 C++ 代码，跑了成千上万个测试——其中大半是对一小批核心零件的参数变体。</p></div><div class="bi-en"><p>By the time I’d exhausted my time limit, token budget, and sanity, we had about 8,500 lines of C++ and were running thousands of tests, most of them variations on a much smaller number of parts.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这代码量真不小，我估摸着真要做到全面通用，后面还得再添几万行。回头看看 SDF 那边，几乎一行代码就能把加强筋全融平滑。怪不得那么多人死磕着想把 SDF 做成。</p></div><div class="bi-en"><p>That’s a lot of code, and I suspect it would take tens of thousands more to get this working in general. In the SDF version I could blend the ribs with essentially one line of code. You can understaned why so many people want SDFs to work.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-15.jpg" alt="Figure 15" loading="lazy"><figcaption><span class="cap-en">Figure 15. A gallery of 18 test cases across NIST and synthetic CAD models solved by the custom fillet solver (green surfaces indicate generated blends).</span><span class="cap-zh">图 15. 定制求解器在 NIST 与合成测试集上跑通的 18 组零件展示（绿色区域为自动生成的过渡圆角面）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>另一组测试则把 Parasolid 的底蕴照得明明白白：我们在 41 个模型上各挑两条相邻棱边，要求一条圆角尺寸是另一条的两倍；所有相邻面都是平面，但夹角各不相同。横跨 369 组配置，我们的求解器产出合法实体的比例是 88%，而 Parasolid 高达 99%。换一套更多样化的测试集，Parasolid 的优势八成还会拉得更大。不过话说回来，我还是忍不住好奇：要是把这种实验连着跑上几个星期，究竟能推进到哪一步？</p></div><div class="bi-en"><p>A different set of tests showed Parasolid’s advantage clearly. We picked two adjacent edges on each of 41 models and asked for one fillet twice the size of the other. The faces were all planar, but they met at different angles. Across 369 configurations, our solver produced a valid solid 88% of the time versus 99% for Parasolid. I think it&#x27;s like that a more diverse corpus would further show Parasolid&#x27;s advantage. Still, I wonder how far we’d get if we ran an experiment like this for a few weeks.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="sec-05">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">CAD 软件要不要推倒重写？</h2><span class="section-latin">Does CAD software need to be rewritten from the ground up?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我埋头做 CAD 软件这么多年，至今还在消化这次实验背后的冲击波。</p></div><div class="bi-en"><p>I’ve spent years working on CAD software and I’m still trying to come to terms with the implications of this experiment.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>从前我最享受的事，就是给现成软件做一点一滴的渐进打磨。现在却总泛起一阵失落感，因为绝大多数编程活计，模型干得已经比我好了。</p></div><div class="bi-en"><p>I once loved making incremental improvements to existing software. Now it fills me with a sense of loss, because the models are already better than I am at most programming tasks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我觉得你现在要是干程序员这行，<strong>心里盘算要造的东西，野心必须得猛地往上提一大截。</strong> 自己写个几何内核、操作系统、编程语言，什么都行。兴许只有这么玩，未来几年才还剩点乐子。</p></div><div class="bi-en"><p>I think if you’re a programmer now, <strong>the ambition of what you attempt to build has to increase dramatically.</strong> Your own geometry kernel, operating system, programming language, whatever. Maybe that way there are a few more years of fun left.</p></div></div>
+</section>
+<section class="section" id="agent-cad">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">为 Agent 设计的 CAD 会长什么样？</h2><span class="section-latin">What would CAD look like if we designed it for agents?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>像 Plasticity 这样靠鼠标点点拖拖的交互式 CAD，为了保证用户拖鼠标时画面丝滑跟手，工程师得做一大堆妥协：增量计算、时不时放宽公差，每走一步只做局部的实体合法性校验。</p></div><div class="bi-en"><p>For an interactive, point-and-click CAD program like Plasticity, you make a lot of engineering tradeoffs to maintain interactive feedback while the user is dragging the mouse. You compute things incrementally, sometimes to looser tolerances, and you perform partial validity checks of the body at every step.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可换到由 Agent 驱动的 CAD（agentic CAD），延迟的大头往往变成 Agent 自己琢磨问题、探索参数空间花掉的时间。</p></div><div class="bi-en"><p>With agentic CAD, the time the agent spends reasoning about the problem and exploring the parameter space can be a much larger source of latency.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这么一来，工程取舍就能彻底翻个个儿。你可以并行建出几百个模型，把计算公差收得极严，放手让 Agent 去试那些人类压根没耐心折腾的绕路方案；你甚至可以直接构造拓扑——就像我们这套求解器干的那样——不必非得顺着人类直觉，拿拉伸（extrusions）和布尔运算（booleans）一步步搭积木；还能顺带跑严密得多的缺陷检查。</p></div><div class="bi-en"><p>So you can make a completely different set of tradeoffs. You can construct hundreds of models in parallel, compute to tighter tolerances, and have the agent try workarounds that a human wouldn’t have the patience to try. You can even construct the topology directly, as our solver does, instead of building up a model through a sequence of operations like extrusions and booleans that make intuitive sense to humans. And you can do more thorough fault checking.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>还记得前面那个正反两种顺序都试一遍的脚本吗？代码可比特征树灵活太多了，而且模型写起代码来简直炉火纯青。我怀疑如今拿特征树和二维约束干的大半活计，以后都会落到代码里表达。</p></div><div class="bi-en"><p>Remember the script that tried the fillets in both orders? Code is far more plastic than a feature tree and the models are exceptionally good at writing it. I suspect a lot of what we do now with feature trees and 2D constraints will end up expressed in code.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>一个零件的几何形态越是由工程约束、配合零件或者我早已拍板的设计决策锁死，能甩手交给 AI 干的建模活就越多。我完全可以想象：设计师只勾出产品的几条特征棱线（character lines），中间大片曲面造型（surfacing）全交给 Agent 去算出来。</p></div><div class="bi-en"><p>The more the geometry of a part is dictated by engineering constraints, by the parts it has to mate with, or by design decisions I’ve already made, the more of the modeling we can leave to AI. I can imagine drawing the character lines of a product and having an agent work out much of the surfacing in between.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="algorithms">
+  <div class="section-header"><span class="section-num">№ 07</span><h2 class="section-name">我们还需要通用算法吗？</h2><span class="section-latin">Do we even need general-purpose algorithms anymore?</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我天天收到 Plasticity 用户提来的功能需求，很多其实合情合理。可架不住受益的人太少，我算不过账，没法投入时间去实现。而这一回，我居然专门就为了「一个用户」，让人写了一整套圆角求解器。而且我这次在过渡面形状上拍的许多板，搁平时都是我替全体 Plasticity 用户「一锤定音」做出来的统一决定。</p></div><div class="bi-en"><p>I get feature requests from Plasticity users all the time that I think are perfectly reasonable. But sometimes so few people would benefit that I can’t justify the time it would take to implement them. In this case I had an entire fillet solver written for one user. And many of the decisions I made about the shape of these blends are decisions I normally make once, on behalf of everybody who uses Plasticity.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>搁一年前，为单个零件手写一套定制圆角求解器简直是白日做梦；今天呢，顶多算有点不划算罢了。</p></div><div class="bi-en"><p>A year ago, the idea of writing a custom fillet solver for a single part would have seemed fantastical. Today it seems, at worst, impractical.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>但转念想想，一款消费品在量产之前，团队光打磨外观曲面就要耗上几个月甚至几年——真为了某一款产品专门开发几套定制几何算法，在我看来已经相当靠谱了。</p></div><div class="bi-en"><p>But given how many months or years we spend iterating on the exterior surfaces of a consumer product before it goes into production, it seems quite plausible to me that we’ll end up developing some of the geometry algorithms specifically for that product.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>短短几个小时，Agent 就把我们的求解器在 NIST 测试集上的成绩从 18/72 推到了 63/72。整体上确实还远不及 Parasolid，但那才只是几个小时。我觉得拿今天市面上已有的 AI 模型，用不了多久，就会有人攒出一个比商业内核更稳健的通用开源圆角求解器。</p></div><div class="bi-en"><p>In a few hours, agents took our solver from 18/72 to 63/72 on the NIST set. It’s still well behind Parasolid in general. But that was a few hours. I think someone could build a general-purpose open source fillet solver that’s more robust than the commercial kernels in the fairly near future, with the AI models available today.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>半年前我还会斩钉截铁地说，AI 生成的每一行代码进生产前都必须逐行评审。现在我没那么笃定了。对于边界清晰、接口明确、配齐海量测试套件的独立模块（何况模型自己也极擅长写测试），就算落在软件的关键部位，我们也得认真考虑直接交付大片「黑盒代码」——毕竟第三方库我们几十年来一直就是这么用的。</p></div><div class="bi-en"><p>Six months ago I would have said we ought to review every line of AI-generated code before it goes into production. These days I’m less sure. For self-contained components with well-defined interfaces and extensive test suites (which the models are themselves very good at generating), I think we have to consider shipping large black boxes of code, even in important parts of our software. We’ve treated third-party libraries this way for decades.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我真不知道，那些由成群博士耗时几十年打磨出来的庞大商业 CAD 软件，以后该往哪儿摆——这里面也算上我自己的软件。</p></div><div class="bi-en"><p>I don’t know where this leaves all the complicated commercial CAD software written by armies of PhDs over decades. And I include my own software in that question.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我见过的大多数「文字生成 CAD」或「STEP 转特征树」演示，至今还理所当然地假设：你将来要用到的一切 CAD 底层命令，早就有人替你写好了。</p></div><div class="bi-en"><p>Most of the text-to-CAD and STEP-to-feature-tree demos I’ve seen still take for granted that somebody has already written all the CAD operations you’re going to need.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>可我给这一个零件建模的工夫，已经从「让 Agent 换个倒角顺序试试」，一路走到了「让 Agent 自己把倒角命令写出来」。</p></div><div class="bi-en"><p>In the course of modeling one part I went from asking the agent to try the fillets in a different order to asking it to write the fillet command itself.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我想，我们以后会设计出前所未见的新形态——既是因为手头的工具在变，更是因为我们如今自己就能改写工具。</p></div><div class="bi-en"><p>I think we’ll be designing new kinds of shapes, both because our tools are changing and because we can now change the tools ourselves.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：from the future（<a href="https://x.com/nk/status/2132542324978966948" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
