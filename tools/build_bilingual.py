@@ -1750,6 +1750,23 @@ CONFIGS = [
         },
         "ornament_after": [2, 4, 6],
     },
+    {
+        "slug": "superintelligence-arriving",
+        "zh_file": "超级智能正在到来-完整中文版.md",
+        "zh_title": "超级智能正在到来",
+        "en_title": "Superintelligence is Arriving",
+        "author": "Alexandr Wang",
+        "issue_no": "32",
+        "pub_date": "2026-11-22",
+        "source_url": "https://x.com/alexandr_wang/status/2124636606959345776",
+        "meta_desc": "Alexandr Wang 短文双语精读：从黎曼猜想被证明回看 o3 攻破 AIME 的两年跃迁，指出纯智力早已不再是瓶颈、AI 研究即将全盘自动化，呼吁行业跳出默认路径，拒绝将人类社会移交给 AI。",
+        "lede_html": "黎曼猜想被一颗我们尚未理解的异质心智攻克，意味着<strong>纯智力早已不再是瓶颈</strong>——我们绝不该心安理得地把社会<strong>交接给 AI</strong>，而是必须跳出默认路径，守住人类的能动性与主导权。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("essay", "00", "正文"),
+        },
+        "ornament_after": [],
+    },
 ]
 
 if __name__ == "__main__":
