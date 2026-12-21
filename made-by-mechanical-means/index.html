@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全凭机械之手 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Felix Rieseberg 长文双语精读：不跑本地代码、不提 PR，用一个 Claude Project 调度约 60 个线程，在 Blender 里造出 90 年代记者的房间、复刻 Herzog 的企鹅并从零合成配乐，再谈不读代码如何守住质量，以及机械造物算不算创作。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#brainstorm"><span class="num">01</span>找方向</a>
+  <a href="#room"><span class="num">02</span>搭房间</a>
+  <a href="#penguin"><span class="num">03</span>造企鹅</a>
+  <a href="#not-reading"><span class="num">05</span>不读代码</a>
+  <a href="#closing"><span class="num">06</span>心里话</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>全凭机械之手</h1>
+    <div class="latin">Made by mechanical means &middot; Felix Rieseberg</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 33 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-09-27</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://felixrieseberg.com/made-by-mechanical-means/" target="_blank" rel="noopener">博客原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. The finished homepage: a rainy night in a 90s journalist&#x27;s room, with a CRT TV, a VCR, and stacks of VHS tapes labeled with past jobs and projects.</span><span class="cap-zh">封面图。做好的新主页：雨夜，一间 90 年代记者的房间，桌上摆着显像管电视、录像机，还有几摞 VHS 录像带，标签上写着作者待过的公司和做过的项目。</span></figcaption></figure>
+
+<p class="lede">
+  Blender 不会用，乐理一窍不通，代码也不读——<strong>只管说清想要什么</strong>，约 60 个 Claude 线程在云端把脑海里的房间造了出来。当年摄影也被骂作懒画家的避难所，可这<strong>全凭机械之手</strong>做成的主页，偏偏就是心里想的那个样子。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Overview</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>做 Claude 和我以前做过的那些效率工具，有个明显的不同：大家最爱聊的，居然不是提功能需求。他们更想知道我自己怎么用 Claude、他们该怎么用 Claude，以及我手里有没有什么神奇咒语可以传授。</p></div><div class="bi-en"><p>One notable difference between working on Claude and the other productivity tools I&#x27;ve touched is that feature requests are surprisingly not the #1 discussion topic. Instead, people want to know how I&#x27;m using Claude, how they should be using Claude, and whether there are any cool magic spells I can share.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这篇文章，我想带你走一遍我重做个人主页的全过程：没碰代码，没跑代码，连传统意义上的 Claude Code 都没用。一个 PR 没提，GitHub 也没打开过。如果你还没见过成品，不妨<a href="https://www.felixrieseberg.com/" target="_blank" rel="noopener">先去看一眼</a>。</p></div><div class="bi-en"><p>In this post, I&#x27;d like to walk you through the process of redesigning my homepage without touching or running code or even using traditional Claude Code. No PRs were made, nor did I open GitHub. If you haven&#x27;t seen the full end result, maybe <a href="https://www.felixrieseberg.com/" target="_blank" rel="noopener">check it out first</a>.</p></div></div>
+  <figure class="bi-figure"><video autoplay loop muted playsinline controls poster="./zh/figures/fig-01.jpg" aria-label="Figure 1"><source src="./zh/figures/fig-01.mp4" type="video/mp4"><img src="./zh/figures/fig-01.jpg" alt="Figure 1"></video><figcaption><span class="cap-en">Figure 1. The redesign in 90 seconds</span><span class="cap-zh">图 1. 90 秒看完这次改版（视频，默认静音，可手动打开声音）</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>前前后后大约有 60 个线程（thread）在替我干活，常常是好几个同时开工，伺候我那些越来越离谱的要求：比如用 Blender 做一段 CGI，恶搞 Werner Herzog 的纪录片；再比如从零合成几段配乐。事情这么复杂，可相当一部分调度我是在手机上完成的，而不是电脑上——说真的，我本地一行代码都不用跑，Claude 全程在云端干活。</p></div><div class="bi-en"><p>Roughly 60 threads worked, often in parallel, on my increasingly outrageous requests, which included creating a CGI parody of a Werner Herzog documentary in Blender and synthesizing soundtracks from scratch. Despite the complexity, a considerable amount of that orchestration happened on my phone rather than my computer - in fact, I didn&#x27;t have to run any code locally. Claude worked entirely in the cloud.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写这篇文章是 2026 年 9 月底，我估计再过半年，我的工作方式又会大变样。哪怕只跟今年年初比，差别也已经很扎眼了：我现在的工作有创意得多，不再被“我会哪些技术”框死，也更看重画面和情绪。所有的活儿，我用的都是 Opus 5.5。</p></div><div class="bi-en"><p>I&#x27;m writing this in late September 2026, and I suspect my workflow will look very different in six months. Even compared with the beginning of the year, I&#x27;m noticing a stark difference - my work is now a lot more creative, less bounded by the technologies I&#x27;ve mastered, and so much more visual and emotional. I&#x27;ve used Opus 5.5 for all the work.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>第一步，我新建了一个 Claude Project。<a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">Project 正在变成横跨 Chat、Cowork 和 Code 的一层</a>，你可以把它理解成架在这些具体领域之上的东西。你只跟一个 Claude 说话，它能另开新会话，在会话之间共享文件和记忆，替你盯着整支 Claude 舰队，把目标拿下。</p></div><div class="bi-en"><p>I started by creating a new Claude Project. <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">Projects are becoming a layer that spans Chat, Cowork, and Code</a>; you can think of them as sitting above domain-specific concepts. You talk to one Claude with the ability to spin off additional sessions, share files and memory between them, and supervise the entire fleet of Claudes to achieve goals.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是在今年早些时候，我会开玩笑说：我产出高，靠的就是吆喝一群 Claude 去干活。现在呢，我给每个项目都派了一个 Claude 当负责人，而这个 Claude 自己就懂得怎么管任务、管调查、管线程。我们聊目标聊得越来越多，聊“具体怎么做”聊得越来越少。</p></div><div class="bi-en"><p>Earlier this year, I would have joked that I get a lot done by telling a bunch of Claudes to do work. Now, I&#x27;ve put one Claude in charge of each of my projects, and in turn, that Claude knows how to manage tasks, investigations, and threads. We&#x27;re talking more about goals and less about how to achieve them.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. My little Project setup.</span><span class="cap-zh">图 2. 我这个 Project 的小摊子：左边跟负责统筹的 Claude 对话，右边是它手下的各个线程——置顶、等我拍板、闲置、已解决，一目了然。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>每个线程在云端都有一台自己的电脑，缺什么自己装（Blender、FFmpeg、Playwright），用无头浏览器（headless browser）截图来检查自己的活儿，再发布一个私密预览页，让我点进去看。所有线程共用一个文件夹、一份记忆。Claude 很机灵，会把我拍过板的事记进记忆里，确保新开的线程照着办，不用我一遍遍重复。</p></div><div class="bi-en"><p>Every thread gets its own computer in the cloud, where it installs whatever it needs (Blender, FFmpeg, Playwright), checks its work with screenshots from a headless browser, and publishes a private preview page for me to click through. All threads share one folder of files and one memory. Claude is smart enough to write down decisions I made in memory and makes sure newly started threads follow them without me having to repeat myself.</p></div></div>
+</section>
+<section class="section" id="brainstorm">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">头脑风暴，找个新方向</h2><span class="section-latin">Brainstorming a new direction</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>开头跟我带设计团队时一样：先把一大堆灵感往桌上一倒。里头有 90 年代的锐舞（rave）海报、我喜欢的电影、打动过我的广告、我总忍不住翻回去看的照片，甚至只是一些我喜欢的概念。</p></div><div class="bi-en"><p>I started the way I&#x27;d start with a design team: by dumping a bunch of inspiration on the table. Those included 90s rave posters, movies I liked, ads that spoke to me, photos I keep coming back to, even just concepts I like.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>十个线程同时去探这些方向，我几乎没给什么指示。有一个拿出了几版作品集方案，像是给一个特别爱去国家公园露营的人做的；另一个则设想了 80 年代的《攻壳机动队》（<em>Ghost in the Shell</em>）要是有网站，会长什么样。结果这两个我都觉得有点用力过猛。我想做的是新东西，而不是把已有的东西再克隆一遍。</p></div><div class="bi-en"><p>Ten threads explored those directions in parallel with very little guidance. One came up with portfolio directions for somebody who really likes camping in national parks; another imagined what an 80s <em>Ghost in the Shell</em> website would look like. Both, it turned out, felt a little overdone to me. I wanted to make something new, not just clone something already out there.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>每当碰上我喜欢的方向，我就让 Claude 加码往下做，放开了发挥，同一个方向再给我来五个变体。</p></div><div class="bi-en"><p>Whenever I liked a direction, I asked Claude to double down, get creative, and give me five more variations of the same direction.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.jpg" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Twenty of the 25 brainstorm sites. Top left: the VHS direction that became the room.</span><span class="cap-zh">图 3. 头脑风暴做出的 25 个网站里的 20 个。左上角就是 VHS 录像带方向，后来长成了那个房间。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>多数方向用的是 HTML、Three.js 和其他一些库，替我圆了一部分念想；但没过多久，我就发现自己总在催 Claude 用 Blender。Claude 不会去 Blender 的界面里点来点去，而是写代码，把 Blender 当成一个 Python 模块来用。我一度动过念头，想把网站做成一片温馨的露营地，Claude 二话不说就建好了一个模型。</p></div><div class="bi-en"><p>While most directions used HTML, Three.js, and other libraries to achieve some of my hopes and dreams, I pretty quickly found myself pushing Claude to use Blender. Claude doesn&#x27;t click around Blender&#x27;s interface, instead writing code and using Blender as a Python module. When I briefly considered turning my website into a cozy campsite, Claude promptly modeled one.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.jpg" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Some of Claude&#x27;s first Blender models for an abandoned idea (a cozy camp fire)</span><span class="cap-zh">图 4. Claude 最早做的一批 Blender 模型，属于一个后来放弃的点子（温馨的营地篝火）</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我喜欢复古科技这个方向（Game Boy、唱片机、Walkman 之类），任务又是想一个有创意的作品集展示方式，Claude 琢磨到最后，提议用 VHS 录像带。</p></div><div class="bi-en"><p>Given the direction of vintage technology I liked (Game Boys, record players, Walkmans, etc) and the task of coming up with a creative portfolio gallery, Claude eventually suggested VHS tapes.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.jpg" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. Claude&#x27;s prototype for a portfolio where every gallery item is a VHS tape</span><span class="cap-zh">图 5. Claude 做的作品集原型：每件作品都是一盘 VHS 录像带</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我们把 Claude 的点子（VHS 录像带）和我自己对网站的设想揉到了一起。我想要的是一个能互动的房间，就是 90 年代德国电影里会给记者安排的那种。</p></div><div class="bi-en"><p>Together, we combined Claude&#x27;s idea (VHS tapes) with my own vision for the website, which included an interactive version of the kind of room a 90s German movie would give a journalist.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-06.jpg" alt="Figure 6" loading="lazy"><figcaption><span class="cap-en">Figure 6. The VHS direction&#x27;s second version</span><span class="cap-zh">图 6. VHS 方向的第二版</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 的第二稿吸收了我对房间布置的要求，加上我鼓励它放手用 Blender 发挥，结果好得<em>吓人</em>。最终上线的版本大约迭代了 60 轮，但这个第二稿在我第一次交代需求之后 39 分钟就到手了，一眼就能认出是你今天看到的那个房间。</p></div><div class="bi-en"><p>Claude&#x27;s second draft, including my directions about the room setup and encouragement to use Blender creatively, was <em>shockingly</em> good. The version I shipped took roughly 60 iterations, but the second draft, which arrived 39 minutes after my first brief, is already recognizably the room you see today.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>早在一开始，Claude 就决定代码要做成模块化的，好让各个线程并行去做房间里的不同部件。举个例子，每盘录像带都是一个独立文件，往一块 2D 画布（canvas）上作画。</p></div><div class="bi-en"><p>Early on, Claude decided that the code should be modular, allowing threads to work on elements of the room in parallel. As an example, each tape is its own file that paints onto a 2D canvas.</p></div></div>
+  <div class="bi-code-single"><pre class="code-block" data-lang="js"><code>export default {
+  id: &quot;notion&quot;,
+  title: &quot;Notion&quot;,
+  years: &quot;2023–2025&quot;,
+  mount({ canvas, ctx, width, height, audio }) {
+    return {
+      frame(t, dt) { /* draw one frame */ },
+      input(event) { /* play, stop, next, prev, click */ },
+      stop() { /* clean up */ },
+    };
+  },
+};</code></pre></div>
+  <div class="bi-row"><div class="bi-zh"><p>每迭代完一步，Claude 就发布一版新的 artifact，也就是一个私密网页，我在电脑和手机上都能看到当前版本。我不停地要它给几个选项，挨个点开看，回几句意见，然后该干嘛干嘛去。在手机上这么干，感觉尤其带劲：我骑着车，路上冒出几个想法，飞快地甩给 Claude，等到下一个咖啡歇脚点，再看成果。</p></div><div class="bi-en"><p>After every iteration step, Claude published a new version of an artifact, a private web page where I could see the current version, both on my computer and my phone. I constantly asked for a few options, clicked through them, sent back some critique, and went on with my day. Doing that from my phone felt particularly powerful. I would be on my bike, have some ideas while riding, quickly fire off some ideas to Claude, and check out the results on the next coffee stop.</p></div></div>
+</section>
+<section class="section" id="room">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">搭出那个房间</h2><span class="section-latin">Building the room</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>说说这个房间吧，这大概是我把 Claude 逼得最狠的地方。LLM 工具最美妙的一点，就是让我做成了以前根本做不了的事——Blender 怎么用，我一窍不通。我只管描述想要什么，Claude 用代码写出几何体，渲染一张静帧，我再提意见。</p></div><div class="bi-en"><p>Let&#x27;s talk about the room, which is probably where I pushed Claude to be most ambitious. One of the most beautiful parts of LLM tools is that they allow me to do things I wouldn&#x27;t have been able to do before - I have no idea how to use Blender. I describe the things that I want, Claude writes the geometry as code, renders a still, and I give feedback.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>现在这个房间是大约 3,000 行 Python 代码，把 Blender 当成库来操控。其中几个脚本是：</p></div><div class="bi-en"><p>The room is now ~3,000 lines of Python code, controlling Blender as a library. Some of those scripts are:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li><span class="term-code">tape_model.py</span>（332 行）：一盘 VHS 录像带，187 × 103 × 25 毫米，做成空心外壳，里面有带盘、磁带、导柱，还有一扇带铰链的防尘门。</li><li><span class="term-code">gear90s.py</span>（659 行）：一张 90 年代记者的书桌。电话连着微型磁带答录机，垫在一本电话簿上；还有 Rolodex 名片架、软盘、寻呼机、太阳能计算器、Discman 和 Walkman，电线从桌子后面一路拖到墙上的插座。</li><li><span class="term-code">retro_pc.py</span>（431 行）：一台 80 年代末的米色 PC 兼容机，牌子是编的，配两个 5.25 英寸软驱、一把钥匙锁、一个红色拨杆开关，14 英寸绿屏显像管显示器架在能俯仰、能旋转的底座上，外加一把 XT 风格的键盘。</li><li><span class="term-code">room_back.py</span>（290 行）：镜头背后的那半间房，只有在反光里和自由环视时才看得到：一扇四格镶板门，锁孔里插着钥匙，门缝底下透着光；一个胶木（Bakelite）电灯开关、一圈灰泥檐口线，还有一座瓷砖暖炉。</li></ul></div><div class="bi-en"><ul><li><span class="term-code">tape_model.py</span> (332 lines): one VHS cassette, 187 × 103 × 25 mm, as a hollow shell with reels, tape ribbon, guides, and a hinged dust door.</li><li><span class="term-code">gear90s.py</span> (659 lines): a 90s journalist&#x27;s desk. A phone with a microcassette answering machine standing on a phone book, a Rolodex, floppies, a pager, a solar calculator, a Discman, and a Walkman, with cords running behind the desk to a wall socket.</li><li><span class="term-code">retro_pc.py</span> (431 lines): a late-80s beige PC clone from a made-up brand, with two 5.25&quot; drives, a key lock, a red paddle switch, a 14&quot; green CRT on a tilt-and-swivel foot, and an XT-style keyboard.</li><li><span class="term-code">room_back.py</span> (290 lines): the half of the room behind the camera, which you only see in reflections and in free-look: a four-panel door with a key in the lock and light under it, a Bakelite light switch, a stucco cornice, and a tiled stove.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>什么时候上网淘可以自由使用的模型，什么时候自己从头建道具，都是 Claude 自己拿主意。有些家具来自 Poly Haven（CC0 许可），但大多数东西都是“Claude 制造”——书桌、电视和录像机、Discman、Walkman、整台老电脑，还有整个房间的几何结构。连表面纹理也是代码：Claude 做的木头、灰泥、塑料和金属，全是程序化噪声（procedural noise），不是照片。</p></div><div class="bi-en"><p>Claude decided on its own when to scour the Internet for freely licensed models and when to model props from scratch. Some furniture came from Poly Haven (CC0-licensed), but most items are &quot;made by Claude&quot; - like the desk, the TV &amp; VCR, Discman, Walkman, the entire old PC, or the entire room geometry. The surface textures are code, too: Claude&#x27;s wood, plaster, plastic, and metal are procedural noise, not photographs.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-07.jpg" alt="Figure 7" loading="lazy"><figcaption><span class="cap-en">Figure 7. The home view in Blender.</span><span class="cap-zh">图 7. Blender 里的主页视角（还没上材质的素模）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我一直催着要照片级的真实感，没多久我们就聊到了光照贴图（light map）。我想要的那种柔和的反弹光，浏览器里的实时光照做不出来，于是 Claude 决定用 Blender 的路径追踪器 Cycles，把光“烘焙”（bake）进纹理里。这个过程繁琐得出人意料：每个静态表面都要有第二套 UV，打包进图集（atlas）；每张图集最多配四张贴图：不带光的本色、房间自身灯具的光（台灯、城市辉光、月光）、电视单独发出的光（按纯白发光来算），以及关掉台灯后的房间。着色器（shader）会按录像带正在放的画面给电视光染色，所以放一盘蓝色的带子，整个房间就跟着变蓝：</p></div><div class="bi-en"><p>I kept pushing for a photorealistic look, which soon had us talking about light maps. Real-time lighting in a browser can&#x27;t do the soft bounce light I wanted, so Claude decided to use Cycles, Blender&#x27;s path tracer, and bake the light into textures. It&#x27;s a surprisingly involved process: Every static surface gets a second UV set packed into atlases, and each atlas gets up to four maps: its color without light, the light from the room&#x27;s own lamps (desk lamp, city glow, moon), the light from the TV alone, glowing plain white, and the room with the desk lamp switched off. The shader tints the TV&#x27;s light with whatever the tape shows, so a blue tape turns the room blue:</p></div></div>
+  <div class="bi-code-single"><pre class="code-block" data-lang="glsl"><code>vec3 lamps = pow(texture2D(irrA, uv).rgb, vec3(3.0)) * sA;  // desk lamp, city, moon
+vec3 tv    = pow(texture2D(irrB, uv).rgb, vec3(3.0)) * sB;  // the TV alone, baked white
+vec3 light = lamps + tv * tvColor;</code></pre></div>
+  <div class="bi-row"><div class="bi-zh"><p>会动的东西（录像带、旋钮、录像机的仓门、LED、各块屏幕）不烘焙，都是实时打光。</p></div><div class="bi-en"><p>Things that move (tapes, knobs, the VCR&#x27;s door, LEDs, the screens) aren&#x27;t baked. They&#x27;re lit live.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-08.jpg" alt="Figure 8" loading="lazy"><figcaption><span class="cap-en">Figure 8. The home view path-traced in Cycles with the TV off: All visible light here is pre-rendered.</span><span class="cap-zh">图 8. 用 Cycles 做路径追踪渲染的主页视角，电视关着：你看到的所有光都是预先渲染好的。</span></figcaption></figure>
+  <figure class="bi-figure"><img src="./zh/figures/fig-09.jpg" alt="Figure 9" loading="lazy"><figcaption><span class="cap-en">Figure 9. Three of the texture atlases, each as color and three light maps: the lamps, the TV alone, and the desk lamp off.</span><span class="cap-zh">图 9. 其中三张纹理图集（自上而下：小物件、书桌、房间），每张都分成本色和三张光照贴图：灯光、只有电视光、关掉台灯。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我不想在这儿替 Claude 吹得太过——可这一切光靠代码就能做出来，我是真觉得离谱。</p></div><div class="bi-en"><p>Not to toot Claude&#x27;s horn here too much - but it&#x27;s insane to me that all of this can simply happen in code.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>顺带说一句，我骑着车到处晃、Claude 在云端干活，这固然很酷，但重度 3D 工作有专用 GPU 确实会舒服很多。在任何线程里点一下那个小小的 “+” 图标，选 <span class="term-code">Work Locally</span>，就能把你自己的电脑接进来，让 Claude 用它加速渲染。</p></div><div class="bi-en"><p>For what it&#x27;s worth, while it&#x27;s pretty cool to see Claude work in the cloud while I&#x27;m riding my bike around, intense 3D work really benefits from dedicated GPUs. You can attach your own computer in any thread by hitting the little &quot;+&quot; icon and selecting <span class="term-code">Work Locally</span>, which allows Claude to use your computer for speedier rendering.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">窗外的景色（The view outside）</h3></div><div class="bi-en"><h3 class="sub-heading">The view outside</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>“窗外”该是什么样，我心里很有数：要像照片一样真，要有生气，又不能吃掉访客机器太多 CPU/GPU。你大概也猜到了，这一次我照样不需要事先知道哪种做法最好，我们干脆把每种方案都做了一遍。</p></div><div class="bi-en"><p>I had very specific ideas about what the &quot;outside&quot; should look like: photorealistic, alive, without eating too many CPU/GPU cycles on visitors&#x27; machines. You&#x27;ll be unsurprised to hear that once again I didn&#x27;t really have to know what&#x27;d work best; we simply built every single option.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>最早的占位图是一张照片（Billie Grace Ward 拍的 “Berlin Skyline”，CC BY 2.0 许可）。我自作聪明，想着干脆用 Blender 生成一整条天际线。效果挺不错，只是到底没照片好看，于是我放弃了这个方向。</p></div><div class="bi-en"><p>The first placeholder was a photo (&quot;Berlin Skyline&quot; by Billie Grace Ward; CC BY 2.0). I thought I&#x27;d be clever and generate an entire skyline in Blender. It looked pretty good, just not quite as good as the photo, so I abandoned that direction.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-10.jpg" alt="Figure 10" loading="lazy"><figcaption><span class="cap-en">Figure 10. The window directions: the photo that shipped, a street drawn in code, rooftops generated from a seed, and a Blender street baked like the room, with its video store and lounge up close.</span><span class="cap-zh">图 10. 窗景的几个方向：最终上线的照片、用代码画的街道、由随机种子（seed）生成的屋顶，以及和房间一样烘焙出来的 Blender 街道，附街上录像店和酒廊的近景。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 有个更好的主意：我们用了开源的深度估计模型 <a href="https://github.com/DepthAnything/Depth-Anything-V2" target="_blank" rel="noopener">Depth Anything V2</a>，把照片变成一张 50 KB 的深度图，分两个通道：一个柔和，镜头微微飘动时，桅杆、信号灯和近处的楼会在天际线前错开滑动；一个锐利，让火车能从楼房后面钻过去、藏起来。</p></div><div class="bi-en"><p>Claude had a better idea: We used <a href="https://github.com/DepthAnything/Depth-Anything-V2" target="_blank" rel="noopener">Depth Anything V2</a>, an open depth-estimation model, and turned the photo into a 50 KB depth map with two channels: a soft one, so masts, signals, and near buildings slide against the skyline when the camera drifts, and a sharp one, so trains can disappear behind buildings.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这下两头的好处都占了：看到的是真照片，又有了深度，可以加上会动的灯光和火车。它们全由 GPU 直接画在照片上面，几乎不费 CPU：</p></div><div class="bi-en"><p>That gave us the best of both worlds - the visible photo but also depth to enable animated lights and trains. They&#x27;re all drawn by the GPU on top of the photo, at almost no CPU cost:</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-11.jpg" alt="Figure 11" loading="lazy"><figcaption><span class="cap-en">Figure 11. The photo and the two depth maps: soft for parallax, sharp to hide trains</span><span class="cap-zh">图 11. 原照片和两张深度图：柔和的用来做视差（parallax），锐利的用来遮住火车</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="penguin">
+  <div class="section-header"><span class="section-num">№ 03</span><h2 class="section-name">造一只虚无主义企鹅</h2><span class="section-latin">Creating the nihilistic penguin</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>接下来说说整个项目里我最喜欢的部分：恶搞那只“<a href="https://www.youtube.com/watch?v=O_XehlRTz_U" target="_blank" rel="noopener">虚无主义企鹅</a>”（nihilistic penguin）。它出自 Werner Herzog 的纪录片《在世界尽头相遇》（<em>Encounters at the End of the World</em>）：一只企鹅离开族群，独自朝内陆的群山走去。</p></div><div class="bi-en"><p>Let&#x27;s talk about my favorite part of the entire project: creating a parody of the &quot;<a href="https://www.youtube.com/watch?v=O_XehlRTz_U" target="_blank" rel="noopener">nihilistic penguin</a>&quot;, a scene from Werner Herzog&#x27;s <em>Encounters at the End of the World</em>: one penguin leaves the colony and walks inland, toward the mountains, alone.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我和 Claude 从简单的做起，先弄了一段充满童趣、完全用 SVG 画的动画。有了它，我们才好讨论我到底想要哪种恶搞。</p></div><div class="bi-en"><p>Claude and I started simple, with a childlike animation drawn entirely in SVGs. It allowed us to discuss exactly what kind of parody I wanted.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-12.jpg" alt="Figure 12" loading="lazy"><figcaption><span class="cap-en">Figure 12. The first version, drawn in code.</span><span class="cap-zh">图 12. 第一版，用代码画的。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>等我想要什么基本聊清楚了，我就让 Claude 做一版 CGI，先尽量贴着原片还原，好让我们之后再往里加我的改动。据说，Claude 的做法跟专业视觉特效师（VFX artist）是一个路数：</p></div><div class="bi-en"><p>Once we had a pretty good idea of what I wanted, I asked Claude to create a CGI version that would first mimic the original closely, so that we could add my changes later. I&#x27;m told that Claude did what a VFX artist would do:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ul><li>把整段戏拆成八个镜头，剪切点就卡在原片的镜头分界上。</li><li>逐帧跟踪摄影机，尽力对上手持镜头的每一次摇移、变焦和晃动。</li><li>用代码在 Blender 里搭出了整个世界（惊不惊喜），走的还是“用 Python 操控 Blender”那条路。你看到的一切都在内：雪、山、碎石、企鹅。</li></ul></div><div class="bi-en"><ul><li>It broke the scene down into eight shots, cut on the original&#x27;s shot boundaries.</li><li>It tracked the camera frame by frame and tried to match every pan, zoom, and wobble of the handheld camera.</li><li>It built (surprise, surprise) the world using code in Blender, once again using the &quot;Blender via Python&quot; approach. This includes everything you see - snow, mountains, gravel, penguins.</li></ul></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>它一共渲染了 2,787 帧 640×480 的画面，帧率 23.976 fps，最后得到一段 116 秒的视频。</p></div><div class="bi-en"><p>It rendered 2,787 individual 640×480 frames at 23.976 fps, which resulted in a 116-second long video.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-13.jpg" alt="Figure 13" loading="lazy"><figcaption><span class="cap-en">Figure 13. Claude&#x27;s comparisons of original (left) and the CGI reproduction (right)</span><span class="cap-zh">图 13. Claude 做的逐镜头对比：原片（左）和 CGI 复刻（右）</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>好的恶搞，妙就妙在跟原作几乎一模一样，只动几个小地方：冰面上摆一张放着电脑的桌子；孤独企鹅的去路上横着一排公司旗帜（我待过的每家公司各一面）；再来个傻乎乎的梗，调侃我那个差不多一年才更新一篇的博客。</p></div><div class="bi-en"><p>Any good parody thrives on being pretty close to the original with a few small details changed: a desk with a computer on the ice, a row of corporate flags across the lonely penguin&#x27;s way (one for each place I&#x27;ve worked), or a silly reference to the fact that I have a blog that gets a new post like once a year.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-14.jpg" alt="Figure 14" loading="lazy"><figcaption><span class="cap-en">Figure 14. Oh look, the penguin is turning into an engineer</span><span class="cap-zh">图 14. 哎哟快看，这只企鹅要变成工程师了</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>Claude 的声音设计总体上非常出色，不过旁白一开始用的是几个免费开源模型。能用，但质量差了点意思，所以我注册了一个 ElevenLabs Starter 账号，直接把 API key 给了 Claude。</p></div><div class="bi-en"><p>While Claude was overall excellent at sound design, it initially tried some free open-source models to generate a voice over. It worked but was a little lackluster in terms of quality, so I signed up for an ElevenLabs Starter account and simply gave Claude the API key.</p></div></div>
+</section>
+<section class="section" id="sec-04">
+  <div class="section-header"><span class="section-num">№ 04</span><h2 class="section-name">合成音乐</h2><span class="section-latin">Synthesizing music</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>哦对了，我有没有说过，网站上的三段配乐也是 Claude 从零作曲、合成出来的？它用的（又一次，惊不惊喜！）是 Python：先写乐谱，再写一个合成器引擎。做音乐我<em>一窍不通</em>。我问 Claude 是怎么做的，它说：“Deep Field 是升 C 小调上的六个和弦，每个四小节（C#m(add9)、Amaj7(#11)、F#m9、F#m(add9)/G#、C#m(add9)、B），底下垫着一条 34.6 Hz 的 C# 持续低音（drone）。Late Shift 是 32 小节的 AABA 曲式。”这些话什么意思，我<em>完全不懂</em>，但这不妨碍我用 Rick Rubin 的路子给 Claude 提意见：“这个我喜欢”，或者“不对，再……别那么兴奋”。</p></div><div class="bi-en"><p>Oh, also, did I mention that Claude composed and synthesized three soundtracks on the website from scratch? It used (again, surprise!) Python. It first wrote a score, then a synthesizer engine. I have <em>no idea</em> how to make music. I asked Claude about its approach: &quot;Deep Field is six four-bar chords in C# minor (C#m(add9), Amaj7(#11), F#m9, F#m(add9)/G#, C#m(add9), B) over a C# drone at 34.6 Hz. Late Shift is a 32-bar AABA song form.&quot; I have <em>no idea</em> what any of that means but I was able to give Claude Rick Rubin-style feedback in the form of &quot;I like this&quot; or &quot;No, make it... less excited&quot;.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="not-reading">
+  <div class="section-header"><span class="section-num">№ 05</span><h2 class="section-name">代码，我不读</h2><span class="section-latin">Not reading the code</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>我觉得，很多工程师正在经历一场信仰危机：几十个 Claude 线程同时嗡嗡地干活，那么多代码，我怎么可能读得过来。这话没错：我确实不读代码。我猜，既当过工程师又当过工程经理的人会更容易理解这件事——做经理，你就得想办法在不逐条审查手下每个改动的前提下，把质量立住。怎么做到这一点又不搞微观管理（micromanagement），已经有人写了一本又一本书，而我用的基本上就是同一套办法。两个经典例子：一是要求严格的流程和度量；二是专门派几个 agent 去搞破坏（也就是对抗式 agent，对它们来说，证明代码烂才算成功）。</p></div><div class="bi-en"><p>I think a lot of engineers are experiencing a crisis of faith: If I&#x27;ve got dozens of Claude threads buzzing away at the same time, there&#x27;s no way I&#x27;m reading all that code. Which is true: I&#x27;m not reading the code. I suspect that this is easier to understand for people who&#x27;ve worked both as an engineer and as an engineering manager - as a manager, you have to find ways to establish quality without reviewing every single change your people make. Entire books have been written about how exactly you do that without micromanagement, but I apply roughly the same mechanisms. Two classic examples are demanding rigorous processes and measurements, or tasking individual agents with breaking things (aka adversarial agents who consider their success to prove that the code is bad).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>好几个 QA 线程用无头浏览器一轮又一轮地把网站跑了个遍，往共享文件夹里写了大约 3,000 行问题记录。负责统筹的 Claude 很快就能查清是哪个线程的锅，再把问题转过去。看来在多 Claude 的世界里，可不讲什么“对事不对人”（blameless）。对抗式 agent 揪出来的问题有：标签空白的录像带、没清干净的德语、被卡片挡住却还能点的链接，还有快速换带时出现的竞态（race）。单个 Claude 线程写不出完美的代码，但一整支互相较真的 Claude 舰队，够得上我的标准。</p></div><div class="bi-en"><p>Multiple QA threads drove the site round after round in a headless browser and wrote about 3,000 lines of findings to the shared folder. The coordinating Claude quickly figured out which other thread was at fault and passed the finding on. The multi-Claude world is, as it turns out, not blameless. The adversarial agents found cassettes with blank labels, leftover German, links that stayed clickable behind cards, and a race when you switch tapes quickly. A single Claude thread doesn&#x27;t write perfect code, a fleet of Claudes holding each other accountable meet my bar.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-15.jpg" alt="Figure 15" loading="lazy"><figcaption><span class="cap-en">Figure 15. The debug view during a QA run on an older version of the room.</span><span class="cap-zh">图 15. 对房间的某个旧版本跑 QA 时的调试视图。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">爬山式抠性能（Hill climbing performance）</h3></div><div class="bi-en"><h3 class="sub-heading">Hill climbing performance</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>模型<em>非常</em>擅长爬山式优化（hillclimbing），也就是盯着一个指标一点点往上拱。给线程派一个具体目标，比如帧率、绘制调用（draw call）或阴影绘制次数，就能走出很远。</p></div><div class="bi-en"><p>Models are <em>very</em> good at hillclimbing. Tasking threads with specific targets, like frame rate, draw calls, or shadow draws, gets you very far.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>你可能会想，同一个场景的两个版本看起来是不是差不多，模型应该很难判断。Claude 想了个聪明办法：截图对比，实打实地逐像素算出差异。多换几个角度都这么来一遍，你就有了一套相当靠得住的办法，能确保性能是真提升了，而不是拿画质换来的。</p></div><div class="bi-en"><p>You&#x27;d think that models have a hard time telling whether two versions of a scene look roughly the same. Claude came up with a clever solution - it took comparative screenshots and actually calculated the pixel-by-pixel difference. If you do that from multiple angles, you get a fairly foolproof method of ensuring that the performance gains are real gains and not just quality degradations.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-16.jpg" alt="Figure 16" loading="lazy"><figcaption><span class="cap-en">Figure 16. Claude calculating the visual difference between two versions.</span><span class="cap-zh">图 16. Claude 在计算两个版本之间的画面差异（右侧为放大 16 倍后的差异图）。</span></figcaption></figure>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="closing">
+  <div class="section-header"><span class="section-num">№ 06</span><h2 class="section-name">最后几句心里话</h2><span class="section-latin">Some closing thoughts</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许有人读到这里，心里会隐隐作痛，觉得太不像话了：一个从没吃过苦头学 3D 建模理论、也没下过功夫练手的人，突然就宣称自己在做 3D。这种心情，我想认真对待。我相信你一定能挑出几处质量不高的地方，管它叫 slop（AI 糊弄出来的东西），指出我花 24 小时弄出来的东西，跟别人花几个星期一点点手工打磨的房间差在哪里。</p></div><div class="bi-en"><p>I want to be sensitive to those who might be reading this post with an ache in their heart, feeling like it&#x27;s outrageous that somebody who never went through the pain of learning the theory or practice of 3D modeling suddenly claims they&#x27;re building 3D things. I&#x27;m sure you could find single elements that are low quality and call them slop, pointing out differences between the thing I worked on for 24 hours and a room designed painstakingly by hand over weeks.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>类似的心情，我在工程师那里也没少听到：Electron 让桌面应用开发变容易的时候有过，AI 辅助编程兴起的时候当然更有。我大概就是个水平中等的工程师，但我<em>确实</em>是个职业工程师，做过不少最后送到很多用户手里的东西。放在 2026 年，不用 AI 重做网站，我想都不会想；但有意思的是，我甚至都没去拿 Claude Code 这个专门“写代码用”的工具。我用的就是 Claude。Opus 5.5 加上那套通用的 harness（模型外围的运行框架），根本不用别人告诉它，我们这是在“写代码”。</p></div><div class="bi-en"><p>I&#x27;ve certainly heard similar feelings from engineers, both when Electron made desktop app development easier and obviously during the rise of AI-assisted coding. I&#x27;m probably a fairly median engineer, but I <em>am</em> a professional one - I&#x27;ve worked on plenty of things that made it to many users. In 2026, I wouldn&#x27;t have considered rebuilding my website without AI, but it&#x27;s funny that I didn&#x27;t even reach for Claude Code as a dedicated &quot;for coding&quot; tool. I just used Claude. Opus 5.5 and the generic harness didn&#x27;t need to be told that we&#x27;re &quot;coding&quot; here.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>旧金山现代艺术博物馆（SFMOMA）刚办过一场很棒的 Matisse 展，其中重现了 1905 年那届著名的巴黎秋季沙龙（Salon d&#x27;Automne），当年有位评论家把 Matisse 和他的朋友们贬为“野兽”（wild beasts）。这让我想起比它再早 50 年的那场“摄影？！？！？”风波，同样是围绕巴黎的一届沙龙：1859 年，摄影第一次进入巴黎沙龙，法国诗人 Charles Baudelaire <a href="https://www.metmuseum.org/art/collection/search/270956" target="_blank" rel="noopener">对摄影的点评辣得没人能比</a>。在他眼里，把照片当艺术，明摆着就是艺术堕落的症状。把一道机械工序算作创作，何止是错！简直是威胁法兰西的品味！摄影是“所有想当画家而不得的人的避难所，收容每一个天资太差、或者懒得把功课学完的画家”。</p></div><div class="bi-en"><p>The San Francisco Museum of Modern Art just had a wonderful Matisse exhibit that included a restaging of the famous 1905 Paris Salon d&#x27;Automne, where a critic dismissed Matisse and his friends as &quot;wild beasts.&quot; It reminded me of all the &quot;photography?!?!?&quot; drama 50 years earlier, also around one of the Paris Salons: The French poet Charles Baudelaire <a href="https://www.metmuseum.org/art/collection/search/270956" target="_blank" rel="noopener">had the spiciest takes on photography</a>, which entered the Paris Salon for the first time in 1859. Considering photos as art was, in his eyes, obviously a symptom of artistic decline. Counting a mechanical process as creative was not just wrong! A threat to French taste! Photography is &quot;the refuge of every would-be painter, every painter too ill-endowed or too lazy to complete his studies&quot;.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>也许我就是天资太差，或者太懒，没法从零开始亲手重做整个主页。可我现在坐在这儿，对这个全凭机械之手做出来的新主页，还挺自豪的。我不是法国人，也不敢说自己比谁更有品味——但它跟短短 48 小时前我脑子里的样子一模一样，我都等不及要拿给朋友们看了。</p></div><div class="bi-en"><p>Maybe I am too ill-endowed in skill or too lazy to redesign my entire homepage from scratch. And yet, here I sit, being pretty proud of my new homepage, made entirely through mechanical means. I&#x27;m not French, and I&#x27;m not sure I have more taste than anyone else - but it&#x27;s exactly the way I saw it in my head, a mere 48 hours ago, and I&#x27;m pretty excited to show it to my friends.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Felix Rieseberg（<a href="https://felixrieseberg.com/made-by-mechanical-means/" target="_blank" rel="noopener">博客原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

@@ -1767,6 +1767,30 @@ CONFIGS = [
         },
         "ornament_after": [],
     },
+    {
+        "slug": "made-by-mechanical-means",
+        "zh_file": "全凭机械之手-完整中文版.md",
+        "zh_title": "全凭机械之手",
+        "en_title": "Made by mechanical means",
+        "author": "Felix Rieseberg",
+        "issue_no": "33",
+        "pub_date": "2026-09-27",
+        "source_url": "https://felixrieseberg.com/made-by-mechanical-means/",
+        "source_bar_label": "博客原文",
+        "source_colophon_label": "博客原文",
+        "meta_desc": "Felix Rieseberg 长文双语精读：不跑本地代码、不提 PR，用一个 Claude Project 调度约 60 个线程，在 Blender 里造出 90 年代记者的房间、复刻 Herzog 的企鹅并从零合成配乐，再谈不读代码如何守住质量，以及机械造物算不算创作。",
+        "lede_html": "Blender 不会用，乐理一窍不通，代码也不读——<strong>只管说清想要什么</strong>，约 60 个 Claude 线程在云端把脑海里的房间造了出来。当年摄影也被骂作懒画家的避难所，可这<strong>全凭机械之手</strong>做成的主页，偏偏就是心里想的那个样子。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("brainstorm", "01", "找方向"),
+            2: ("room", "02", "搭房间"),
+            3: ("penguin", "03", "造企鹅"),
+            5: ("not-reading", "05", "不读代码"),
+            6: ("closing", "06", "心里话"),
+        },
+        "ornament_after": [2, 4, 5],
+    },
 ]
 
 if __name__ == "__main__":
