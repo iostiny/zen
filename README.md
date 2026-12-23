@@ -48,6 +48,7 @@
 - [我让 GPT-6.3 Astra 专为单个零件写了一套圆角求解器 · 双语精读](./custom-fillet-solver/) — Plasticity 开发者（@nk）实测对比 SDF 与 Parasolid B-rep 建模短板，让 GPT-6.3 Astra 专为单个变速箱壳体从零写出 8,500 行 C++ 圆角求解器（在目标壳体上实现 92/92、NIST 测试集 63/72），并反思 Agent 时代的 CAD 架构与定制算法经济学，7 节 + 16 组图影（含封面与 2 组动图），中英对照
 - [超级智能正在到来 · 双语精读](./superintelligence-arriving/) — Alexandr Wang 借黎曼猜想被证明回看 o3 攻破 AIME 后的两年跃迁，指出瓶颈早已不在智力、AI 即将全盘自动化 AI 研究，并批判行业「懒人思维」，呼吁跳出默认路径、拒绝将人类社会移交给 AI，8 段短评，中英对照
 - [全凭机械之手 · 双语精读](./made-by-mechanical-means/) — Felix Rieseberg 不跑本地代码、不提 PR，用一个 Claude Project 调度约 60 个线程重做个人主页：在 Blender 里造出 90 年代记者的房间、复刻 Herzog 的“虚无主义企鹅”、从零合成配乐，再谈不读代码如何守住质量、机械造物算不算创作，6 节 16 图，中英对照
+- [我们正在进入软件奇点 · 双语精读](./software-singularity/) — Boris Cherny 用「摩擦」串起机器码、高级语言、提示词三个编程时代，谈 Anthropic 近 100% 代码由 Claude 撰写后的提速实况、长期路线图为何作废，以及造软件比规划软件还快的「软件奇点」，全文 + 5 张原图，中英对照
 
 **信笺 · Letters**
 

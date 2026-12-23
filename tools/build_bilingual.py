@@ -1791,6 +1791,25 @@ CONFIGS = [
         },
         "ornament_after": [2, 4, 5],
     },
+    {
+        "slug": "software-singularity",
+        "zh_file": "我们正在进入软件奇点-完整中文版.md",
+        "zh_title": "我们正在进入软件奇点",
+        "en_title": "We are entering the software singularity",
+        "author": "Boris Cherny",
+        "issue_no": "34",
+        "pub_date": "2026-12-21",
+        "source_url": "https://borischerny.com/ai/2026/12/21/software-singularity.html",
+        "source_bar_label": "博客原文",
+        "source_colophon_label": "博客原文",
+        "meta_desc": "Claude Code 创建者 Boris Cherny 长文双语精读：从机器码、高级语言到提示词，用「摩擦」一条线串起软件编程的三个时代，再谈 Anthropic 内部的提速实况、长期路线图为何作废，以及造软件比规划软件还快的「软件奇点」。",
+        "lede_html": "从机器码到高级语言，再到提示词，造软件的<strong>摩擦</strong>一降再降。等到把软件造出来比把它规划出来还快，卡住我们的就不再是代码，而是<strong>想象力</strong>。",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("essay", "00", "正文"),
+        },
+        "ornament_after": [],
+    },
 ]
 
 if __name__ == "__main__":

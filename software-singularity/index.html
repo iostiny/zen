@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我们正在进入软件奇点 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="Claude Code 创建者 Boris Cherny 长文双语精读：从机器码、高级语言到提示词，用「摩擦」一条线串起软件编程的三个时代，再谈 Anthropic 内部的提速实况、长期路线图为何作废，以及造软件比规划软件还快的「软件奇点」。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#essay"><span class="num">00</span>正文</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>我们正在进入软件奇点</h1>
+    <div class="latin">We are entering the software singularity &middot; Boris Cherny</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 34 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-21</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://borischerny.com/ai/2026/12/21/software-singularity.html" target="_blank" rel="noopener">博客原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+
+
+<p class="lede">
+  从机器码到高级语言，再到提示词，造软件的<strong>摩擦</strong>一降再降。等到把软件造出来比把它规划出来还快，卡住我们的就不再是代码，而是<strong>想象力</strong>。
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="essay">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">正文</h2><span class="section-latin">Full Essay</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>1948 年，软件时代开张。此前几十年，给机器编程靠的是实体的打孔卡和开关；从机器码起，我们开始把虚拟的指令装进计算机内存。接着，第一批高级语言造了出来，往后几十年越做越精巧：从 COBOL 到 Prolog，再到 Python、Haskell、Java，以及夹在中间的各门各派。到了今天，我们写的是提示词（prompt），源代码由模型照着去生成。</p></div><div class="bi-en"><p>In 1948, the era of software began. Starting with machine code, we began to program by loading virtual instructions into a computer’s memory rather than using physical punch cards and switches as we had done in the decades prior. We then built the first high level languages. These increased in sophistication over the coming decades: from COBOL, to Prolog, to Python and Haskell and Java and every language family in between. Now, we write prompts that the model uses to generate source code.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>要是按语言把<a href="https://claude.ai/code/cshk_01VZTty4Yxz4ZChr33PmboDWT8MSEt2pkYuJSayKAV7jby" target="_blank" rel="noopener">天底下的程序都画到一张图上</a>，就能比一比：同一个程序，在不同年代要写多少代码才表达得出来。横轴是每门语言问世的年份。</p></div><div class="bi-en"><p>If we <a href="https://claude.ai/code/cshk_01VZTty4Yxz4ZChr33PmboDWT8MSEt2pkYuJSayKAV7jby" target="_blank" rel="noopener">plot the universe of programs</a> by language, we can compare how much code it takes to represent a given program over time. The x-axis represents the year the language was introduced.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. Chart of how many characters it takes to express the universe of programs over time</span><span class="cap-zh">图 1. 表达同样一批程序要敲多少个字符，随年代的变化。纵轴是每个程序的字符数（对数刻度），最左边的黑点是机器码和汇编，最右边的橙点是提示词</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>我把这个东西叫<em>摩擦</em>（friction），经济学家可能会叫它<em>交易成本</em>（transaction cost）：从人想要一样东西，到机器真把它做出来，中间白白耗掉的那部分力气。拿字符数来衡量它，并不算严丝合缝，但透过这个角度看过去，软件编程清清楚楚分成三个时代：</p></div><div class="bi-en"><p>This is an imperfect proxy for what I call <em>friction</em>, or economists might call <em>transaction cost</em>: the overhead between what a person wants and a machine doing it. Looking at it through this lens, there are three distinct eras of software programming:</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><ol><li>机器码与汇编（1948–1957）</li><li>高级语言（1957–2024）</li><li>给 AI 写提示词（2024 年至今）</li></ol></div><div class="bi-en"><ol><li>Machine code and assembly (1948–1957)</li><li>High level languages (1957–2024)</li><li>Prompting AI (2024–present)</li></ol></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>比起计算机硬件认的那堆 0 和 1，高级语言离英语更近。从汇编一路走过来的人，会发现凭空变出一个程序的摩擦降了一个数量级：写出能跑的软件，键盘敲得少了，需要的专门训练和领域功底也少了。一部分苦活甩给了编译器，程序员的产出就上去了；抽象层次一高，门槛跟着降低，更多人进得了这一行。于是，程序员越来越抢手，世上的软件量像吹气球一样膨胀，反过来又让人更容易想到拿软件去解决五花八门的问题。用了大半个世纪，软件从一门主要服务于政府和科研的小众技术，长成了现代生活大半的底座：交通、金融、医疗、商业、娱乐，处处靠它撑着。可即便如此，能用软件解决的问题，绝大多数还是没人去解决，因为全世界的程序员终究太少。很多时候，就是成本太高，划不来。</p></div><div class="bi-en"><p>High level languages were closer to English than to the ones-and-zeros of computer hardware. Coming from Assembly, the friction it cost to will a program into existence dropped by an order of magnitude: not only did it take less keystrokes to build working software, but it also required less specialized education and domain expertise. By offloading some of the hard work to the compiler, programmers became more productive. At the same time, the higher level of abstraction made the field accessible to more people. This increased the demand for programmers and ballooned the volume of software in the world, in turn making it easier to reach for software as the solution to a much broader set of problems. Over the better part of a century, software grew from being a niche technology focused on government and research, to becoming something that powers most of modern life, from transportation, to finance, to health care, commerce, and entertainment. And yet, the vast majority of problems that could be solved with software were not, because there were still relatively few programmers in the world. Much of the time, the cost was simply too high to be worth it.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. How many people in the world can program, over time, visualized as planets</span><span class="cap-zh">图 2. 把各个年代会写软件的人数画成星球：1955 年写机器码和汇编的有 1,200 人，小得只剩一个点；2025 年用高级语言的有 4,700 万人；而靠提示词，潜在人数是 83 亿</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>几年前，摩擦<em>又一次</em>开始往下掉，又是一个数量级：大语言模型（LLM）强到了一定程度，我们不必再手写源代码，写提示词就能造出程序。而且它还在接着掉：今天写一个程序要费的提示词，比一年前又少了。模型能独自做完多长的任务，按熟练人类所需的工时来算，2025 年 3 月是<a href="https://arxiv.org/html/2503.14499v1" target="_blank" rel="noopener">五十分钟上下</a>，如今<a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener">大约是三四十个小时</a>，实际用起来往往还要长得多。我们从硬件走到机器码，从机器码走到高级语言，再走到 Agent，现在又走到了<a href="https://code.claude.com/docs/en/claude-projects" target="_blank" rel="noopener">Agent 管 Agent</a>。</p></div><div class="bi-en"><p>A few years ago, friction began to drop <em>again</em>, by another order of magnitude, as LLMs became powerful enough to enable us to create programs through prompting rather than writing source code by hand. The friction continues to drop: it takes less prompting to write a program today than it did a year ago. The length of task a model can finish on its own, measured in skilled human time, was <a href="https://arxiv.org/html/2503.14499v1" target="_blank" rel="noopener">about fifty minutes</a> in March 2025 and is now <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/" target="_blank" rel="noopener">roughly thirty to forty hours</a>, and often significantly longer in practice. We have gone from hardware, to machine code, to high level languages, to agents, to <a href="https://code.claude.com/docs/en/claude-projects" target="_blank" rel="noopener">agents managing agents</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>模型写代码的本事越来越好，整个行业里由它们写的代码，占比也就越来越高。2025 年 2 月 Claude Code 刚发布那会儿，Anthropic 合并的代码里，Claude 写的只占百分之几。十五个月后，超过了 80%。今天已经接近 <a href="https://www.youtube.com/watch?v=Ghu6Od2nCuA" target="_blank" rel="noopener">100%</a>，我自己也有一年多没亲手写过一行代码了。在 Google，新代码里由 AI 写的份额，大约一年半就<a href="https://www.semafor.com/article/04/24/2026/google-ceo-says-75-of-companys-new-code-is-ai-generated" target="_blank" rel="noopener">翻到三倍，占到了四分之三</a>。让 LLM 写更多的代码，在<a href="https://techcrunch.com/2026/02/12/spotify-says-its-best-developers-havent-written-a-line-of-code-since-december-thanks-to-ai/" target="_blank" rel="noopener">全</a><a href="https://www.fool.com/earnings/call-transcripts/2026/05/05/shopify-shop-q1-2026-earnings-transcript/" target="_blank" rel="noopener">行业</a><a href="https://techcrunch.com/2026/05/08/airbnb-says-ai-now-writes-60-of-its-new-code/" target="_blank" rel="noopener">已经</a><a href="https://www.carscoops.com/2026/04/gm-ai-autonomy-code/" target="_blank" rel="noopener">越来越</a><a href="https://cointelegraph.com/news/over-95-of-coinbases-code-is-now-written-with-ai" target="_blank" rel="noopener">常见</a>。</p></div><div class="bi-en"><p>Models are becoming better at writing code, and as a result, they are writing an increasing percentage of the code across the industry. When Claude Code launched in February 2025, Claude wrote a low single-digit percentage of the code merged at Anthropic. Fifteen months later, it wrote more than 80%. Today it’s nearly <a href="https://www.youtube.com/watch?v=Ghu6Od2nCuA" target="_blank" rel="noopener">100%</a>, and I haven’t written a line by hand in over a year. At Google, the share of new code written by AI <a href="https://www.semafor.com/article/04/24/2026/google-ceo-says-75-of-companys-new-code-is-ai-generated" target="_blank" rel="noopener">tripled, to three-quarters</a>, in about a year and a half. LLMs writing more of the code has become <a href="https://techcrunch.com/2026/02/12/spotify-says-its-best-developers-havent-written-a-line-of-code-since-december-thanks-to-ai/" target="_blank" rel="noopener">increasingly</a> <a href="https://www.fool.com/earnings/call-transcripts/2026/05/05/shopify-shop-q1-2026-earnings-transcript/" target="_blank" rel="noopener">common</a> <a href="https://techcrunch.com/2026/05/08/airbnb-says-ai-now-writes-60-of-its-new-code/" target="_blank" rel="noopener">across</a> <a href="https://www.carscoops.com/2026/04/gm-ai-autonomy-code/" target="_blank" rel="noopener">the</a> <a href="https://cointelegraph.com/news/over-95-of-coinbases-code-is-now-written-with-ai" target="_blank" rel="noopener">industry</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>写代码的摩擦小了，软件开发的步子自然就快了。在 Anthropic，如今一个产品工程师的产出，抵得上几年前的 <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm#:~:text=the%20preceding%20quarter.-,Operating,-Efficiency" target="_blank" rel="noopener">10 到 100 个</a>工程师，而且产出增长的速度本身还在加快（这里说的加速，指的不是<a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">模型研究</a>，而是我们给自己、给客户做产品的速度）。代码越写越多，流到线上的缺陷反倒<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">大幅减少</a>，可靠性和性能也跟着变好。过去一年里，我们很多人已经不再亲手写代码、调 bug、做优化；把代码一路护送到生产环境的那套流程，也越来越多地交给了自动化。Claude Code 是用 Claude 写的，我们把代码发布到生产环境的那套工具，也是。</p></div><div class="bi-en"><p>As the friction to write code declines, so the pace of software development accelerates. At Anthropic, the output of one product engineer is what the output of <a href="https://www.sec.gov/Archives/edgar/data/2130357/000162828026068676/anthropicpbc-sx1ax1.htm#:~:text=the%20preceding%20quarter.-,Operating,-Efficiency" target="_blank" rel="noopener">10-100</a> engineers used to be a couple of years ago, and the rate of increase in output is itself accelerating (this is not a statement about acceleration in <a href="https://www.anthropic.com/institute/recursive-self-improvement" target="_blank" rel="noopener">model research</a>, but rather the pace of development of the products that we build for ourselves and for customers). And even as we produce more code, shipped defects have <a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener">decreased substantially</a>, and reliability and performance have improved as a result. Over the last year, many of us have stopped manually writing, debugging, and optimizing code; we have also increasingly automated the process of shepherding code to production. Claude Code is written using Claude, as is our tooling for releasing code to production.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>走到这一步，路并不是笔直的。今年 3 月，我发布的一个改动带了 bug，<a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener">害得 Claude 健忘了</a>两个星期，而我们手里所有的人工检查和自动检查，它全都混了过去。事后我们把全部代码摆在眼前，重放了一遍当时的评审：Opus 4.6 还是没看出来，十周后发布的 Opus 4.7 抓住了。从高级语言走到提示词，这样的跟头我栽过很多次；每一次失败，我都当成一个测试用例，拿来细看、反复改，再把解法做成自动化，让它别再犯第二回。</p></div><div class="bi-en"><p>Getting there was not a straight path. In March I shipped a bug that <a href="https://www.anthropic.com/engineering/april-23-postmortem" target="_blank" rel="noopener">made Claude forgetful</a> for two weeks, a change that made it past every human and automated check we had. When we replayed the review afterward with all of the code in view, Opus 4.6 still missed it, and Opus 4.7, released ten weeks later, caught it. I have experienced many such mistakes on the road from high level languages to prompting; each failure is a test case that I examine, iterate on, and automate the solution for so that it does not happen again.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.png" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Speech, then printing press, then software, then AI</span><span class="cap-zh">图 3. 先有语言，再有印刷机，然后是软件，如今是 AI：同样是一个人，头顶撑开的枝丫一代比一代繁茂</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>产品开发能提速，一部分靠的是反复找瓶颈、拆瓶颈：<a href="https://claude.com/product/design" target="_blank" rel="noopener">设计</a>、<a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">编码</a>、<a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code" target="_blank" rel="noopener">权限确认</a>、<a href="https://claude.com/product/code-review" target="_blank" rel="noopener">代码评审</a>、<a href="https://code.claude.com/docs/en/approvals" target="_blank" rel="noopener">合并代码</a>、<a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code" target="_blank" rel="noopener">安全评审</a>，还有其他环节，一个一个来。我们的基础设施本身就是用代码写的，所以模型等于加了两道杠杆：代码是它写的，基础设施也被它改得更好，代码送到用户手里就更快、更便宜。提速还有很大一块来自文化：在 Anthropic，每个人都可以放手去试新点子，可以主动提出并扛下一大块产品、一整条业务线，干活时也没多少没必要的繁文缛节和官僚流程。结果就是，一个人能扛的摊子越铺越大：过去要几十上百个工程师才撑得起的产品和功能，现在常常一两个人就包了。一些极小的团队，有时就一两个人，正在造新的<a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">编程语言</a>、<a href="https://github.com/senko/swb" target="_blank" rel="noopener">浏览器</a>和<a href="https://omarchy.org/" target="_blank" rel="noopener">操作系统</a>（这几样，都属于我们这个行业造过的最复杂的软件）。在越来越多的领域里，我们得不停地去找更难的题，才够模型做。</p></div><div class="bi-en"><p>The acceleration in product development is driven partly by repeatedly identifying and resolving bottlenecks across <a href="https://claude.com/product/design" target="_blank" rel="noopener">design</a>, <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">coding</a>, <a href="https://claude.com/resources/articles/auto-mode-default-in-claude-code" target="_blank" rel="noopener">permission prompts</a>, <a href="https://claude.com/product/code-review" target="_blank" rel="noopener">code review</a>, <a href="https://code.claude.com/docs/en/approvals" target="_blank" rel="noopener">merging code</a>, <a href="https://support.claude.com/en/articles/11932705-automated-security-reviews-in-claude-code" target="_blank" rel="noopener">security review</a>, and other processes. Because our infrastructure is expressed in code, the model is double-leveraged: it both writes the code, and makes it even faster and cheaper to deliver that code to users via better infrastructure. Much of the speed-up is also cultural: at Anthropic, individuals are empowered to experiment with new ideas, to propose and own large product areas and business lines, and to do their work with little unnecessary red tape and bureaucracy. As a result, the scope of work that a single person owns is rapidly expanding: it is often the case that one or two engineers own products and features that previously would have required dozens or hundreds of engineers. Very small teams, sometimes just one or two people, are building new <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">programming languages</a>, <a href="https://github.com/senko/swb" target="_blank" rel="noopener">browsers</a>, and <a href="https://omarchy.org/" target="_blank" rel="noopener">operating systems</a> (these are some of the most complex kinds of software we have built, as an industry). In a growing number of domains, we have to keep finding harder problems to give the model.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>造软件的摩擦越小，干完一件活的时间就缩得越厉害。以前我做的软件项目，工期都是按周、按月、按年算的。大型新产品、重大的基础设施迁移、全新的系统，有时要成百上千个工程师干上好多年。现在，要拖这么久的项目已经少之又少。从前几百个工程师干几年的事，如今几个工程师<a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener">几个月</a>就能拿下。从一个点子到上线，距离还在不断缩短。我自己的工作是这样，同事的工作是这样，跟朋友、<a href="https://www.salesforce.com/news/stories/how-engineering-became-agentic/" target="_blank" rel="noopener">客户</a>和 <a href="https://claude.com/office-hours" target="_blank" rel="noopener">CTO 们</a>聊天，听到的也是这样。</p></div><div class="bi-en"><p>As building software hits less friction, the time it takes to complete work is collapsing. In the past, I worked on software projects that were measured in weeks, months, and years. Large new products, major infrastructure migrations and new systems – these sometimes took hundreds or thousands of engineers many years to complete. Now, it is vanishingly rare for a project to take this long. What took hundreds of engineers several years now takes a handful of engineers a few <a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener">months</a>. The distance from idea to production continues to shrink. I see this in my own work, my colleagues’ work, and hear this in conversations with friends, <a href="https://www.salesforce.com/news/stories/how-engineering-became-agentic/" target="_blank" rel="noopener">customers</a>, and <a href="https://claude.com/office-hours" target="_blank" rel="noopener">CTOs</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>例外当然还有：有些大型基础设施项目，照样要做上好几个月；影响大批用户的重大产品改动，或者要很多团队一起配合的事，也还是快不起来。多数时候，拖后腿的是跟非工程部门、别的团队和别的组织之间的协调，或者公司自己的流程。也有些时候，要让模型写出正确的代码、搭出前后自洽的系统、做出真正好用的产品，还得靠人花大力气去掌舵。这一点我自己也很头疼，不过我估计，用不了多久，更先进的模型就会让情况好转。</p></div><div class="bi-en"><p>There are still exceptions: some large infrastructure projects continue to take many months to complete; significant product changes impacting many users, or requiring coordination across many teams, can still take a long time. In most cases the slowdown is caused by coordination with non-engineering functions, other teams and organizations, or a company’s own processes. In some cases, it still requires significant human effort to steer the model to produce the correct code and coherent systems and usable products – this is something that I struggle with, and expect will soon be improved by more advanced models.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-04.png" alt="Figure 4" loading="lazy"><figcaption><span class="cap-en">Figure 4. Approaching an event horizon</span><span class="cap-zh">图 4. 逼近事件视界（event horizon，黑洞的边界，越过它就再也看不见里面、也回不了头）</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>往前看，越来越看不清了。刚组建 Claude Code 团队的时候，我们会做六个月的路线图，标好产品要往哪儿走。第一份路线图上的事，花了 4 到 6 个月才做完；第二份花了 2 到 3 个月；再往后，一个月就做完了。后来我们干脆不做长期路线图了，把心思放在改进<em>流程</em>上：怎么迭代，怎么想清楚下一步该做什么。我们整个团队先定一个目标，商量好共同的打法，至于怎么走到那儿，就交给每个人和各个小组自己定。我越来越觉得，做软件的大头已经不在写代码了，而在<em>说清楚</em>（articulate）到底该做什么：产品要解决什么问题，系统的整体设计是什么样，用什么流程去验证那些假设。这几样一旦讲明白，执行就交给 Claude，我们接着去琢磨下一个大点子。</p></div><div class="bi-en"><p>It is becoming harder to see ahead. When I started the Claude Code team, we built six-month roadmaps to plot the course for where the product is going. Our first roadmap took 4-6 months to complete; the one after took 2-3 months; then one month; we have since given up on long-term roadmapping, and instead focus on improving our <em>process</em> for iterating and figuring out what to build next. As a team we set a goal, agree on a shared approach, then we leave it up to individuals and sub-teams to decide how to get there. I am increasingly finding that most of the work it takes to build software is no longer the coding; rather, it is <em>articulating</em> what should be built: the product problem, the high level system design, the process for verifying assumptions. Once we can clearly state these, we hand off execution to Claude to build while we dream up the next big idea.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我常常问自己：未来的软件会长什么样？想象一下，你要跟 1950 年的程序员解释什么是 Chromium，或者跟 70 年代的游戏开发者解释什么是《侠盗猎车手》（Grand Theft Auto）。那时候抽象的台阶还没垒到那么高，做软件又是件又慢又磨人的事，这么大规模的应用，人们很难想象得出来，更别说想到市场会抢着要更多的互联网应用和家用电子游戏了。我也会想，该怎么跟我爷爷解释：他是六七十年代的程序员，而现在，靠写提示词，不是工程师的人也能一眨眼就写出自己想要的软件。我们顺着抽象的梯子一级级往上爬，如今又有了一门更高级的语言来表达代码，而它居然就是英语（或者日语、西班牙语……）！放在几十年前，这两件事听着肯定都像天方夜谭。那么，十年后会有什么东西，是今天的我们听了也觉得不可能的？</p></div><div class="bi-en"><p>I often find myself asking what the software of the future will look like. Imagine explaining Chromium to a programmer in 1950, or Grand Theft Auto to a game developer in the 1970s – because the level of abstraction had not yet been built up enough, and because creating software was a slow and tedious process, it was hard to imagine large-scale applications like these, let alone the market demanding more internet applications and home video games. I also think about explaining to my grandfather – a programmer in the 60’s and 70’s – how prompting now makes it possible for non-engineers to write the software of their choosing in the blink of an eye. As we’ve moved up the abstraction ladder, we have a new higher level language to express code, and it turns out that it’s English (or Japanese, or Spanish, …)! Both of these ideas must have sounded impossible a few decades ago. What will exist a decade from now that sounds impossible to us today?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>当程序员，很容易一头扎进每天的琐事里出不来。可退后一步看，过去这两年其实是一次相变（phase shift）。一个小团队，能干的活多了一个数量级，速度也快了一个数量级，啃的还是最硬的那种软件项目；搁在以前，团队太小，或者学历、经验不对口，这种项目你连边都摸不着。前方越来越难看清，因为等我们想象得出来的时候，直接就能把它造出来了。每一天我都觉得，卡住我的已经不再是代码，而是我自己还能不能想出下一步。</p></div><div class="bi-en"><p>It is easy to get caught up in the day-to-day as a programmer, but stepping back, the last couple of years have represented a phase shift. A small team can do an order of magnitude more work, an order of magnitude faster, tackling the hardest possible software projects that in the past were inaccessible if your team was too small, or if you didn’t have the right education or experience. It is becoming harder and harder to see what is ahead because by the time we can imagine it, we can simply build it. Every day, it feels like the limit is no longer the code – it is my own ability to imagine what’s next.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我们正在进入软件奇点（software singularity）：到了这个点，把软件造出来，比把它规划出来还快。跟 <a href="https://gwern.net/doc/ai/1966-good.pdf" target="_blank" rel="noopener">Good</a>、<a href="https://edoras.sdsu.edu/~vinge/misc/singularity.html" target="_blank" rel="noopener">Vinge</a>、<a href="https://www.thekurzweillibrary.com/images/SingularityisNear_Chapter1.pdf" target="_blank" rel="noopener">Kurzweil</a> 和 <a href="https://spectrum.ieee.org/economics-of-the-singularity" target="_blank" rel="noopener">Hanson</a> 说的那个奇点相比，这个概念要窄一些。它不要求机器比我们聪明，只要求机器把点子变成能用的软件，比我们决定下一步做什么还快。而它也许正是第一份证据，说明一场更普遍的奇点正在成形。</p></div><div class="bi-en"><p>We are entering the software singularity: the point at which software becomes faster to build than to plan. It is a narrower idea than the singularity of <a href="https://gwern.net/doc/ai/1966-good.pdf" target="_blank" rel="noopener">Good</a>, <a href="https://edoras.sdsu.edu/~vinge/misc/singularity.html" target="_blank" rel="noopener">Vinge</a>, <a href="https://www.thekurzweillibrary.com/images/SingularityisNear_Chapter1.pdf" target="_blank" rel="noopener">Kurzweil</a>, and <a href="https://spectrum.ieee.org/economics-of-the-singularity" target="_blank" rel="noopener">Hanson</a>. It doesn’t require machines smarter than we are, only ones that can turn an idea into working software faster than we can decide what comes next. And perhaps, it is the first evidence of a general singularity in the making.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>接下来会怎样？这要看我们每一个人。</p></div><div class="bi-en"><p>What comes next? That is up to all of us.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-05.png" alt="Figure 5" loading="lazy"><figcaption><span class="cap-en">Figure 5. A prompt, waiting for input</span><span class="cap-zh">图 5. 一个命令行提示符，光标停在那里，等你输入（原图无图注）</span></figcaption></figure>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Boris Cherny（<a href="https://borischerny.com/ai/2026/12/21/software-singularity.html" target="_blank" rel="noopener">博客原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>
