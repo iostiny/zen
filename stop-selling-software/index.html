@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>别再卖软件了 · 双语精读 · iostiny / zen</title>
+<meta name="description" content="RevenueCat CEO Jacob Eiting 长文双语精读：写代码的成本跌了几个数量级，新 App 井喷，摊到每款 App 头上的消费却在变少。纯软件的定价权正在归零，生意该转向网络效应、掀桌子、品牌、锁定、独占资源与卓越运营这六种优势。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:       #ece8df;
+  --paper-light: #f4f1e8;
+  --paper-card:  #f2eee5;
+  --ink:         #1f1f1f;
+  --ink-deep:    #0e0e0e;
+  --ink-soft:    #5e5a52;
+  --ink-faint:   #8d8a82;
+  --rule:        #bab5a8;
+  --rule-soft:   #d4d0c4;
+  --accent:      #5e7548;
+  --accent-soft: #8aa370;
+  --ember:       #a08856;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', Georgia, 'Songti SC', serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.85;
+  font-size: 16px;
+  padding: 36px 28px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  background-image: radial-gradient(rgba(30, 30, 30, 0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Masthead 报头 ========== */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0 18px;
+  border-top: 3px double var(--ink-deep);
+  border-bottom: 1px solid var(--ink-deep);
+  position: relative;
+  margin-bottom: 24px;
+}
+.masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.masthead-left h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 2.55rem;
+  font-weight: 900;
+  color: var(--ink-deep);
+  letter-spacing: 1.5px;
+  line-height: 1.15;
+}
+.masthead-left .latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  margin-top: 6px;
+  letter-spacing: 0.3px;
+}
+.masthead-right {
+  text-align: right;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.masthead-right .vol { font-style: italic; font-size: 1rem; color: var(--accent); }
+.masthead-right .by { color: var(--ink); margin-top: 4px; font-weight: 500; }
+.masthead-right .by a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.masthead-right .by a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.masthead-right .date { color: var(--ink-faint); margin-top: 2px; font-size: 0.85rem; }
+
+/* ========== Sticky Reading Mode Bar ========== */
+.reading-bar {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 10px 18px;
+  margin-bottom: 36px;
+  background: rgba(242, 238, 229, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--rule-soft);
+}
+.mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mode-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+  margin-right: 6px;
+}
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 4px 10px;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.mode-btn:hover { color: var(--ink-deep); }
+.mode-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+.bar-links a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bar-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.bar-links .sep { color: var(--rule); }
+
+/* ========== Cover & Lede ========== */
+.cover-wrap {
+  margin: 0 auto 40px;
+  max-width: 820px;
+  text-align: center;
+}
+.cover-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-card);
+  padding: 8px;
+  cursor: zoom-in;
+}
+.cover-wrap figcaption {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+.cover-wrap .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-faint);
+}
+.cover-wrap .cap-zh { display: block; margin-top: 2px; }
+
+.lede {
+  max-width: 740px;
+  margin: 24px auto 48px;
+  text-align: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  line-height: 1.95;
+  font-style: italic;
+  padding: 0 24px;
+}
+.lede::before, .lede::after {
+  content: '';
+  display: block;
+  width: 60px; height: 1px;
+  background: var(--rule);
+  margin: 14px auto;
+}
+.lede strong {
+  color: var(--ink-deep);
+  font-style: normal;
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+
+/* ========== Section 章节 ========== */
+.section {
+  margin-bottom: 64px;
+  scroll-margin-top: 76px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--ink-deep);
+  margin-bottom: 26px;
+  position: relative;
+}
+.section-header::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: 0; right: 0;
+  height: 1px;
+  background: var(--ink-deep);
+}
+.section-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+.section-name {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  color: var(--ink-deep);
+  letter-spacing: 1px;
+  line-height: 1.35;
+}
+.section-latin {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ========== Bilingual Content Rows ========== */
+.bi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 12px 14px;
+  margin: 0 -14px 6px;
+  border-radius: 2px;
+  transition: background-color 0.16s ease;
+}
+.bi-row:hover { background: rgba(242, 238, 229, 0.72); }
+
+.bi-zh {
+  min-width: 0;
+  padding-right: 28px;
+  border-right: 1px dashed var(--rule-soft);
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: var(--ink);
+}
+.bi-en {
+  min-width: 0;
+  padding-left: 28px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  line-height: 1.72;
+  color: var(--ink-soft);
+  transition: color 0.16s ease;
+}
+.bi-row:hover .bi-en { color: var(--ink); }
+
+.bi-zh p, .bi-en p { margin-bottom: 10px; }
+.bi-zh p:last-child, .bi-en p:last-child { margin-bottom: 0; }
+
+/* 着重号仅用于中文 strong，英文保留传统衬线加粗 */
+.bi-zh strong {
+  color: var(--ink-deep);
+  font-weight: 600;
+  text-emphasis: filled var(--accent);
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled var(--accent);
+  -webkit-text-emphasis-position: under;
+}
+.bi-en strong {
+  color: var(--ink-deep);
+  font-weight: 700;
+}
+.bi-zh em { font-style: italic; color: var(--ink-soft); }
+.bi-en em { font-style: italic; }
+
+.bi-zh a, .bi-en a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+  transition: color 0.15s, border-color 0.15s;
+}
+.bi-zh a:hover, .bi-en a:hover { color: var(--ember); border-bottom-color: var(--ember); }
+
+.term-code {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.sub-heading {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 700;
+  font-size: 1.12rem;
+  color: var(--ink-deep);
+  padding: 10px 0 6px;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 12px;
+}
+.bi-en .sub-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ink-deep);
+}
+
+.bi-zh ul, .bi-zh ol, .bi-en ul, .bi-en ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.bi-zh li, .bi-en li { margin-bottom: 8px; }
+.bi-zh li:last-child, .bi-en li:last-child { margin-bottom: 0; }
+.bi-zh li::marker, .bi-en li::marker { color: var(--accent); }
+
+.bi-zh blockquote, .bi-en blockquote {
+  border-left: 2px solid var(--accent-soft);
+  padding: 6px 0 6px 18px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.bi-zh blockquote cite, .bi-en blockquote cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 0.9rem;
+  color: var(--ink-faint);
+}
+
+.code-block {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 2px;
+  padding: 12px 14px;
+  margin: 4px 0;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+}
+.code-block code { font-family: inherit; }
+.bi-code-single {
+  margin: 14px auto 18px;
+  max-width: 820px;
+}
+body[data-mode="stack"] .bi-code-single { max-width: 760px; }
+body[data-mode="zh"] .bi-code-single,
+body[data-mode="en"] .bi-code-single { max-width: 740px; }
+
+.fn-ref a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.82rem;
+  color: var(--accent);
+  border-bottom: none;
+  margin-left: 2px;
+}
+
+/* ========== Figures 原图装裱 ========== */
+.bi-figure {
+  margin: 26px auto 30px;
+  max-width: 820px;
+  background: var(--paper-card);
+  border: 1px solid var(--rule-soft);
+  padding: 16px 18px 14px;
+  text-align: center;
+}
+.bi-figure img,
+.bi-figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+.bi-figure img { cursor: zoom-in; }
+.bi-figure figcaption {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-soft);
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.bi-figure .cap-en {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.bi-figure .cap-zh {
+  display: block;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink);
+}
+
+/* ========== Mode Switching States ========== */
+body[data-mode="stack"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  background: rgba(242, 238, 229, 0.45);
+  border: 1px solid transparent;
+}
+body[data-mode="stack"] .bi-row:hover {
+  background: var(--paper-card);
+  border-color: var(--rule-soft);
+}
+body[data-mode="stack"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  padding-bottom: 10px;
+}
+body[data-mode="stack"] .bi-en {
+  padding-left: 14px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 1.05rem;
+}
+
+body[data-mode="zh"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="zh"] .bi-zh {
+  padding-right: 0;
+  border-right: none;
+  font-size: 1.02rem;
+  line-height: 1.95;
+}
+body[data-mode="zh"] .bi-en { display: none; }
+body[data-mode="zh"] .section-header,
+body[data-mode="zh"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="zh"] .bi-figure { max-width: 740px; }
+
+body[data-mode="en"] .bi-row {
+  grid-template-columns: 1fr;
+  max-width: 740px;
+  margin: 0 auto 6px;
+  padding: 8px 12px;
+}
+body[data-mode="en"] .bi-zh { display: none; }
+body[data-mode="en"] .bi-en {
+  padding-left: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+body[data-mode="en"] .section-header,
+body[data-mode="en"] .footnotes { max-width: 740px; margin-left: auto; margin-right: auto; }
+body[data-mode="en"] .section-name { display: none; }
+body[data-mode="en"] .section-latin { font-size: 1.55rem; color: var(--ink-deep); font-style: normal; font-weight: 600; }
+body[data-mode="en"] .bi-figure { max-width: 740px; }
+
+/* ========== Footnotes ========== */
+.footnotes {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+.footnotes-title {
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-style: italic;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.footnotes p { margin-bottom: 6px; }
+.footnotes a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-soft);
+}
+
+/* ========== Ornament 章节间分隔 ========== */
+.ornament {
+  margin: 0 auto 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rule);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+.ornament::before, .ornament::after {
+  content: '';
+  width: 96px;
+  height: 1px;
+  background: var(--rule);
+}
+.ornament span { font-size: 1.15rem; color: var(--accent); }
+
+/* ========== TOC 浮动锚 ========== */
+.toc {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 15;
+  padding: 14px 10px;
+  background: rgba(246, 241, 231, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--rule-soft);
+  border-radius: 2px;
+}
+.toc a {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  text-align: center;
+  letter-spacing: 1px;
+  transition: color 0.15s;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--accent);
+  writing-mode: horizontal-tb;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ========== Lightbox 原图放大 ========== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: rgba(20, 19, 17, 0.88);
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  background: var(--paper-light);
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== Colophon ========== */
+.colophon {
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 3px double var(--ink-deep);
+  font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-align: center;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+.colophon a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.15s, border-color 0.15s;
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.colophon .sep { margin: 0 8px; color: var(--rule); }
+
+/* ========== Responsive ========== */
+@media (max-width: 1260px) {
+  .toc { display: none; }
+}
+@media (max-width: 860px) {
+  body { padding: 24px 16px 48px; background-size: 18px 18px; }
+  .masthead { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 0 14px; }
+  .masthead-right { text-align: left; }
+  .masthead-left h1 { font-size: 1.95rem; letter-spacing: 1px; }
+  .bi-row {
+    grid-template-columns: 1fr;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    background: rgba(242, 238, 229, 0.48);
+  }
+  .bi-zh { padding-right: 0; border-right: none; padding-bottom: 10px; }
+  .bi-en { padding-left: 12px; border-left: 2px solid var(--rule-soft); font-size: 1.04rem; }
+  .section-name { font-size: 1.32rem; }
+  .reading-bar { top: 8px; padding: 8px 12px; }
+  .mode-label { display: none; }
+}
+
+@media print {
+  body { background: white; padding: 0; max-width: 100%; }
+  .reading-bar, .toc, .lightbox { display: none !important; }
+  .bi-figure { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body data-mode="side">
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#overview"><span class="num">00</span>引言</a>
+  <a href="#powers"><span class="num">01</span>六种优势</a>
+  <a href="#stop-selling"><span class="num">02</span>别卖软件</a>
+</nav>
+
+<!-- ============== Masthead ============== -->
+<header class="masthead">
+  <div class="masthead-left">
+    <h1>别再卖软件了</h1>
+    <div class="latin">Stop Selling Software &middot; Jacob Eiting</div>
+  </div>
+  <div class="masthead-right">
+    <div class="vol">特辑 № 35 &middot; 双语精读</div>
+    <div class="by"><a href="../">iostiny / zen</a></div>
+    <div class="date">2026-12-21</div>
+  </div>
+</header>
+
+<!-- ============== Reading Mode Bar ============== -->
+<div class="reading-bar" role="toolbar" aria-label="阅读模式切换">
+  <div class="mode-tabs">
+    <span class="mode-label">View</span>
+    <button class="mode-btn active" data-target="side" title="快捷键 1">并排对照</button>
+    <button class="mode-btn" data-target="stack" title="快捷键 2">上下对照</button>
+    <button class="mode-btn" data-target="zh" title="快捷键 3">纯中文</button>
+    <button class="mode-btn" data-target="en" title="快捷键 4">纯英文</button>
+  </div>
+  <div class="bar-links">
+    <a href="../">&larr; 返回 zen</a>
+    <span class="sep">&middot;</span>
+    <a href="https://x.com/jeiting/status/2135076783011815555" target="_blank" rel="noopener">X 原文 &nearr;</a>
+  </div>
+</div>
+
+<!-- ============== Cover & Lede ============== -->
+<figure class="cover-wrap"><img src="./zh/figures/cover.jpg" alt="Cover" loading="lazy"><figcaption><span class="cap-en">Cover. RevenueCat&#x27;s growth curve, 2019–2026: nearly flat for years, then almost vertical in 2026.</span><span class="cap-zh">封面图. RevenueCat 2019–2026 年的增长曲线：前些年几乎贴地走，一进 2026 年就近乎直线拉升。</span></figcaption></figure>
+
+<p class="lede">
+  代码不值钱了，App 多到泛滥，摊到每一款头上的钱却越来越少。软件曾是脚下的实地，如今<strong>低头一看，已经踩空</strong>。趁还没砸到谷底，想清楚一件事：假如对手全都拿到了你的源代码，<strong>你还剩什么可卖</strong>？
+</p>
+
+<!-- ============== Main Bilingual Body ============== -->
+<main>
+<section class="section" id="overview">
+  <div class="section-header"><span class="section-num">№ 00</span><h2 class="section-name">引言</h2><span class="section-latin">Introduction</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一年过得真够邪门的。</p></div><div class="bi-en"><p>It&#x27;s been a weird year.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-01.png" alt="Figure 1" loading="lazy"><figcaption><span class="cap-en">Figure 1. New projects launching on RevenueCat, January 2019 – November 2026: 4.45× as many projects launched in November 2026 as in November 2025.</span><span class="cap-zh">图 1. RevenueCat 上每月新上线的项目数（2019 年 1 月至 2026 年 11 月）：2026 年 11 月上线的项目，是 2025 年 11 月的 4.45 倍。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>写代码的成本，眼看着跌了一个、两个，没准儿三个数量级。人的适应能力实在太强，强到我觉得大家其实都低估了这场变化有多大（哪怕推文、长文已经铺天盖地）。就在 12 到 24 个月前，我们这行干的还是同一件事：绞尽脑汁把问题想明白，再把想明白的东西翻译成代码。而论花的力气，「想」这部分跟「写」比起来，向来是小头。只要你是会写代码的那一个，就得没完没了地招架各路来推销点子的人：产品经理、Uber 司机、「我有个想法」型选手（idea guys），还有不懂技术的联合创始人。</p></div><div class="bi-en"><p>We&#x27;ve seen the price of producing code drop by one, two, maybe three orders of magnitude. Humans are so incredibly adaptable that I think we&#x27;re actually under-appreciating the magnitude of this shift (despite all the tweets, long reads, etc). Just 12-24 months ago, we were all in the business of thinking really hard about a problem, and translating that thinking into code. The thinking part was actually always dwarfed, in terms of relative effort, to the coding part. If you were on the coding side of the equation, you were always constantly batting off product managers, uber drivers, idea guys, and non-technical co-founders pitching you their ideas.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>2025 年底，Agent 写代码的本事开始超过人类。憋了多年、早就供过于求的「点子」，头一回有了跟得上的代码产能来接，新软件随之井喷。能做出多少 App，不再受限于人类能投进去多少编码工时，也不再受限于这支劳动力队伍那点名义上的增速。</p></div><div class="bi-en"><p>As agents began to pass humans in coding ability at the end of 2025, we saw this pent up oversupply of “ideas” get matched for the first time with code production and observed an explosion of new software. No longer was the creation of apps constrained by the number of human coding hours that could be put towards it (and the nominal rate of growth in that labor pool).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>说这是「史无前例」，话是没错，可还是没说出这种拐点有多难得一见。RevenueCat 成立以来，在软件经济里的参与度一直在稳步加速。以前只要新接入的项目能稳稳当当地线性增长，我就很知足了。可今年这一年，把「一个新软件项目到底意味着什么」的许多老假设都给推翻了。</p></div><div class="bi-en"><p>Calling this unprecedented, while factual, fails to capture the stunning unlikeliness of an inflection like this. We’ve been enjoying a steady acceleration in RevenueCat’s participation in the software economy over our lifetime, and I was always happy if we could manage to grow the new integrations consistently and linearly, but this year has invalidated many of the assumptions about what a new software project even means.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>软件供应链上的供和需总算对上了，接下来就得找新的瓶颈在哪儿。而它已经相当清楚地摆在了眼前。</p></div><div class="bi-en"><p>Having matched supply and demand in the software supply chain, we are now in search of a new bottleneck, and that has presented itself fairly clearly.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-02.png" alt="Figure 2" loading="lazy"><figcaption><span class="cap-en">Figure 2. Apps getting to $1000 in their first 30 days has only increased 2x.</span><span class="cap-zh">图 2. 上线头 30 天就能做到 1000 美元销售额的 App，只增加到原来的 2 倍（2026 年 10 月对比 2025 年 10 月为 2.05 倍）。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>消费者在软件上花的钱，涨得远没有软件的供给快。那么，2026 年一款普通 App 的市场份额会怎样？会缩水。如果消费者花在 App 上的总额只是温和增长（事实如此），而软件的数量涨得快得多得多，那么摊到每款 App 头上的钱就一定会变少。我们在数据里已经看到了。</p></div><div class="bi-en"><p>The consumer spending on software just hasn’t moved nearly as quickly as the supply of software has. So, what does that mean for the market share of the average app in 2026? It goes down. If the volume of consumer spending on apps is growing modestly (it is), but the amount of software is growing much much faster, the spending per app is going to go down. And we’re seeing it in the data.</p></div></div>
+  <figure class="bi-figure"><img src="./zh/figures/fig-03.png" alt="Figure 3" loading="lazy"><figcaption><span class="cap-en">Figure 3. Growth on the app store is generally good, but competition has still increased.</span><span class="cap-zh">图 3. 应用商店的大盘增长总体不错，但竞争还是更激烈了：一年间，有销售额的 App 多了 146%，总消费涨了 77%，平均每款 App 的消费却跌了 28%。</span></figcaption></figure>
+  <div class="bi-row"><div class="bi-zh"><p>「我说 Jacob，你可别掉进『蛋糕就这么大』的谬误（fixed pie fallacy）里啊」——你这位脑子好使、坚信增长的朋友要开口了。你说得对，蛋糕确实不是固定的！我相信，这批新来的里头有很多并不是跟风模仿，而是实打实地在服务新的细分需求，而且做得比原来的老玩家更好。App 跟越来越细的需求对得越来越准，消费者花在软件上的总额照理也该跟着涨。我认为这件事会发生，也正在发生，只是慢，至少比 Codex 慢。这些新产品要慢慢传开、让人知道，得花时间；AI 带来的生产力红利要落到大家可自由支配的开销上，也得等。这种局面很可能要持续一阵子，而纯靠软件吃饭的生意，也许再也回不到过去几十年那种舒舒服服的利润率了。</p></div><div class="bi-en"><p>“Now Jacob, do not give in to the fixed pie fallacy” says you, a big brained, pro-growth person. And you are correct, the pie is not fixed! I believe that many of these new entrants are non-deriviative and are in fact serving new niches in better ways than previous incumbents. This should increase the total spending on consumer software as apps are better matched to nicher and nicher demand. I think this will and is happening, but it’s slow, slower than Codex at least. It will take time for the awareness of these new offerings to diffuse, as well as a waiting for the productivity benefits of AI to hit discretionary spending. It is likely that this condition persists for some time and pure software plays may never return to the comfortable margins we have enjoyed for the past decades.</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="powers">
+  <div class="section-header"><span class="section-num">№ 01</span><h2 class="section-name">别沦为 App 界的永久底层</h2><span class="section-latin">Escaping the Permanent App Underclass</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>过去，软件本身就能给你定价权（pricing power），如今不行了。它已经成了价值链上一种大路货式的投入品（commodity input）。这不等于 App 生意全完了，它的意思就是字面上的意思：纯软件的价值会趋近于零，剩下的那点利润，大半也会被你付推理费的那一家吃掉。如果你这门生意跟别人最主要的区别，就是「我有代码」，那你的利润空间就算没丢光，也丢得差不多了。但别绝望，定价权还有别的来源，而且你得赶紧去找。</p></div><div class="bi-en"><p>Software itself used to provide pricing power, and that is no longer the case. It has become a commodity input in the value chain. That doesn’t mean all app business is over, it just means exactly what it means: that pure software is going to be near zero, and most of that residual margin will be eaten by whomever you are paying for inference. If the primary differentiating factor of your business is the existence of code, you have lost most if not all of your margin power. But do not despair, there are other sources of pricing power, and you should seek them with urgency.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>聊这个话题，有本书很管用：Helmer 的 <a href="https://www.barnesandnoble.com/w/7-powers-hamilton-wright-helmer/1125041039" target="_blank" rel="noopener">7 Powers</a>，讲的是让企业有价值的七种定价权来源。我觉得到了 AGI 之后，这几条依然管用，也许能给你一些启发，帮你把生意带进奇点之后的世界。</p></div><div class="bi-en"><p>A helpful resource for this discussion is Helmer’s <a href="https://www.barnesandnoble.com/w/7-powers-hamilton-wright-helmer/1125041039" target="_blank" rel="noopener">7 Powers</a>, seven sources of pricing power that give businesses value. I think these still maintain relevant post AGI and may provide some inspiration for transitioning your business into the post singularity world.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>我琢磨了一下这些力量放到 RevenueCat 的传统客户身上会怎样，有几条格外突出。凡是担心自己守不守得住的人，都该想想怎么把手里现有的位置，转化成下面这些优势。</p></div><div class="bi-en"><p>When I think about how these apply to the businesses that are traditional RevenueCat customers, there are few that stand out and I think anyone who is worried about their defensibility should consider how they might curry their current position into these areas.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">1. 网络效应与规模（Network Effects and Scale）</h3></div><div class="bi-en"><h3 class="sub-heading">1. Network Effects and Scale</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你的 App 里同时有供给和需求两头，而你又把这两头都聚拢了起来，那你手里就有了一样 token 换不来的东西。双边市场（marketplace）出了名地难做，可也正因为难，它们在后软件时代才依然值钱。这种生意要熬时间，光有软件也转不起来。最典型的就是 AirBnB、Turo 这类老牌平台型 App。Strava 这样的网络也算：它没那么「双边」，但照样得益于人多、得益于人和人之间的社交关系。至于游戏，我有种感觉，往后越来越多的游戏得做成 MMO（大型多人在线），才谈得上有定价权（我看 GTAVI 没准儿就是那一类里的最后一个了）。</p></div><div class="bi-en"><p>If your app contains two sides of a supply and demand equation, and you‘ve aggregated those two resources, you have something that can’t be replaced by tokens. Marketplaces are famously very difficult to build, but that is also what makes them still valuable in the post-software landscape. They take time, and require more than just software to get going. Great examples of this are the classic marketplace apps like AirBnB, Turo, etc. But networks like Strava, where it’s less two sided, but still benefits from the presence of many people and social connections. For games, I have a feeling more and more games will need to be MMOs to have any sort of pricing power (I think GTAVI may be the last of a breed).</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p><a href="http://chess.com/" target="_blank" rel="noopener">Chess.com</a> 就是网络优势的绝佳例子：它有几百万棋手，匹配系统的流动性极好，随时都能凑上一局，同时还有一大堆做得很棒的传统软件功能。</p></div><div class="bi-en"><p><a href="http://chess.com/" target="_blank" rel="noopener">Chess.com</a> is a great example of having a network advantage in that they have millions of players and have a highly liquid matchmaking system, alongside many great traditional software features.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">2. 掀桌子（Insurgency）</h3></div><div class="bi-en"><h3 class="sub-heading">2. Insurgency</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这种定价权是暂时的；而且比起从头做一门新生意，想救一门老生意的人可能不太用得上。但在应用商店这种新人扎堆的地方，当个搅局者（disruptor）能赚到很多钱。找出那些还按旧世界定价、至今没跟上变化的 App，机会就在那儿。只是这种定价权长不了，想做成一门能长久的生意，你就得把这份优势转成其他几种力量中的一种。</p></div><div class="bi-en"><p>This is a temporary pricing power, and may be less applicable if you are looking to save a business than create one, but in a system with many entrants like the app store, there is a lot of money to be made in being a disruptor. Identifying apps that are priced for the old world, but haven’t adapted yet, presents an opportunity. This type of pricing power is temporary and if you want a sustainable concern, you will need to transition that advantage into one of the other powers.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">3. 品牌（Brand）</h3></div><div class="bi-en"><h3 class="sub-heading">3. Brand</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>这一条不太说得清，但我认为，App 世界乃至我们整个文化都在「泔水化（slopification）」，而品牌正好能直接对冲这件事。品牌向来就是给原本没有人味儿的生意添上人味儿，或者添上一层神话。但它的力量是真的，而且不只是营销。它让一件事背后的那群人有办法告诉世界：我们是谁，我们为什么要做这件事，而不只是用最低的价钱给你最漂亮的像素。人总想跟自己信得过的人站在一起，让他们帮自己达成目标。还有，品牌远不止一套设计系统外加几条品牌话术规范，得把它当成一个整体来想。</p></div><div class="bi-en"><p>This one is hard to put a finger on, but I think it will be directly hedged against the slopification of the app world and our whole culture. Brands were always a humanization or mythologization of otherwise non-human businesses. But the power is real, and it’s not just marketing. It’s a way for the humans behind an endeavor to tell the world who they are, and why they are doing what they are doing, beyond just providing the best pixels at the lowest price. Humans want to attach to other humans they trust to help them achieve their goals. Also, brand is much more than a design system and brand language rules. Think about it holistically.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">4. 锁定（Lock In）</h3></div><div class="bi-en"><h3 class="sub-heading">4. Lock In</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>如果你能做出一款越用越好用的软件，搅局者就伤不着你，前提是它的价值真能随着使用量一路往上涨。这有很多种形式，不过在我自己的生活里，最好的例子是健身 App：先把你带进它那一套练法，再给你看长期积累下来的、相当丰富的数据和进步轨迹。这种锁定黏性极强。每款 App 都该想想，怎么把「越用越值」的机制做进产品里。做不到的，2027 年日子只会更难过。</p></div><div class="bi-en"><p>If you can create a piece of software that improves with the time the user spends in it, you are shielded from insurgents, but the value has to really scale with the usage. This takes on many forms, but I think the best examples of this in my personal life are fitness apps that get you into their way of doing things, then have complex longitudinal views on data and progression. This kind of lock in is very sticky. Every app should be thinking about how they can build in mechanics that increase the value of usage with continued usage. An app that does not, will struggle even more in 2027.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">5. 独占资源（Cornered Resource）</h3></div><div class="bi-en"><h3 class="sub-heading">5. Cornered Resource</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>有什么东西是你有、别人都没有的？它可以有很多种样子，内容可能是最好的一种。我眼下最喜欢的「软件」之一，是 <a href="https://www.pickupmusic.com/" target="_blank" rel="noopener">Pickup Music</a>。</p></div><div class="bi-en"><p>What do you have that nobody else has? This can take many forms. Content possibly one of the best. One of my current favorite pieces of “software” right now is <a href="https://www.pickupmusic.com/" target="_blank" rel="noopener">Pickup Music</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>没错，它是软件，但软件在这里多少算是退居幕后，真正的核心优势是别的：出色的教学法、一流的老师、社区（网络效应），还有品质。这类生意，主角不是软件，但要把东西交付出去又离不开软件；到了 2026 年，它们做起来容易多了。关于这个世界，有哪件事是你懂的，或者你觉得世人会喜欢、而又只有你做得出来的？</p></div><div class="bi-en"><p>Yes, it is software, but the software sort of sits in the background to what is their core advantage: fantastic pedagogy, great instructors, community (network effect), and quality. This sort of business, where the main thing is not software, but software is essential to delivery, became much easier to build in 2026. What is the one thing you know about the world, or you think the world would appreciate, that only you can create?</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>独占资源的另一个好例子，是 <a href="https://www.atc.com/" target="_blank" rel="noopener">ATC app</a>。</p></div><div class="bi-en"><p>Another great example of a cornered resource is the <a href="https://www.atc.com/" target="_blank" rel="noopener">ATC app</a>.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>他们把全国空中交通系统每天上演的一幕幕大戏，做成了一种很美的体验。但你看不到的是，为了做出这款出色的 App，他们在背后得把天线架到全国各地，抓取独家的音频和 ADS-B（飞机自动广播的位置信号）数据流，再用自己的模型来处理。这里我们又一次看到：软件是整套东西里很重要的一块，但让他们站得久、做得成的，并不是软件。</p></div><div class="bi-en"><p>They have created a beautiful experience for consuming the daily drama of the national air traffic system, but what you don’t see is behind the scenes they had to deploy antennas across the country to capture proprietary feeds of audio and ADS-B data and process it on their own models in order to build a great app. Again we see the software is an important part of the total package, but it’s not what is driving their durability and success.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><h3 class="sub-heading">6. 卓越运营（Operational Excellence）</h3></div><div class="bi-en"><h3 class="sub-heading">6. Operational Excellence</h3></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>卓越运营可以用在上面每一条里，但在 App 这个圈子，我看它最直接的用武之地是推向市场（go to market）。针对自家 App 把增长渠道吃干榨净，同时把用户变现的能力拉到最满，这本身就是一条「护城河」。但它必须真的来自某种 alpha（超额优势）：某件你知道、而竞争对手，甚至应用商店里的左邻右舍都不知道的事。如果你只是把大家在 X 上发帖连载的增长套路复制粘贴过来，那你和你的对手只会一起把所有人的 LTV/CAC（用户终身价值与获客成本）价差越压越薄。你得造出自己的增长引擎，它要独一份，还不能让人随手就克隆走。上面这些靠提示词提不出来的力量，也都能用到你的增长引擎上，关键在于：这得动脑子、做实验、舍得投入。一台能持续放量的引擎，或者更进一步，一台「元引擎（meta-engine）」，能随着市场变化一次次稳定地找到下一招，至少眼下还比软件本身更守得住一点。不过我预计，随着工具越来越全，AI 在这一块也会介入得越来越深（我们 RevenueCat 的很大一部分方向，就是给 Agent 装上手，让它们去干增长的活儿）。</p></div><div class="bi-en"><p>Operational excellence can be applied to all of the above categories, but in app land I see it providing advantage most directly in go to market. Optimizing exploitation of growth channels for your specific app, as well as maximizing your ability to monetize users is in itself a “moat”. But it truly has to be derived from some alpha, something you know that your competitors, or even just app store neighbors, do not. If you are simply copying and pasting growth tactics people are threading about on X, you and your competitors will be driving the LTV/CAC spread down for everyone. You need to develop your own growth engine that is unique, and not trivially cloneable. All of the above non-promptable powers can also apply to your growth engine, but the key is that it will require thinking, experimentation, and investment. A working engine of scaling, and, better than that, a meta-engine that is good at discovering the next technique consistently as markets evolve, for now maintains a bit more defensibility than software itself. Though, I expect AI to get more involved here as the tooling becomes more expansive (much of our direction at RevenueCat is about giving hands to agents to do growth work).</p></div></div>
+</section>
+<div class="ornament" aria-hidden="true"><span>&#9670;</span></div>
+<section class="section" id="stop-selling">
+  <div class="section-header"><span class="section-num">№ 02</span><h2 class="section-name">别再卖软件了</h2><span class="section-latin">Stop Selling Software</span></div>
+  <div class="bi-row"><div class="bi-zh"><p>到今天还把自己看成「软件」公司，似乎已经过时了。软件正在归零。现在自认是「软件」公司的，肯定有不少能活到将来，但软件曾经带来的那份优势，得赶在全世界都反应过来「软件不要钱了」之前，转化成别的东西。</p></div><div class="bi-en"><p>It seems dated to continue to consider ourselves “software” companies. Software is going to zero. Many firms that today consider themselves “software” companies will surely survive into the future, but the advantage once delivered by software will need to be curried into something else before the world catches up to the free software reality.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>所以，别再卖软件了。去卖你的内容，卖你聚拢起来的网络，卖你在某个领域的独门本事。去卖你的品牌。可我们就像动画片里那只已经冲出悬崖边、还悬在半空的歪心狼（Wile E. Coyote）：只要低头一看，就会发现当初脚下踩着的软件优势已经没了，得使出好几招同样卡通的自救动作，才不至于一头砸进谷底。我们还有时间，2027 年就是我们的自由落体。设想一下，你所有的竞争对手都拿到了你的源代码（这离事实也不远了），你会怎么办？就把那个答案当成你的计划。</p></div><div class="bi-en"><p>So, stop selling software. Sell your content, or your aggregated network, or your unique expertise on a subject. Sell your brand. But like Wile E. Coyote standing beyond the edge of a cliff, as soon as you look down, you will realize the software advantage we once stood on is gone and we will need to perform a number of similarly cartoonish interventions to keep from cratering. We still have time, 2027 is our free fall. Imagine that all your competitors have your source code, it’s not far from the truth, what would you do? Make that your plan.</p></div></div>
+  <div class="bi-row"><div class="bi-zh"><p>祝各位好运，朋友们。2026 年，我们明白了 AI 能杀死软件；2027 年，轮到我们作出反应。你们当中有很多人，我已经共事多年，你们有创意、有韧劲，也够聪明。我觉得，等熬过这一关，我们中的很多人会把生意做得更好、更强，这说得过去，甚至可以说大有可能。但前提是，我们得低头往下看，然后面对它。</p></div><div class="bi-en"><p>Good luck friends. 2026 was the year where we learned that AI could kill software, 2027 is our year to react to it. I’ve worked with many of you for many years, you are creative, tenacious, and smart. I think it plausible if not probably that many of us will have better, stronger businesses on the other side of this thing. But we have to look down and deal with it.</p></div></div>
+</section>
+
+</main>
+
+<!-- ============== Colophon ============== -->
+<footer class="colophon">
+  原文作者：Jacob Eiting（<a href="https://x.com/jeiting/status/2135076783011815555" target="_blank" rel="noopener">X Article 原文</a>）
+  <span class="sep">&middot;</span>
+  双语精读整理于 <a href="../">iostiny / zen</a>
+  <br>
+  快捷键 <span class="term-code">1</span> 并排 &middot; <span class="term-code">2</span> 上下 &middot; <span class="term-code">3</span> 纯中 &middot; <span class="term-code">4</span> 纯英 &middot; 点击图片可放大
+</footer>
+
+<!-- ============== Lightbox ============== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'zen-bilingual-mode';
+  var btns = document.querySelectorAll('.mode-btn');
+
+  function setMode(mode) {
+    if (!['side', 'stack', 'zh', 'en'].includes(mode)) mode = 'side';
+    document.body.setAttribute('data-mode', mode);
+    btns.forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === mode);
+    });
+    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      setMode(b.getAttribute('data-target'));
+    });
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  setMode(saved || 'side');
+
+  // Keyboard shortcuts 1-4
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === '1') setMode('side');
+    if (e.key === '2') setMode('stack');
+    if (e.key === '3') setMode('zh');
+    if (e.key === '4') setMode('en');
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  // Lightbox for figures
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  function closeLightbox() { lb.classList.remove('open'); }
+  document.querySelectorAll('.bi-figure img, .cover-wrap img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', closeLightbox);
+})();
+
+</script>
+</body>
+</html>

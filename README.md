@@ -49,6 +49,7 @@
 - [超级智能正在到来 · 双语精读](./superintelligence-arriving/) — Alexandr Wang 借黎曼猜想被证明回看 o3 攻破 AIME 后的两年跃迁，指出瓶颈早已不在智力、AI 即将全盘自动化 AI 研究，并批判行业「懒人思维」，呼吁跳出默认路径、拒绝将人类社会移交给 AI，8 段短评，中英对照
 - [全凭机械之手 · 双语精读](./made-by-mechanical-means/) — Felix Rieseberg 不跑本地代码、不提 PR，用一个 Claude Project 调度约 60 个线程重做个人主页：在 Blender 里造出 90 年代记者的房间、复刻 Herzog 的“虚无主义企鹅”、从零合成配乐，再谈不读代码如何守住质量、机械造物算不算创作，6 节 16 图，中英对照
 - [我们正在进入软件奇点 · 双语精读](./software-singularity/) — Boris Cherny 用「摩擦」串起机器码、高级语言、提示词三个编程时代，谈 Anthropic 近 100% 代码由 Claude 撰写后的提速实况、长期路线图为何作废，以及造软件比规划软件还快的「软件奇点」，全文 + 5 张原图，中英对照
+- [别再卖软件了 · 双语精读](./stop-selling-software/) — RevenueCat CEO Jacob Eiting 用自家数据说明：写代码的成本暴跌、新 App 井喷，摊到每款 App 的消费却一年跌了 28%，纯软件的定价权正在归零；再给出网络效应、掀桌子、品牌、锁定、独占资源、卓越运营六条出路，3 节 + 4 张原图（含封面），中英对照
 
 **信笺 · Letters**
 

@@ -1810,6 +1810,25 @@ CONFIGS = [
         },
         "ornament_after": [],
     },
+    {
+        "slug": "stop-selling-software",
+        "zh_file": "别再卖软件了-完整中文版.md",
+        "zh_title": "别再卖软件了",
+        "en_title": "Stop Selling Software",
+        "author": "Jacob Eiting",
+        "issue_no": "35",
+        "pub_date": "2026-12-21",
+        "source_url": "https://x.com/jeiting/status/2135076783011815555",
+        "meta_desc": "RevenueCat CEO Jacob Eiting 长文双语精读：写代码的成本跌了几个数量级，新 App 井喷，摊到每款 App 头上的消费却在变少。纯软件的定价权正在归零，生意该转向网络效应、掀桌子、品牌、锁定、独占资源与卓越运营这六种优势。",
+        "lede_html": "代码不值钱了，App 多到泛滥，摊到每一款头上的钱却越来越少。软件曾是脚下的实地，如今<strong>低头一看，已经踩空</strong>。趁还没砸到谷底，想清楚一件事：假如对手全都拿到了你的源代码，<strong>你还剩什么可卖</strong>？",
+        "normalize": lambda en, zh: None,
+        "toc_anchors": {
+            0: ("overview", "00", "引言"),
+            1: ("powers", "01", "六种优势"),
+            2: ("stop-selling", "02", "别卖软件"),
+        },
+        "ornament_after": [0, 1],
+    },
 ]
 
 if __name__ == "__main__":
